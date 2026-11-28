@@ -1,0 +1,47 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.1.0",
+  "runId": "20261128065728",
+  "startedAt": "2026-11-28T06:57:28.880Z",
+  "finishedAt": "2026-11-28T07:15:21.361Z",
+  "suite": "suite.yml",
+  "repeat": 1,
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": false,
+      "passRate": 0.3333333333333333,
+      "passed": 1,
+      "total": 3,
+      "tokens": 611030,
+      "cost": 0.017482668,
+      "durationMs": 365854,
+      "failedCases": [
+        "scaffold-plugin-bundle",
+        "extract-log-report"
+      ],
+      "runId": "20261128065729-cb08e5",
+      "report": "results\\runs\\20261128065728\\ds-group-ds\\report.html",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": false,
+      "passRate": 0.3333333333333333,
+      "passed": 1,
+      "total": 3,
+      "tokens": 144653,
+      "cost": 0.00371518,
+      "durationMs": 705940,
+      "failedCases": [
+        "fix-broken-tests",
+        "scaffold-plugin-bundle"
+      ],
+      "runId": "20261128070335-1644be",
+      "report": "results\\runs\\20261128065728\\nova-group-nova\\report.html",
+      "envKeys": []
+    }
+  ]
+}

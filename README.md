@@ -21,7 +21,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：三个 starter task，还没有经过验证的公开排行榜。** 这是刻意的。编造数字的 benchmark 比没有更糟。你在本机跑，提 PR 交 summary，第一批可信结果会被合并。
+**v0.1：三个 starter task。首批真实结果（2026-11-28）已经合并：两个本地模型 profile 都是 1/3，均未通过 gate。** 结果、超时和 token 数都记录在 [LEADERBOARD.md](LEADERBOARD.md)；原始 transcript 保留在本地，不入库。这不是“模型不行”的结论，而是 4 分钟预算下这三个 starter task 目前偏难。
 
 | 任务 | 类别 | 测什么 |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ results/
 - **Tokens** 和 **耗时** 每个模型单独报告，来自真实 `dsh --json` 流。
 - **成本** 由 suite 的 `pricing` 估算，不是账单。
 - **v0.1 不用 judge。** 模型不能靠嘴炮通过。
+- **超时即失败。** 到 `timeoutMs` 仍未完成时，该次尝试失败，检查不会运行；`timedOut` 会保留在 `meta.json` 和报告里。
 
 `repeat` 是 flaky 旋钮：`--repeat 3` 时，3 次里过 2 次的 case 会被标记 `flaky` 并让严格 gate 失败。报告里同时给出通过率和 flaky 数量。
 

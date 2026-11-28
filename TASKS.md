@@ -25,7 +25,7 @@ A five-line fixed-format log must become exact JSON: total lines, distinct IPs, 
 3. **Deterministic evidence.** Prefer `command`, `json`, and file checks over a judge. If a judge is unavoidable, isolate it in a separate task pack marked `judge`.
 4. **A small fixture.** Copying a large repo makes runs slow and results noisy; keep it under ~100 files.
 5. **No contamination.** Avoid famous puzzle statements and copied benchmark items. If a task is adapted, say so and link the source.
-6. **A fair budget.** The default timeout is four minutes. A task that needs ten minutes belongs in a separate "long-horizon" pack.
+6. **A fair budget.** The default timeout is four minutes. A timeout is a failed attempt and checks do not run; keep the budget explicit in the leaderboard. A task that needs ten minutes belongs in a separate "long-horizon" pack.
 
 ## Categories planned for v0.2
 
