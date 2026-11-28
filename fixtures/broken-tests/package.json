@@ -1,0 +1,8 @@
+{
+  "name": "broken-tests-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

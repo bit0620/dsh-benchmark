@@ -1,0 +1,12 @@
+[
+  {
+    "name": "deepseek-v4.1-flash",
+    "profile": "headless",
+    "env": {}
+  },
+  {
+    "name": "kimi-k3",
+    "profile": "headless-kimi",
+    "env": {}
+  }
+]

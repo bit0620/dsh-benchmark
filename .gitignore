@@ -1,0 +1,5 @@
+node_modules/
+results/runs/
+.dsh-eval/
+models.json
+.DS_Store

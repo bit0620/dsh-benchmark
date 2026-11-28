@@ -1,0 +1,128 @@
+# DSH Benchmark
+
+> **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
+
+[![status](https://img.shields.io/badge/status-v0.1%20starter%20tasks-d29922)](#status)
+[![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![topic](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
+
+## Why another benchmark
+
+Most agent benchmarks measure a model in a harness the community does not use. That number does not tell you whether **your** DSH setup will scaffold a valid plugin bundle, whether it will preserve a test file while fixing a bug, or whether it will produce the JSON shape you asked for.
+
+DSH Benchmark measures the harness people actually run:
+
+- **Real `dsh --profile headless` runs.** No synthetic tool shim, no mocked filesystem.
+- **Deterministic checks first.** Tests, files, and JSON decide pass/fail. There is no LLM judge in v0.1, so a run is reproducible without a second model.
+- **Workspace isolation.** Every task gets a fresh copy of its fixture.
+- **Evidence, not vibes.** Each run stores the raw JSONL transcript, stderr, check results, tokens, and wall time.
+- **One command to compare models.** A model matrix is a JSON file of DSH profiles.
+
+## Status
+
+**v0.1: three starter tasks, no verified public leaderboard yet.** This is deliberate. A benchmark with invented numbers is worse than no benchmark. Run it on your machine, open a PR with the summary, and the first verified rows will be merged.
+
+| Task | Category | What it measures |
+| --- | --- | --- |
+| `fix-broken-tests` | coding repair | Read a failing Node test suite, find a one-line bug, keep tests untouched |
+| `scaffold-plugin-bundle` | DSH plugin dev | Produce a valid `dsh.bundle` package with a patch file and plugin entry |
+| `extract-log-report` | structured extraction | Parse a fixed log format into exact JSON keys |
+
+## Run it
+
+Prerequisites:
+
+```sh
+npm install -g @deepseek-ai/dsh dsh-regress
+```
+
+Create one DSH profile per model you want to compare. The profile pins the model, provider, and any harness settings; `dsh-benchmark` only passes `--profile` through. Verify a profile before spending tokens:
+
+```sh
+dsh --profile headless --dump-config
+dsh --profile headless-kimi --dump-config
+```
+
+Copy `models.example.json` to `models.json` and edit the names and profiles:
+
+```json
+[
+  { "name": "deepseek-v4.1-flash", "profile": "headless" },
+  { "name": "kimi-k3", "profile": "headless-kimi" }
+]
+```
+
+Then:
+
+```sh
+node run.mjs --dry-run        # validate inputs, start nothing
+node run.mjs                  # run the matrix
+node run.mjs --repeat 3       # detect flakiness
+```
+
+The runner writes:
+
+```
+results/
+├── <runId>/
+│   ├── results.json          # commit this
+│   └── leaderboard.md        # commit this
+└── runs/<runId>/             # raw transcripts (gitignored)
+    └── <model>/...
+```
+
+## Scoring
+
+- **Pass@1** is the primary metric. A case passes only when every deterministic check passes *and* the headless process exits 0.
+- **Gate** is pass only when every case passes. A single failed task is a failed run.
+- **Tokens** and **wall time** are reported per model; they come from the real `dsh --json` stream.
+- **Cost** is estimated from the suite's `pricing` block, not billed.
+- **No judge** in v0.1. A model cannot talk its way into a pass.
+
+`repeat` is the flakiness knob: with `--repeat 3`, a case that passes 2 of 3 attempts is marked `flaky` and fails the strict gate. Report both the pass rate and the flaky count.
+
+## Submit a result
+
+Open a PR that adds `results/<runId>/results.json` and `results/<runId>/leaderboard.md`, plus one line in `LEADERBOARD.md`. Include:
+
+- DSH version (`dsh --version`)
+- model id and provider
+- the profile's relevant settings (model, reasoning effort)
+- OS and Node version
+- whether `repeat` was used
+
+Do not edit another row's numbers. Do not submit a result from a run whose transcripts you cannot reproduce. The maintainers may ask for the suite snapshot and the raw `meta.json` for any failed case.
+
+## Add a task
+
+A task is a `dsh-regress` case: a fixture, a task prompt, and checks. Good tasks are:
+
+- **Real.** Something a DSH user would actually ask for.
+- **Deterministic.** Pass/fail comes from files, exit codes, or exact JSON, not from a judge.
+- **Discriminative.** Easy enough that a competent agent can pass, hard enough that a careless one fails.
+- **Contamination-resistant.** Not a famous LeetCode problem; not copied from a model's training set verbatim.
+- **Small.** A fixture under ~100 files and a timeout under four minutes.
+
+Open an issue with the task idea before a large PR. Include the failure mode you expect: what does a bad agent do, and which check catches it?
+
+See [TASKS.md](TASKS.md) for the current list and design notes.
+
+## Roadmap
+
+- [ ] 30 tasks across coding, DSH plugin development, evaluations, finance workflows, and AI infrastructure
+- [ ] Nightly CI run on a pinned model set with published artifacts
+- [ ] A static leaderboard site generated from `results/`
+- [ ] Contamination review and private holdout
+- [ ] Cost-normalized score (pass@1 per dollar)
+- [ ] Cross-harness comparison (DSH vs. other agent runtimes on the same tasks)
+
+## Design notes
+
+- **The suite is the contract.** `suite.yml` is a standard `dsh-regress` suite; the runner only adds model/profile orchestration and leaderboard formatting.
+- **Profiles, not CLI flags.** DSH selects models through profiles, so the benchmark does too. This avoids a private model-selection API and keeps results comparable to what users actually run.
+- **Raw evidence stays out of git.** Summaries are reviewable; transcripts are large and may contain machine-specific paths.
+- **No judge until the deterministic set is stable.** A judge adds cost and variance; v0.1 does not need it.
+
+## License
+
+MIT © 2026 Bit0620

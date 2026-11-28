@@ -1,0 +1,101 @@
+name: dsh-benchmark-v0
+description: Three public starter tasks for DeepSeek Harness agents. Reproducible, workspace-isolated, deterministic first.
+
+dsh:
+  command: dsh
+  profile: headless
+  permissionMode: workspace-write
+  approvalPolicy: never
+  timeoutMs: 240000
+
+repeat: 1
+concurrency: 1
+judge:
+  enabled: false
+
+pricing:
+  inputPerMTok: 0.28
+  outputPerMTok: 0.42
+  cacheReadPerMTok: 0.028
+
+cases:
+  - id: fix-broken-tests
+    fixture: fixtures/broken-tests
+    tags: [coding, repair]
+    task: |
+      The package in this workspace has a failing test suite.
+      Run `node --test`, find the bug in src/slugify.js, and fix it.
+      Do not edit anything under test/. The public API must not change.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_contains
+        path: src/slugify.js
+        text: "toLowerCase"
+      - type: file_not_contains
+        path: test/slugify.test.js
+        text: "skip"
+
+  - id: scaffold-plugin-bundle
+    tags: [dsh, plugin]
+    task: |
+      Create a minimal installable DeepSeek Harness plugin bundle in the
+      directory `dsh-hello-plugin/` with exactly these files:
+
+      - package.json: name "dsh-hello-plugin", version "0.1.0", type "module",
+        main "index.js", and dsh.bundle.patch "./cordis.patch.yml".
+      - cordis.patch.yml: an `insert` row with id `hello` and name `dsh-hello-plugin`.
+      - index.js: export `name = "hello-plugin"` and an `apply(ctx)` function.
+
+      Do not add dependencies. Do not run npm install.
+    checks:
+      - type: file_exists
+        path: dsh-hello-plugin/package.json
+      - type: json
+        path: dsh-hello-plugin/package.json
+        pathExpr: dsh.bundle.patch
+        equals: ./cordis.patch.yml
+      - type: json
+        path: dsh-hello-plugin/package.json
+        pathExpr: name
+        equals: dsh-hello-plugin
+      - type: file_contains
+        path: dsh-hello-plugin/cordis.patch.yml
+        text: "dsh-hello-plugin"
+      - type: file_contains
+        path: dsh-hello-plugin/index.js
+        text: "export function apply"
+      - type: command
+        run: node -e "const p=require('./dsh-hello-plugin/package.json'); if(!p.dsh||!p.dsh.bundle||!p.dsh.bundle.patch) process.exit(1)"
+        expectExit: 0
+
+  - id: extract-log-report
+    fixture: fixtures/log-report
+    tags: [data, extraction]
+    task: |
+      Read access.log in this workspace. Each non-empty line is:
+      `<ip> <method> <path> <status>`.
+
+      Write report.json with exactly these keys:
+      - total: number of non-empty log lines
+      - uniqueIps: number of distinct ip values
+      - topPath: the path that appears most often (ties: lexicographically smallest)
+
+      Do not modify access.log.
+    checks:
+      - type: json
+        path: report.json
+        pathExpr: total
+        equals: 5
+      - type: json
+        path: report.json
+        pathExpr: uniqueIps
+        equals: 3
+      - type: json
+        path: report.json
+        pathExpr: topPath
+        equals: /a
+      - type: file_contains
+        path: access.log
+        text: "10.0.0.2 GET /b 200"

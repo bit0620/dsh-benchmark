@@ -1,0 +1,19 @@
+{
+  "name": "dsh-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "An open, reproducible benchmark for DeepSeek Harness agents: plugin scaffolding, coding repair, and structured extraction.",
+  "type": "module",
+  "scripts": {
+    "bench": "node run.mjs",
+    "bench:check": "node run.mjs --dry-run"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bit0620/dsh-benchmark.git"
+  }
+}

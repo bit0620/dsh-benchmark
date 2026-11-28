@@ -1,0 +1,279 @@
+#!/usr/bin/env node
+import { spawn } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import fs from 'node:fs/promises'
+import path from 'node:path'
+
+const options = parseArgs(process.argv.slice(2))
+const root = process.cwd()
+const suite = path.resolve(root, options.suite)
+const modelsFile = path.resolve(root, options.models)
+const repeat = options.repeat
+
+if (options.dryRun) {
+  await dryRun()
+} else {
+  await run()
+}
+
+async function dryRun() {
+  await fs.access(suite)
+  const models = await loadModels()
+  process.stdout.write(`suite: ${suite}\n`)
+  process.stdout.write(`models: ${models.length}\n`)
+  for (const model of models) {
+    process.stdout.write(`- ${model.name} (profile ${model.profile ?? 'headless'})\n`)
+  }
+  process.stdout.write('dry run: no simulations started\n')
+}
+
+async function run() {
+  const models = await loadModels()
+  const startedAt = new Date()
+  const runId = startedAt.toISOString().replace(/[-:T]/g, '').slice(0, 14)
+  const summaryDir = path.join(root, 'results', runId)
+  const rawDir = path.join(root, 'results', 'runs', runId)
+  await fs.mkdir(summaryDir, { recursive: true })
+  await fs.mkdir(rawDir, { recursive: true })
+
+  const rows = []
+  for (const model of models) {
+    const slug = slugify(model.name)
+    const outDir = path.join(rawDir, slug)
+    process.stdout.write(`\n▶ ${model.name} (${model.profile ?? 'headless'})\n`)
+
+    const cliArgs = [
+      'run',
+      suite,
+      '--profile',
+      model.profile ?? 'headless',
+      '--json',
+      '--quiet',
+      '--out',
+      outDir,
+      ...(repeat ? ['--repeat', String(repeat)] : []),
+      ...(model.args ?? []),
+    ]
+
+    const result = await runProcess(
+      process.env.DSH_REGRESS_BIN ?? 'dsh-regress',
+      cliArgs,
+      { ...process.env, ...(model.env ?? {}) },
+      45 * 60 * 1000,
+    )
+
+    let summary = null
+    if (result.exitCode === 0 || result.stdout.trim() !== '') {
+      summary = parseJsonSummary(result.stdout)
+    }
+    if (!summary) {
+      rows.push({
+        model: model.name,
+        profile: model.profile ?? 'headless',
+        ok: false,
+        error: `dsh-regress failed (exit ${result.exitCode ?? 'null'}): ${truncate(result.stderr, 600)}`,
+      })
+      process.stdout.write(`  ✖ no result\n`)
+      continue
+    }
+
+    rows.push({
+      model: model.name,
+      profile: model.profile ?? 'headless',
+      ok: summary.gate.ok,
+      passRate: summary.summary.passRate,
+      passed: summary.summary.passed,
+      total: summary.summary.total,
+      tokens: summary.summary.usage.totalTokens,
+      cost: summary.summary.estimatedCostUsd,
+      durationMs: summary.durationMs,
+      failedCases: summary.summary.failedCases,
+      runId: summary.runId,
+      report: path.relative(root, summary.paths.reportHtml),
+      envKeys: Object.keys(model.env ?? {}),
+    })
+    process.stdout.write(
+      `  ${summary.gate.ok ? '✔' : '✖'} ${summary.summary.passed}/${summary.summary.total} ` +
+      `(${(summary.summary.passRate * 100).toFixed(0)}%)\n`,
+    )
+  }
+
+  const report = {
+    benchmark: 'dsh-benchmark',
+    version: '0.1.0',
+    runId,
+    startedAt: startedAt.toISOString(),
+    finishedAt: new Date().toISOString(),
+    suite: path.relative(root, suite),
+    repeat,
+    rows,
+  }
+  await fs.writeFile(
+    path.join(summaryDir, 'results.json'),
+    `${JSON.stringify(report, null, 2)}\n`,
+  )
+  const leaderboard = renderLeaderboard(report)
+  await fs.writeFile(path.join(summaryDir, 'leaderboard.md'), leaderboard)
+  process.stdout.write(`\n${leaderboard}\n`)
+  process.stdout.write(`saved ${path.join(summaryDir, 'results.json')}\n`)
+}
+
+async function loadModels() {
+  const text = await fs.readFile(modelsFile, 'utf8')
+  const models = JSON.parse(text)
+  if (!Array.isArray(models) || models.length === 0) {
+    throw new Error(`${modelsFile} must contain a non-empty JSON array`)
+  }
+  return models.map((model, index) => {
+    if (!model || typeof model !== 'object' || typeof model.name !== 'string') {
+      throw new Error(`${modelsFile}[${index}] needs a string name`)
+    }
+    return model
+  })
+}
+
+function runProcess(command, args, env, timeoutMs) {
+  return new Promise(resolve => {
+    let child
+    try {
+      child = spawn(command, args, {
+        env,
+        shell: process.platform === 'win32',
+        windowsHide: true,
+        stdio: ['ignore', 'pipe', 'pipe'],
+      })
+    } catch (error) {
+      resolve({ exitCode: null, stdout: '', stderr: error.message })
+      return
+    }
+
+    let stdout = ''
+    let stderr = ''
+    let settled = false
+    const timer = setTimeout(() => killTree(child), timeoutMs)
+
+    child.stdout.on('data', chunk => {
+      stdout += chunk.toString('utf8')
+    })
+    child.stderr.on('data', chunk => {
+      stderr += chunk.toString('utf8')
+    })
+    child.on('error', error => finish(null, error.message))
+    child.on('close', code => finish(code, ''))
+
+    function finish(exitCode, error) {
+      if (settled) return
+      settled = true
+      clearTimeout(timer)
+      resolve({ exitCode, stdout, stderr: stderr + (error ? `\n${error}` : '') })
+    }
+
+    function killTree(target) {
+      if (!target || target.pid === undefined) return
+      if (process.platform === 'win32') {
+        spawn('taskkill', ['/pid', String(target.pid), '/T', '/F'], { stdio: 'ignore', windowsHide: true })
+      } else {
+        try { target.kill('SIGKILL') } catch { /* already gone */ }
+      }
+    }
+  })
+}
+
+function parseJsonSummary(stdout) {
+  const trimmed = stdout.trim()
+  if (trimmed === '') return null
+  try {
+    return JSON.parse(trimmed)
+  } catch {
+    const start = trimmed.indexOf('{')
+    const end = trimmed.lastIndexOf('}')
+    if (start >= 0 && end > start) {
+      try {
+        return JSON.parse(trimmed.slice(start, end + 1))
+      } catch {
+        return null
+      }
+    }
+    return null
+  }
+}
+
+function renderLeaderboard(report) {
+  const rows = [...report.rows].sort((a, b) => {
+    if (a.ok !== b.ok) return a.ok ? -1 : 1
+    if ((b.passRate ?? 0) !== (a.passRate ?? 0)) return (b.passRate ?? 0) - (a.passRate ?? 0)
+    return (a.tokens ?? Number.MAX_SAFE_INTEGER) - (b.tokens ?? Number.MAX_SAFE_INTEGER)
+  })
+  const lines = [
+    `# DSH Benchmark · ${report.runId}`,
+    '',
+    `Suite: \`${report.suite}\` · repeat: ${report.repeat ?? 1} · generated ${report.finishedAt}`,
+    '',
+    '| Rank | Model | Gate | Cases | Tokens | Time | Est. cost |',
+    '| --- | --- | --- | --- | --- | --- | --- |',
+  ]
+  rows.forEach((row, index) => {
+    if (!row.passRate && row.passRate !== 0) {
+      lines.push(`| — | ${row.model} | error | — | — | — | — |`)
+      return
+    }
+    lines.push(
+      `| ${index + 1} | ${row.model} | ${row.ok ? 'pass' : 'fail'} | ${row.passed}/${row.total} (${(row.passRate * 100).toFixed(0)}%) | ` +
+      `${row.tokens ?? '—'} | ${formatDuration(row.durationMs)} | ${row.cost === null || row.cost === undefined ? '—' : `$${row.cost.toFixed(4)}`} |`,
+    )
+  })
+  lines.push('')
+  lines.push('Raw transcripts live under `results/runs/` (gitignored). Commit only this summary and the report path.')
+  return lines.join('\n')
+}
+
+function formatDuration(ms) {
+  if (!Number.isFinite(ms)) return '—'
+  if (ms < 60_000) return `${(ms / 1000).toFixed(0)}s`
+  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`
+}
+
+function slugify(value) {
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'model'
+}
+
+function truncate(value, max) {
+  return value.length > max ? `${value.slice(0, max)}…` : value
+}
+
+function parseArgs(argv) {
+  const parsed = { suite: 'suite.yml', models: 'models.json', repeat: undefined, dryRun: false, modelsExplicit: false }
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index]
+    if (arg === '--dry-run') parsed.dryRun = true
+    else if (arg === '--suite') parsed.suite = argv[++index]
+    else if (arg === '--models') {
+      parsed.models = argv[++index]
+      parsed.modelsExplicit = true
+    }
+    else if (arg === '--repeat') parsed.repeat = Number(argv[++index])
+    else if (arg === '--help' || arg === '-h') {
+      process.stdout.write(`dsh-benchmark runner
+
+Usage:
+  node run.mjs [options]
+
+Options:
+  --suite <file>     Suite file (default suite.yml)
+  --models <file>    Model matrix (default models.json)
+  --repeat <n>       Repeat each case n times
+  --dry-run          Validate inputs without running models
+
+Environment:
+  DSH_REGRESS_BIN    dsh-regress executable (default: dsh-regress)
+`)
+      process.exit(0)
+    }
+  }
+  if (!parsed.modelsExplicit) {
+    parsed.models = existsSync(path.join(process.cwd(), 'models.json'))
+      ? 'models.json'
+      : 'models.example.json'
+  }
+  return parsed
+}

@@ -1,0 +1,47 @@
+# Task design notes
+
+## Current tasks (v0.1)
+
+### `fix-broken-tests` — coding repair
+
+The fixture is a tiny ESM package with a failing `node --test` suite. The bug is a missing lowercase and trim in `slugify`. The checks prove three things: the suite passes, the fix uses `toLowerCase`, and the test file was not weakened.
+
+A bad agent often "fixes" the test instead of the source. `file_not_contains` on the test file catches that.
+
+### `scaffold-plugin-bundle` — DSH plugin development
+
+The agent must create a minimal installable DSH bundle from a prose specification: package manifest with `dsh.bundle.patch`, a `cordis.patch.yml` insert row, and an `index.js` exporting `apply`. This tests knowledge of the actual DSH bundle contract, not generic npm packaging.
+
+The JSON checks read the manifest; the file checks look for the patch row and entry point; the command check requires that Node can load the manifest.
+
+### `extract-log-report` — structured extraction
+
+A five-line fixed-format log must become exact JSON: total lines, distinct IPs, and the most frequent path with a deterministic tie-break. The task is small but unforgiving: an off-by-one, a set-vs-list confusion, or a tie-break omission fails a different check.
+
+## What makes a good task
+
+1. **A real user request.** Write the prompt the way a DSH user would, including the constraints they care about.
+2. **A visible failure mode.** Name the mistake a weak agent makes; choose the check that catches it.
+3. **Deterministic evidence.** Prefer `command`, `json`, and file checks over a judge. If a judge is unavoidable, isolate it in a separate task pack marked `judge`.
+4. **A small fixture.** Copying a large repo makes runs slow and results noisy; keep it under ~100 files.
+5. **No contamination.** Avoid famous puzzle statements and copied benchmark items. If a task is adapted, say so and link the source.
+6. **A fair budget.** The default timeout is four minutes. A task that needs ten minutes belongs in a separate "long-horizon" pack.
+
+## Categories planned for v0.2
+
+- **DSH plugin development:** bundle manifests, tool schemas, UI slots, MCP bridges.
+- **Evaluations:** build a dsh-regress suite from a described workflow; catch a regression.
+- **Finance:** a BRAIN-style workflow with a mock API; deterministic checks on expressions and settings.
+- **AI infrastructure:** token accounting, a routing policy, an observability export.
+- **Repair under constraints:** fix behavior without changing a public API or a test.
+- **Research:** gather evidence from provided files and produce a citation-backed answer; deterministic checks on citations and claims.
+
+## Review checklist
+
+- [ ] The prompt contains every fact needed to pass; nothing requires guessing a hidden path.
+- [ ] Every check is necessary; a correct solution cannot fail for a stylistic reason.
+- [ ] A bad solution fails at least one check; write down which one.
+- [ ] The fixture is self-contained and has no network dependency.
+- [ ] The task runs in under four minutes on a normal laptop.
+- [ ] The task is not copied from a public benchmark without attribution.
+- [ ] The solution has been run at least once by the task author.
