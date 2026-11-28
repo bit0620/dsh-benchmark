@@ -72,7 +72,7 @@ results/
 
 ## 计分
 
-- **Pass@1** 是主指标。一个 case 只有在全部确定性检查通过、且 headless 进程退出码为 0 时才算通过。
+- **Pass@1** 是主指标。一个 case 在全部确定性检查通过时算通过；headless 非零退出码会记录，但不会让检查已通过的 case 失败。原因：任务已经完成时，沙箱或工具错误仍可能让进程异常退出；检查才是契约。需要退出码的 suite 可以设置 `requireExitZero: true`。
 - **Gate** 只有在全部 case 通过时才 pass。一个任务失败就是整轮失败。
 - **Tokens** 和 **耗时** 每个模型单独报告，来自真实 `dsh --json` 流。
 - **成本** 由 suite 的 `pricing` 估算，不是账单。

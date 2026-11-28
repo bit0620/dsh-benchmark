@@ -73,7 +73,7 @@ results/
 
 ## Scoring
 
-- **Pass@1** is the primary metric. A case passes only when every deterministic check passes *and* the headless process exits 0.
+- **Pass@1** is the primary metric. A case passes when every deterministic check passes; a non-zero headless exit is reported but does not fail a case whose checks pass. Rationale: a sandbox or tool error can end the process after the task itself is complete; the checks are the contract. A suite that needs the exit code can set `requireExitZero: true`.
 - **Gate** is pass only when every case passes. A single failed task is a failed run.
 - **Tokens** and **wall time** are reported per model; they come from the real `dsh --json` stream.
 - **Cost** is estimated from the suite's `pricing` block, not billed.
