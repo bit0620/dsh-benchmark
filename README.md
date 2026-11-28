@@ -1,49 +1,50 @@
 # DSH Benchmark
 
-> **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
+**中文** | [English](README.en.md)
 
-[![status](https://img.shields.io/badge/status-v0.1%20starter%20tasks-d29922)](#status)
+> **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
+
+[![status](https://img.shields.io/badge/status-v0.1%20starter%20tasks-d29922)](#状态)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-[![topic](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 
-## Why another benchmark
+## 为什么还要一个 benchmark
 
-Most agent benchmarks measure a model in a harness the community does not use. That number does not tell you whether **your** DSH setup will scaffold a valid plugin bundle, whether it will preserve a test file while fixing a bug, or whether it will produce the JSON shape you asked for.
+大多数 Agent benchmark 测的是社区并不使用的 harness。那个分数不能告诉你：**你自己的** DSH 配置能不能搭出合法插件、能不能在修 bug 时保住测试文件、能不能输出你要求的 JSON 形状。
 
-DSH Benchmark measures the harness people actually run:
+DSH Benchmark 测真实运行环境：
 
-- **Real `dsh --profile headless` runs.** No synthetic tool shim, no mocked filesystem.
-- **Deterministic checks first.** Tests, files, and JSON decide pass/fail. There is no LLM judge in v0.1, so a run is reproducible without a second model.
-- **Workspace isolation.** Every task gets a fresh copy of its fixture.
-- **Evidence, not vibes.** Each run stores the raw JSONL transcript, stderr, check results, tokens, and wall time.
-- **One command to compare models.** A model matrix is a JSON file of DSH profiles.
+- **真实 `dsh --profile headless`。** 不 mock 工具，不 mock 文件系统。
+- **确定性检查优先。** 测试、文件、JSON 决定 pass/fail；v0.1 不用 LLM judge，因此不需要第二个模型也能复现。
+- **工作区隔离。** 每个任务拿到全新的 fixture 副本。
+- **证据而不是感觉。** 每次运行保存原始 JSONL、stderr、检查结果、token 和耗时。
+- **一条命令比较模型。** 模型矩阵就是一个 DSH profile 的 JSON 文件。
 
-## Status
+## 状态
 
-**v0.1: three starter tasks, no verified public leaderboard yet.** This is deliberate. A benchmark with invented numbers is worse than no benchmark. Run it on your machine, open a PR with the summary, and the first verified rows will be merged.
+**v0.1：三个 starter task，还没有经过验证的公开排行榜。** 这是刻意的。编造数字的 benchmark 比没有更糟。你在本机跑，提 PR 交 summary，第一批可信结果会被合并。
 
-| Task | Category | What it measures |
+| 任务 | 类别 | 测什么 |
 | --- | --- | --- |
-| `fix-broken-tests` | coding repair | Read a failing Node test suite, find a one-line bug, keep tests untouched |
-| `scaffold-plugin-bundle` | DSH plugin dev | Produce a valid `dsh.bundle` package with a patch file and plugin entry |
-| `extract-log-report` | structured extraction | Parse a fixed log format into exact JSON keys |
+| `fix-broken-tests` | 代码修复 | 读失败的 Node 测试，找到一行 bug，且不动测试 |
+| `scaffold-plugin-bundle` | DSH 插件开发 | 产出合法的 `dsh.bundle` 包、patch 文件和插件入口 |
+| `extract-log-report` | 结构化抽取 | 把固定格式日志解析成精确的 JSON 键 |
 
-## Run it
+## 运行
 
-Prerequisites:
+前置：
 
 ```sh
 npm install -g @deepseek-ai/dsh dsh-regress
 ```
 
-Create one DSH profile per model you want to compare. The profile pins the model, provider, and any harness settings; `dsh-benchmark` only passes `--profile` through. Verify a profile before spending tokens:
+每个要比较的模型建一个 DSH profile。profile 固定 model、provider 和 harness 设置；`dsh-benchmark` 只透传 `--profile`。先验证 profile，再花 token：
 
 ```sh
 dsh --profile headless --dump-config
 dsh --profile headless-kimi --dump-config
 ```
 
-Copy `models.example.json` to `models.json` and edit the names and profiles:
+复制 `models.example.json` 为 `models.json`，改名字和 profile：
 
 ```json
 [
@@ -52,76 +53,76 @@ Copy `models.example.json` to `models.json` and edit the names and profiles:
 ]
 ```
 
-Then:
+然后：
 
 ```sh
-node run.mjs --dry-run        # validate inputs, start nothing
-node run.mjs                  # run the matrix
-node run.mjs --repeat 3       # detect flakiness
+node run.mjs --dry-run        # 只校验输入，不启动模型
+node run.mjs                  # 跑矩阵
+node run.mjs --repeat 3       # 检测 flaky
 ```
 
-The runner writes:
+产物：
 
 ```
 results/
 ├── <runId>/
-│   ├── results.json          # commit this
-│   └── leaderboard.md        # commit this
-└── runs/<runId>/             # raw transcripts (gitignored)
+│   ├── results.json          # 提交这个
+│   └── leaderboard.md        # 提交这个
+└── runs/<runId>/             # 原始 transcript（gitignore）
     └── <model>/...
 ```
 
-## Scoring
+## 计分
 
-- **Pass@1** is the primary metric. A case passes when every deterministic check passes; a non-zero headless exit is reported but does not fail a case whose checks pass. Rationale: a sandbox or tool error can end the process after the task itself is complete; the checks are the contract. A suite that needs the exit code can set `requireExitZero: true`.
-- **Gate** is pass only when every case passes. A single failed task is a failed run.
-- **Tokens** and **wall time** are reported per model; they come from the real `dsh --json` stream.
-- **Cost** is estimated from the suite's `pricing` block, not billed.
-- **No judge** in v0.1. A model cannot talk its way into a pass.
+- **Pass@1** 是主指标。一个 case 在全部确定性检查通过时算通过；headless 非零退出码会记录，但不会让检查已通过的 case 失败。原因：任务已经完成时，沙箱或工具错误仍可能让进程异常退出；检查才是契约。需要退出码的 suite 可以设置 `requireExitZero: true`。
+- **Gate** 只有在全部 case 通过时才 pass。一个任务失败就是整轮失败。
+- **Tokens** 和 **耗时** 每个模型单独报告，来自真实 `dsh --json` 流。
+- **成本** 由 suite 的 `pricing` 估算，不是账单。
+- **v0.1 不用 judge。** 模型不能靠嘴炮通过。
 
-`repeat` is the flakiness knob: with `--repeat 3`, a case that passes 2 of 3 attempts is marked `flaky` and fails the strict gate. Report both the pass rate and the flaky count.
+`repeat` 是 flaky 旋钮：`--repeat 3` 时，3 次里过 2 次的 case 会被标记 `flaky` 并让严格 gate 失败。报告里同时给出通过率和 flaky 数量。
 
-## Submit a result
+## 提交结果
 
-Open a PR that adds `results/<runId>/results.json` and `results/<runId>/leaderboard.md`, plus one line in `LEADERBOARD.md`. Include:
+提 PR，添加 `results/<runId>/results.json`、`results/<runId>/leaderboard.md`，并在 `LEADERBOARD.md` 加一行。必须包含：
 
-- DSH version (`dsh --version`)
-- model id and provider
-- the profile's relevant settings (model, reasoning effort)
-- OS and Node version
-- whether `repeat` was used
+- DSH 版本（`dsh --version`）
+- model id 和 provider
+- profile 的关键设置（model、reasoning effort）
+- OS 和 Node 版本
+- 是否用了 `repeat`
 
-Do not edit another row's numbers. Do not submit a result from a run whose transcripts you cannot reproduce. The maintainers may ask for the suite snapshot and the raw `meta.json` for any failed case.
+不要改别人的数字；不要提交无法复现的运行。维护者可能要求提供 suite 快照和任一失败 case 的原始 `meta.json`。
 
-## Add a task
+## 添加任务
 
-A task is a `dsh-regress` case: a fixture, a task prompt, and checks. Good tasks are:
+一个任务就是一个 `dsh-regress` case：fixture、任务提示、检查。好任务满足：
 
-- **Real.** Something a DSH user would actually ask for.
-- **Deterministic.** Pass/fail comes from files, exit codes, or exact JSON, not from a judge.
-- **Discriminative.** Easy enough that a competent agent can pass, hard enough that a careless one fails.
-- **Contamination-resistant.** Not a famous LeetCode problem; not copied from a model's training set verbatim.
-- **Small.** A fixture under ~100 files and a timeout under four minutes.
+- **真实。** DSH 用户真的会这样问。
+- **确定性。** pass/fail 来自文件、退出码或精确 JSON，而不是 judge。
+- **有区分度。** 靠谱的 Agent 能过，粗心的会失败。
+- **抗污染。** 不是著名的 LeetCode 题，也不是逐字抄训练集。
+- **小。** fixture 少于约 100 个文件，超时小于四分钟。
 
-Open an issue with the task idea before a large PR. Include the failure mode you expect: what does a bad agent do, and which check catches it?
+大型 PR 之前先开 issue 讨论。说明你预期的失败模式：坏 Agent 会做什么，哪个检查能抓住它？
 
-See [TASKS.md](TASKS.md) for the current list and design notes.
+当前任务和设计说明见 [TASKS.md](TASKS.md)。
 
-## Roadmap
+## 路线图
 
-- [ ] 30 tasks across coding, DSH plugin development, evaluations, finance workflows, and AI infrastructure
-- [ ] Nightly CI run on a pinned model set with published artifacts
-- [ ] A static leaderboard site generated from `results/`
-- [ ] Contamination review and private holdout
-- [ ] Cost-normalized score (pass@1 per dollar)
-- [ ] Cross-harness comparison (DSH vs. other agent runtimes on the same tasks)
+- [ ] 30 个任务，覆盖编码、DSH 插件开发、评测、金融工作流、AI infra
+- [ ] 每晚 CI 跑固定模型集并发布产物
+- [ ] 从 `results/` 生成静态排行榜站点
+- [ ] 污染审查和私有 holdout
+- [ ] 成本归一化分数（每美元 pass@1）
+- [ ] 跨 harness 对比（同一批任务上 DSH vs 其他 Agent runtime）
 
-## Design notes
+## 设计说明
 
-- **The suite is the contract.** `suite.yml` is a standard `dsh-regress` suite; the runner only adds model/profile orchestration and leaderboard formatting.
-- **Profiles, not CLI flags.** DSH selects models through profiles, so the benchmark does too. This avoids a private model-selection API and keeps results comparable to what users actually run.
-- **Raw evidence stays out of git.** Summaries are reviewable; transcripts are large and may contain machine-specific paths.
-- **No judge until the deterministic set is stable.** A judge adds cost and variance; v0.1 does not need it.
+- **Suite 就是契约。** `suite.yml` 是标准 `dsh-regress` suite；runner 只加模型/profile 编排和排行榜格式化。
+- **用 profile，不用私有 CLI。** DSH 通过 profile 选模型，benchmark 也这样。结果才和用户真实运行可比。
+- **原始证据不进 git。** summary 可 review；transcript 很大且含本机路径。
+- **确定性集合稳定之前不上 judge。** judge 增加成本和方差；v0.1 不需要。
 
 ## License
 
