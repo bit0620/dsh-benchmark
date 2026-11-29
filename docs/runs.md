@@ -11,10 +11,10 @@ This is a navigation index; the numbers live in [LEADERBOARD.md](../LEADERBOARD.
 | `20261129095211` | `suite.yml` | 7 | 0.1.6 | ds 7/7, nova 7/7 | first suite SHA |
 | `20261129112116` | `suite.yml` | 8 | 0.1.11 | ds 8/8, nova 8/8 | clean 8-task; per-case rows |
 | `20261129121418` | `suite.yml` | 8 × 2 | 0.1.12 | ds 16/16; nova 6/8 | map/idem flaky 1/2; 2 timeouts |
+| `20261129132722` | `suite-long.yml` | 2 × 3 | 0.1.12 | ds 2/2; nova 2/2 | long pack, 6/6 attempts each |
 | `20261129141251` | `suite.yml` | 8 × 3 | 0.1.12 | ds 7/8; nova 7/8 | scaffold 2/3; deep-merge 2/3 (+1 timeout) |
 | `20261129154536` | `suite-hard.yml` | 3 | 0.1.12 | ds 3/3; nova 3/3 | hard pack first run; no timeouts |
 | `20261129160542` | `suite-hard.yml` | 3 × 3 | 0.1.12 | ds 3/3; nova 3/3 | hard repeat 3; both 9/9, no flaky |
-| `20261129132722` | `suite-long.yml` | 2 × 3 | 0.1.12 | ds 2/2; nova 2/2 | long pack, 6/6 attempts each |
 
 ## Rules
 
