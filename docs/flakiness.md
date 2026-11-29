@@ -28,7 +28,7 @@ A model that passes 3/3 is stronger evidence than one that passes 1/1. A case th
 - `20261129160542` (hard pack, repeat 3): both models 9/9 with no flaky cases. ds's first `usage-rollup` attempt took 546s of a 600s budget; attempts 2-3 took 226s/206s. A slow attempt is not a failure, but the budget margin is thin.
 - `20261129171028` (focused repeat 5: `retry-client`, `deep-merge`, `map-limit`, `idempotent-migration`): ds passed `retry-client` 5/5, but `deep-merge` only 2/5 (three 240s timeouts, two fast passes at 73s/143s) and `map-limit` 3/5 (two 240s timeouts, passes at 189-193s). The timed-out workspaces already contained plausible implementations, so the budget measured finishing behavior, not just correctness.
 
-Both runs fail the strict gate despite high attempt pass rates, which is the point of the repeat knob: a single 8/8 row hides this variance.
+Runs with any flaky case fail the strict gate despite high attempt pass rates, which is the point of the repeat knob: a single 8/8 row hides this variance.
 
 ## Raw evidence
 
