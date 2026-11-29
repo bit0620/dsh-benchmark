@@ -96,6 +96,7 @@ async function run() {
       failedCases: summary.summary.failedCases,
       runId: summary.runId,
       report: path.relative(root, summary.paths.reportHtml),
+      cases: await readCaseRows(summary.paths.results),
       envKeys: Object.keys(model.env ?? {}),
     })
     process.stdout.write(
@@ -245,6 +246,24 @@ function renderLeaderboard(report) {
   lines.push('')
   lines.push('Raw transcripts live under `results/runs/` (gitignored). Commit only this summary and the report path.')
   return lines.join('\n')
+}
+
+async function readCaseRows(resultsPath) {
+  try {
+    const detail = JSON.parse(await fs.readFile(resultsPath, 'utf8'))
+    return (detail.cases ?? []).map(item => ({
+      id: item.id,
+      ok: item.ok,
+      skipped: item.skipped,
+      flaky: item.flaky,
+      passRate: item.passRate,
+      durationMs: (item.attempts ?? []).reduce((total, attempt) => total + (attempt.durationMs ?? 0), 0),
+      tokens: (item.attempts ?? []).reduce((total, attempt) => total + (attempt.usage?.totalTokens ?? 0), 0),
+      timeouts: (item.attempts ?? []).filter(attempt => attempt.timedOut).length,
+    }))
+  } catch {
+    return []
+  }
 }
 
 async function suiteDigest() {
