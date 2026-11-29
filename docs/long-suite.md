@@ -25,4 +25,4 @@ Add `--repeat 3` to measure flakiness, or `--case feature-cli-tags` for one task
 
 ## Status
 
-First official run: `results/20261129132722/results.json`, `suite-long.yml` SHA-256 `01d46871c5ae2df7121f0df6959f5fba1e6d11bd55208763ed180036a82a1aee`, `dsh-regress 0.1.12`, repeat 3. Both models passed 2/2 cases and 6/6 attempts with no flaky cases; ds 13m47s, nova 29m46s. The starter leaderboard remains eight tasks; long-pack results get their own section and are never mixed with starter rows.
+First official run: `results/20261129132722/results.json`, `suite-long.yml` SHA-256 `01d46871c5ae2df7121f0df6959f5fba1e6d11bd55208763ed180036a82a1aee`, `dsh-regress 0.1.12`, repeat 3. Both models passed 2/2 cases and 6/6 attempts with no flaky cases; ds 13m47s, nova 29m46s. A second repeat-3 run (`results/20261129190019`) also passed 6/6 for both; nova finished in 16m09s this time, so pass rate is stable while wall time varies. The starter leaderboard remains eight tasks; long-pack results get their own section and are never mixed with starter rows.
