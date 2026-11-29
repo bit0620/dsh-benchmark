@@ -140,6 +140,12 @@ See [TASKS.md](TASKS.md) for the current list and design notes, and [CONTRIBUTIN
 - **Raw evidence stays out of git.** Summaries are reviewable; transcripts are large and may contain machine-specific paths.
 - **No judge until the deterministic set is stable.** A judge adds cost and variance; v0.1 does not need it.
 
+## Related
+
+- [dsh-regress](https://github.com/bit0620/dsh-regress) — the evaluation and regression-gate tool this benchmark runs on.
+- [dsh-worldquant](https://github.com/bit0620/dsh-worldquant) — WorldQuant BRAIN MCP plugin for DSH.
+- [dsh-reading-inbox](https://github.com/bit0620/dsh-reading-inbox) — read-later inbox and web clipper plugin.
+
 ## License
 
 MIT © 2026 Bit0620
