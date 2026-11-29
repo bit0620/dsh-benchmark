@@ -71,7 +71,7 @@ async function run() {
       process.env.DSH_REGRESS_BIN ?? 'dsh-regress',
       cliArgs,
       { ...process.env, ...(model.env ?? {}) },
-      45 * 60 * 1000,
+      options.timeout * 60 * 1000,
     )
 
     let summary = null
@@ -307,7 +307,7 @@ function truncate(value, max) {
 }
 
 function parseArgs(argv) {
-  const parsed = { suite: 'suite.yml', models: 'models.json', repeat: undefined, case: undefined, dryRun: false, modelsExplicit: false }
+  const parsed = { suite: 'suite.yml', models: 'models.json', repeat: undefined, case: undefined, timeout: 45, dryRun: false, modelsExplicit: false }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--dry-run') parsed.dryRun = true
@@ -318,6 +318,7 @@ function parseArgs(argv) {
     }
     else if (arg === '--repeat') parsed.repeat = Number(argv[++index])
     else if (arg === '--case') parsed.case = argv[++index]
+    else if (arg === '--timeout') parsed.timeout = Number(argv[++index])
     else if (arg === '--help' || arg === '-h') {
       process.stdout.write(`dsh-benchmark runner
 
@@ -329,6 +330,7 @@ Options:
   --models <file>    Model matrix (default models.json)
   --case <ids>       Comma-separated case ids (passed to dsh-regress)
   --repeat <n>       Repeat each case n times
+  --timeout <min>    Per-model outer timeout in minutes (default 45)
   --dry-run          Validate inputs without running models
 
 Environment:
@@ -347,6 +349,9 @@ Environment:
   }
   if (parsed.case !== undefined && (typeof parsed.case !== 'string' || parsed.case.trim() === '')) {
     throw new Error('--case needs comma-separated case ids')
+  }
+  if (!Number.isFinite(parsed.timeout) || parsed.timeout <= 0) {
+    throw new Error('--timeout must be a positive number of minutes')
   }
   return parsed
 }
