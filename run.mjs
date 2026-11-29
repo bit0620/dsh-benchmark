@@ -12,6 +12,9 @@ const suite = path.resolve(root, options.suite)
 const modelsFile = path.resolve(root, options.models)
 const repeat = options.repeat
 const caseIds = options.case
+const packageVersion = JSON.parse(
+  await fs.readFile(path.join(root, 'package.json'), 'utf8'),
+).version
 
 if (options.dryRun) {
   await dryRun()
@@ -114,9 +117,12 @@ async function run() {
   const versions = new Set(rows.map(row => row.dshRegress).filter(value => value && value !== 'unknown'))
   if (versions.size > 1) environment.dshRegressChanged = true
 
+  const suiteHashAfter = await suiteDigest()
+  if (suiteHashAfter !== suiteHash) environment.suiteChangedDuringRun = true
+
   const report = {
     benchmark: 'dsh-benchmark',
-    version: '0.1.0',
+    version: packageVersion,
     runId,
     environment,
     startedAt: startedAt.toISOString(),
@@ -124,6 +130,7 @@ async function run() {
     suite: path.relative(root, suite),
     suiteSha256: suiteHash,
     repeat,
+    caseIds: caseIds ?? null,
     rows,
   }
   await fs.writeFile(

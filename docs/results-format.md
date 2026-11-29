@@ -14,6 +14,8 @@ Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts
 | `environment.dshRegressChanged` | Present and `true` when a model row saw a different dsh-regress version (for example, a linked working tree was edited mid-run). |
 | `suite`, `suiteSha256` | Suite path and CRLF-normalized SHA-256, so a result can be tied to the task definition. |
 | `repeat` | Attempts per case. |
+| `caseIds` | Comma-separated ids when the run used `--case`, otherwise `null`. |
+| `environment.suiteChangedDuringRun` | Present and `true` when the suite file changed between run start and finish; such a row is not a clean full-suite result. |
 | `startedAt`, `finishedAt` | UTC timestamps. |
 | `rows[]` | One entry per model. |
 
