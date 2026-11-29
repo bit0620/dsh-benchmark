@@ -11,6 +11,7 @@ const root = process.cwd()
 const suite = path.resolve(root, options.suite)
 const modelsFile = path.resolve(root, options.models)
 const repeat = options.repeat
+const caseIds = options.case
 
 if (options.dryRun) {
   await dryRun()
@@ -23,6 +24,7 @@ async function dryRun() {
   const models = await loadModels()
   process.stdout.write(`suite: ${suite}\n`)
   process.stdout.write(`suite sha256: ${await suiteDigest()}\n`)
+  if (caseIds) process.stdout.write(`cases: ${caseIds}\n`)
   process.stdout.write(`models: ${models.length}\n`)
   for (const model of models) {
     process.stdout.write(`- ${model.name} (profile ${model.profile ?? 'headless'})\n`)
@@ -57,6 +59,7 @@ async function run() {
       '--quiet',
       '--out',
       outDir,
+      ...(caseIds ? ['--case', caseIds] : []),
       ...(repeat ? ['--repeat', String(repeat)] : []),
       ...(model.args ?? []),
     ]
@@ -296,7 +299,7 @@ function truncate(value, max) {
 }
 
 function parseArgs(argv) {
-  const parsed = { suite: 'suite.yml', models: 'models.json', repeat: undefined, dryRun: false, modelsExplicit: false }
+  const parsed = { suite: 'suite.yml', models: 'models.json', repeat: undefined, case: undefined, dryRun: false, modelsExplicit: false }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--dry-run') parsed.dryRun = true
@@ -306,6 +309,7 @@ function parseArgs(argv) {
       parsed.modelsExplicit = true
     }
     else if (arg === '--repeat') parsed.repeat = Number(argv[++index])
+    else if (arg === '--case') parsed.case = argv[++index]
     else if (arg === '--help' || arg === '-h') {
       process.stdout.write(`dsh-benchmark runner
 
@@ -315,6 +319,7 @@ Usage:
 Options:
   --suite <file>     Suite file (default suite.yml)
   --models <file>    Model matrix (default models.json)
+  --case <ids>       Comma-separated case ids (passed to dsh-regress)
   --repeat <n>       Repeat each case n times
   --dry-run          Validate inputs without running models
 
@@ -331,6 +336,9 @@ Environment:
   }
   if (parsed.repeat !== undefined && (!Number.isInteger(parsed.repeat) || parsed.repeat < 1)) {
     throw new Error('--repeat must be a positive integer')
+  }
+  if (parsed.case !== undefined && (typeof parsed.case !== 'string' || parsed.case.trim() === '')) {
+    throw new Error('--case needs comma-separated case ids')
   }
   return parsed
 }

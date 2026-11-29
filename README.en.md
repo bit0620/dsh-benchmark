@@ -70,6 +70,7 @@ Then:
 ```sh
 node run.mjs --dry-run        # validate inputs, start nothing
 node run.mjs                  # run the matrix
+node run.mjs --case fix-broken-tests  # run only selected cases (dsh-regress 0.1.11+)
 node run.mjs --repeat 3       # detect flakiness
 ```
 
