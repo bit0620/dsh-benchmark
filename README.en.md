@@ -24,6 +24,11 @@ DSH Benchmark measures the harness people actually run:
 
 **v0.1: the starter set has grown from 3 to 7 tasks. The 6-task run (dsh-regress 0.1.6, with `file_sha256`) scored ds 6/6 in 6m34s / 412,110 tokens and nova 5/6 in 25m57s / 604,581 tokens, with a `retry-client` timeout at 240s.** The 7-task suite adds `idempotent-migration`; runs with different task counts are not comparable, and the 7-task run is in progress. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
+| Model | 6-task cases | Timeouts | Tokens | Time |
+| --- | --- | --- | --- | --- |
+| ds (group/ds) | 6/6 | 0 | 412,110 | 6m 34s |
+| nova (group/nova) | 5/6 | 1 | 604,581 | 25m 57s |
+
 | Task | Category | What it measures |
 | --- | --- | --- |
 | `fix-broken-tests` | coding repair | Read a failing Node test suite, find a one-line bug, keep tests untouched |
