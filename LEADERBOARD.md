@@ -113,6 +113,7 @@ Run summary: `results/20261128065728/results.json` (dsh-regress 0.1.1).
 - Task count grew 3 → 5 → 6 → 7 → 8. A run with a different task count is **not directly comparable**; earlier runs are kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
 - Runs from `20261129095211` onward record `suiteSha256` (CRLF-normalized), tying each result to the exact task definition.
 - `20261129141251` (repeat 3) showed agent-side flakiness on both models: ds omitted `dsh.bundle.patch` once, nova timed out once on `deep-merge`. Single-run 8/8 rows should be read with that variance in mind.
+- `20261129160542` (hard repeat 3) had no flaky cases; the tightest attempt was ds's first `usage-rollup` at 546s of the 600s budget.
 
 Rules:
 
