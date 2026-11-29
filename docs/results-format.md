@@ -25,7 +25,7 @@ Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts
 | `ok`, `passed`, `total`, `passRate` | Gate result and case counts. |
 | `tokens`, `cost`, `durationMs`, `timeouts` | Aggregate usage. `cost` is estimated from the suite pricing block. |
 | `failedCases` | Case ids that failed (including flaky cases). |
-| `flakyCases` | Case ids with mixed attempt outcomes, when `repeat` > 1. |
+| `flakyCases` | Case ids with mixed attempt outcomes, when `repeat` > 1. Older summaries may omit the field; the per-case `flaky` flags still carry the evidence. |
 | `runId` | The dsh-regress run id for that model. |
 | `report` | Relative path to the dsh-regress HTML report (raw tree, gitignored). |
 | `cases[]` | Per-case `id`, `ok`, `skipped`, `flaky`, `passRate`, `durationMs`, `tokens`, `timeouts`, read from the dsh-regress results file. |
