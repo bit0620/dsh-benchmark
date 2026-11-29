@@ -29,7 +29,7 @@ This page is for people producing results, not for first-time users. See the REA
 2. Commit only `results/<runId>/results.json` and `leaderboard.md`.
 3. Add one section to `LEADERBOARD.md` with the suite SHA and the environment.
 4. Do not compare rows from different task counts or different suite hashes.
-5. For a focused rerun, use `dsh-regress run suite.yml --case <ids>` (0.1.11+) or a temporary suite copy; do not silently change the published suite.
+5. For a focused rerun, use `node run.mjs --case <ids>` (the summary records `caseIds`) or `dsh-regress run ... --case <ids>` (0.1.11+); do not silently change the published suite.
 6. Long-horizon runs use `--suite suite-long.yml`; stricter contract runs use `--suite suite-hard.yml`; keep both separate from starter-suite rows.
 
 ## Flakiness
