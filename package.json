@@ -7,7 +7,7 @@
   "scripts": {
     "bench": "node run.mjs",
     "bench:check": "node run.mjs --dry-run",
-    "validate": "node scripts/validate-suite.mjs --run",
+    "validate": "node scripts/validate-suite.mjs --run && node scripts/validate-suite.mjs suite-long.yml --run",
     "validate:hashes": "node scripts/validate-suite.mjs"
   },
   "engines": {
