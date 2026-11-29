@@ -2,6 +2,8 @@
 
 ## Current tasks (v0.1)
 
+The notes below cover the eight starter tasks. The long pack is documented in [docs/long-suite.md](docs/long-suite.md) and the hard pack in [docs/hard-suite.md](docs/hard-suite.md).
+
 ### `fix-broken-tests` — coding repair
 
 The fixture is a tiny ESM package with a failing `node --test` suite. The bug is a missing lowercase and trim in `slugify`. The checks prove three things: the suite passes, the fix uses `toLowerCase`, and the test file was not weakened.
