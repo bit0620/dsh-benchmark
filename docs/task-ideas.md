@@ -30,6 +30,10 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 **`feature-cli-tags`** — shipped in `suite-long.yml`: one prompt, several files, tag parsing/filtering and a `done` command with persistence. Budget 10 minutes; checks pin the test file and run the real CLI. This is the first long-horizon pack; split further multi-file ideas into their own `suite-*.yml` files.
 
+## Budget review
+
+**`deep-merge` / `map-limit` at 240s** — the focused repeat-5 run showed deep-merge passing 2/5 for ds with three 240s timeouts, and map-limit passing at ~190s. A future pack could use a 300s budget for these cases and be compared under its own suite SHA; do not silently raise the current starter budgets.
+
 ## Rules
 
 - Deterministic checks decide pass/fail; no judge.
