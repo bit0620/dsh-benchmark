@@ -36,6 +36,10 @@ The fixture uses a shallow object spread for configuration merging. Tests cover 
 
 The fixture starts every worker immediately instead of honoring the limit. Tests assert the maximum active worker count, input-order preservation, first-error propagation, and validation of a non-positive limit. This adds an async scheduling task to the suite.
 
+### `token-budget-router` — long-horizon / AI infrastructure
+
+Also in `suite-long.yml`. The fixture has a stub router and tests for cost arithmetic, context limits, availability, ties, and the no-candidate error. It measures a deterministic policy decision rather than a file-format task. Budget: 10 minutes.
+
 ### `feature-cli-tags` — long-horizon / multi-file
 
 Lives in `suite-long.yml`, separate from the starter suite. The fixture is a small task CLI with a JSON store; the agent must add tag parsing, tag filtering, and a `done` command across `src/cli.js` and `src/store.js` while keeping the existing JSON output. Tests spawn the real CLI with a temporary `TASKS_FILE`, so this measures a multi-file feature rather than a one-function fix. Budget: 10 minutes.

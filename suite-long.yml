@@ -48,3 +48,31 @@ cases:
       - type: file_sha256
         path: test/cli.test.js
         sha256: cbd8a44195a21af756b272dce8c7a09941e34aacf243deab55e70a726aaaa427
+
+  - id: token-budget-router
+    fixture: fixtures/token-budget-router
+    tags: [ai-infra, routing]
+    timeoutMs: 600000
+    task: |
+      Implement `route(models, request)` in `src/router.js`.
+
+      Requirements:
+      - consider only models with `available !== false` and a `maxContext`
+        that fits `inputTokens + outputTokens`;
+      - estimated cost is `inputTokens / 1e6 * inputPerMTok` plus
+        `outputTokens / 1e6 * outputPerMTok`;
+      - return the cheapest candidate as `{ name, costUsd }`; break equal
+        costs by lexicographic name;
+      - throw an error containing `no model` when nothing fits.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/router.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/router.test.js
+        sha256: 7403b49c7a652f32e7a48fdf24e86e899cb42ffd7de213c44d156a0b8744f0d6

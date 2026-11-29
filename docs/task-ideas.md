@@ -4,7 +4,7 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 ## AI infrastructure
 
-**`token-budget-router`** — implement a deterministic routing policy across two mock providers: choose the cheapest model that satisfies a token budget and deadline, fall back on provider failure, and emit a decision record. Tests pin policy edges (empty request, over-budget, equal cost, retry) without network.
+**`token-budget-router`** — shipped in `suite-long.yml`: choose the cheapest available model that fits the context and token request, with deterministic tie-breaking and a no-candidate error. Further provider-failure/fallback variants can be a separate pack.
 
 **`usage-rollup`** — read a JSONL event stream, aggregate input/output/cache tokens per session and model, and write a stable report. Catches double-counting, missing events, and order dependence.
 
