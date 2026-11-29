@@ -18,4 +18,4 @@ This is a navigation index; the numbers live in [LEADERBOARD.md](../LEADERBOARD.
 
 - A row is comparable only to another row with the same task count and `suiteSha256`.
 - Raw transcripts are local under `results/runs/` and gitignored; only summaries are committed.
-- Long-pack runs use `suite-long.yml` and belong in their own section, not this starter index.
+- Long-pack runs use `suite-long.yml` and hard-pack runs use `suite-hard.yml`; their rows belong in their own sections, not the starter index.
