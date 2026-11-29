@@ -1,6 +1,6 @@
 # DSH Benchmark leaderboard
 
-Five verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Five verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；任务数从 3 扩到 7，跨轮数字不可直接比较。口径见 [README](README.md)。
 
@@ -56,7 +56,7 @@ Run summary: `results/20261128065728/results.json` (dsh-regress 0.1.1).
 - `dsh-regress` 0.1.1 → 0.1.4: headless tasks now go through stdin, fixing the Windows `.cmd` shim rejecting multi-line arguments; timeout counts are also recorded.
 - `dsh-regress` 0.1.5 → 0.1.6: `file_sha256` checks are enforced; CRLF is normalized to LF by default so Windows checkouts do not produce false mismatches.
 - `scaffold-plugin-bundle` budget: 240s → 600s after it timed out twice in the first run.
-- Task count grew 3 → 5 → 6 → 7. A run with a different task count is **not directly comparable**; earlier runs are kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
+- Task count grew 3 → 5 → 6 → 7 → 8. A run with a different task count is **not directly comparable**; earlier runs are kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
 - Runs from `20261129095211` onward record `suiteSha256` (CRLF-normalized), tying each result to the exact task definition.
 
 Rules:
