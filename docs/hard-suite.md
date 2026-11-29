@@ -12,6 +12,12 @@
 
 The case uses a 10-minute budget. Checks stay deterministic: `node --test` plus a pinned test file, no judge.
 
+## Design notes
+
+- `usage-rollup`: a careless agent sums duplicate events, mutates the input array, or returns sessions in insertion order. The tests pin first-occurrence dedupe, non-mutation, and lexicographic ordering separately.
+- `portfolio-rebalance`: a careless agent uses floating-point money, rounds shares up, or ignores that buys must be funded by cash plus sells. The tests pin integer cents, floor sizing, sell-funded buys, and explicit error messages.
+- `junit-escape`: a careless agent escapes only `&` and `<`, forgets that attributes need quotes escaped, or leaves C0 control characters in the XML. The exact-document assertions catch each omission.
+
 ## Run
 
 ```sh
