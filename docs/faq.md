@@ -1,5 +1,7 @@
 # FAQ
 
+> 中文摘要：当前是 starter pack，两个模型都通过时仍可用 token、耗时和超时区分；单轮结果不是 flaky 估计，需要 `--repeat 3`；只有同一 `suiteSha256` 和 task 数的行才可直接比较；如果全局 `dsh-regress` 是 linked checkout，运行期间不要改它。
+
 ## Both models pass the same tasks. Is the benchmark useless?
 
 No. The current set is a starter pack: it is meant to be passable by a competent DSH agent, and it separates models by **cost, time, and timeout behavior** even when both reach 8/8. The 8-task run already shows a large difference in the plugin tool task (one model spent several times more tokens). Harder, long-horizon packs are planned in [task-ideas.md](task-ideas.md).
