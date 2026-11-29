@@ -1,0 +1,151 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.2.0",
+  "runId": "20261129171028",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-11-29T17:10:28.569Z",
+  "finishedAt": "2026-11-29T18:57:26.237Z",
+  "suite": "suite.yml",
+  "suiteSha256": "048d2d56a0b60a56dca2dd88756a1727eefd90d3d4e9a39eab37ad5a8a73198d",
+  "repeat": 5,
+  "caseIds": "retry-client,deep-merge,map-limit,idempotent-migration",
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": false,
+      "passRate": 0.5,
+      "passed": 2,
+      "total": 4,
+      "tokens": 2084776,
+      "timeouts": 5,
+      "cost": 0.08354793999999999,
+      "durationMs": 3277842,
+      "failedCases": [
+        "deep-merge",
+        "map-limit"
+      ],
+      "flakyCases": [
+        "deep-merge",
+        "map-limit"
+      ],
+      "runId": "20261129171029-b9fe2f",
+      "report": "results\\runs\\20261129171028\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "retry-client",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 539992,
+          "tokens": 335936,
+          "timeouts": 0
+        },
+        {
+          "id": "deep-merge",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.4,
+          "durationMs": 936750,
+          "tokens": 520628,
+          "timeouts": 3
+        },
+        {
+          "id": "map-limit",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.6,
+          "durationMs": 1052211,
+          "tokens": 619863,
+          "timeouts": 2
+        },
+        {
+          "id": "idempotent-migration",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 742959,
+          "tokens": 608349,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": false,
+      "passRate": 0.5,
+      "passed": 2,
+      "total": 4,
+      "tokens": 1613804,
+      "timeouts": 2,
+      "cost": 0.07099741600000001,
+      "durationMs": 3138329,
+      "failedCases": [
+        "deep-merge",
+        "idempotent-migration"
+      ],
+      "flakyCases": [
+        "deep-merge",
+        "idempotent-migration"
+      ],
+      "runId": "20261129180507-94ebad",
+      "report": "results\\runs\\20261129171028\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "retry-client",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 686180,
+          "tokens": 286177,
+          "timeouts": 0
+        },
+        {
+          "id": "deep-merge",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.8,
+          "durationMs": 755030,
+          "tokens": 425067,
+          "timeouts": 1
+        },
+        {
+          "id": "map-limit",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 853901,
+          "tokens": 471861,
+          "timeouts": 0
+        },
+        {
+          "id": "idempotent-migration",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.8,
+          "durationMs": 833184,
+          "tokens": 430699,
+          "timeouts": 1
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}
