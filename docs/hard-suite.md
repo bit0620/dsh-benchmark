@@ -32,4 +32,4 @@ Add `--repeat 3` to measure flakiness, or `--case usage-rollup` for the single t
 
 ## Status
 
-First official run is pending. The pack starts with one task and will grow; the starter eight-task leaderboard stays separate, and hard-pack rows get their own section once a verified run exists.
+First official run `20261129154536` used suite SHA `f980e5f1ae308ceb55f37a937f794a3b1020a4e52e8bb5b3282108c5bf436054`. Both models passed all three cases with zero timeouts: nova 6m17s / 368,283 tokens, ds 11m44s / 604,001 tokens. `usage-rollup` dominates the gap (nova 94s / 70,187 tokens; ds 380s / 380,289 tokens); on `portfolio-rebalance` ds used fewer tokens (130k vs 235k) at nearly the same wall time. The starter eight-task leaderboard stays separate; the hard-pack row lives in its own LEADERBOARD section.

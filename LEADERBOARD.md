@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Nine verified runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack rows are separate and not comparable.**
+Ten verified runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run, one hard-pack run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-11-29 hard-pack run (3 tasks, suite-hard SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | nova (group/nova) | pass | 3/3 (100%) | 0 | 368,283 | 6m 17s | $0.0151 |
+| 2 | ds (group/ds) | pass | 3/3 (100%) | 0 | 604,001 | 11m 44s | $0.0220 |
+
+Run summary: `results/20261129154536/results.json`; `suite-hard.yml` SHA-256 `f980e5f1ae308ceb55f37a937f794a3b1020a4e52e8bb5b3282108c5bf436054`, `dsh-regress 0.1.12`. Both models pass the exact-contract pack with zero timeouts; nova uses 39% fewer tokens and finishes 5m27s faster. `usage-rollup` drives the gap: nova 94s / 70,187 tokens versus ds 380s / 380,289 tokens. On `portfolio-rebalance` ds uses fewer tokens (130k vs 235k) at nearly the same wall time.
 
 ## 2026-11-29 repeat-3 run (8 tasks × 3, suite SHA-256)
 

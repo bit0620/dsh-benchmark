@@ -18,6 +18,7 @@ An open, reproducible benchmark for DeepSeek Harness agents: real headless runs,
 - 8-task repeat 2：ds 16/16；nova 6/8（`map-limit`、`idempotent-migration` 各 1/2）。
 - 8-task repeat 3：两个模型各 23/24 attempts；ds `scaffold-plugin-bundle` 2/3，nova `deep-merge` 2/3（一次 240s 超时）。
 - 长任务包 repeat 3：两个模型各 2/2、6/6 attempts，无 flaky。
+- 严格契约包首跑：nova 3/3（6m17s，368,283 tokens），ds 3/3（11m44s，604,001 tokens），0 超时；`usage-rollup` 为最大差距（70k vs 380k tokens）。
 - 完整的运行索引与数字见 [LEADERBOARD.md](../LEADERBOARD.md) 和 [docs/runs.md](runs.md)。
 
 ## 工具 / Tooling
