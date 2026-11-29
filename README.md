@@ -22,12 +22,12 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：starter task 已从 3 个扩展到 7 个。6-task 运行（dsh-regress 0.1.6，含 `file_sha256`）：ds 6/6（6m34s，412,110 tokens）、nova 5/6（25m57s，604,581 tokens，`retry-client` 240s 超时）。** 7-task 套件再加入 `idempotent-migration`；各轮 task 数不同，不能直接比较。7-task 运行进行中。结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
+**v0.1：starter task 已从 3 个扩展到 7 个。7-task 运行（dsh-regress 0.1.6，含 `file_sha256` 和 `idempotent-migration`）：ds 7/7（12m16s，543,948 tokens）、nova 7/7（13m02s，555,142 tokens），0 超时。** 6-task 中 nova 的 `retry-client` 超时在同样的 240s 预算下没有复现，说明单轮超时有波动。各轮 task 数不同，不能直接比较。结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
 
-| 模型 | 6-task 通过 | 超时 | Tokens | 耗时 |
+| 模型 | 7-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |
-| ds (group/ds) | 6/6 | 0 | 412,110 | 6m 34s |
-| nova (group/nova) | 5/6 | 1 | 604,581 | 25m 57s |
+| ds (group/ds) | 7/7 | 0 | 543,948 | 12m 16s |
+| nova (group/nova) | 7/7 | 0 | 555,142 | 13m 2s |
 
 | 任务 | 类别 | 测什么 |
 | --- | --- | --- |

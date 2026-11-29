@@ -23,12 +23,12 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: the starter set has grown from 3 to 7 tasks. The 6-task run (dsh-regress 0.1.6, with `file_sha256`) scored ds 6/6 in 6m34s / 412,110 tokens and nova 5/6 in 25m57s / 604,581 tokens, with a `retry-client` timeout at 240s.** The 7-task suite adds `idempotent-migration`; runs with different task counts are not comparable, and the 7-task run is in progress. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
+**v0.1: the starter set has grown from 3 to 7 tasks. The 7-task run (dsh-regress 0.1.6, with `file_sha256` and `idempotent-migration`) scored ds 7/7 in 12m16s / 543,948 tokens and nova 7/7 in 13m02s / 555,142 tokens, with zero timeouts.** nova's `retry-client` timeout in the 6-task run did not reproduce at the same 240s budget, so a single run also shows timeout variance. Runs with different task counts are not comparable. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
-| Model | 6-task cases | Timeouts | Tokens | Time |
+| Model | 7-task cases | Timeouts | Tokens | Time |
 | --- | --- | --- | --- | --- |
-| ds (group/ds) | 6/6 | 0 | 412,110 | 6m 34s |
-| nova (group/nova) | 5/6 | 1 | 604,581 | 25m 57s |
+| ds (group/ds) | 7/7 | 0 | 543,948 | 12m 16s |
+| nova (group/nova) | 7/7 | 0 | 555,142 | 13m 2s |
 
 | Task | Category | What it measures |
 | --- | --- | --- |

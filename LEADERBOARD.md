@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Four verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Five verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；任务数从 3 扩到 7，跨轮数字不可直接比较。口径见 [README](README.md)。
+
+## 2026-11-29 run (7 tasks, suite SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 7/7 (100%) | 0 | 543,948 | 12m 16s | $0.0221 | 0.2.2-rc.5 | 2026-11-29 |
+| 2 | nova (group/nova) | pass | 7/7 (100%) | 0 | 555,142 | 13m 2s | $0.0232 | 0.2.2-rc.5 | 2026-11-29 |
+
+Run summary: `results/20261129095211/results.json`. Suite SHA-256 `1e929aad1474b34f6c658a84e12be435f550f53b3bc50c8d5d7db6c69150d1a9`. Both models pass all seven tasks; ds wins on tokens by about 2% and finishes 47s faster. The 6-task run's `retry-client` timeout did not reproduce at the same 240s budget, so this run also shows per-run variance rather than a stable capability gap.
 
 ## 2026-11-29 run (6 tasks, integrity checks)
 
@@ -48,6 +57,7 @@ Run summary: `results/20261128065728/results.json` (dsh-regress 0.1.1).
 - `dsh-regress` 0.1.5 → 0.1.6: `file_sha256` checks are enforced; CRLF is normalized to LF by default so Windows checkouts do not produce false mismatches.
 - `scaffold-plugin-bundle` budget: 240s → 600s after it timed out twice in the first run.
 - Task count grew 3 → 5 → 6 → 7. A run with a different task count is **not directly comparable**; earlier runs are kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
+- Runs from `20261129095211` onward record `suiteSha256` (CRLF-normalized), tying each result to the exact task definition.
 
 Rules:
 
