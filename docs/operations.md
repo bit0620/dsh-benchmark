@@ -1,0 +1,28 @@
+# Operations / 运行守则
+
+This page is for people producing results, not for first-time users. See the README for setup.
+
+## Before a run
+
+1. `npm run validate` — hashes and fixture failure modes.
+2. `node run.mjs --dry-run` — suite path, SHA, models and profiles.
+3. Freeze the inputs: do not edit `suite.yml`, `fixtures/`, or the `dsh-regress` code during the run.
+4. If global `dsh-regress` is `npm link`ed to a working tree, check `dsh-regress --version`; the runner records it per row and sets `dshRegressChanged` if it changes.
+
+## During a run
+
+- The runner writes raw transcripts under `results/runs/<runId>/` (gitignored) and summaries under `results/<runId>/`.
+- If a model produces no summary, the row records the dsh-regress stderr rather than pretending the model scored zero.
+- A timeout is a failed attempt; checks do not run and `timeouts` increments.
+
+## After a run
+
+1. Read `results/<runId>/results.json`; confirm `suiteSha256` and every row's `dshRegress`.
+2. Commit only `results/<runId>/results.json` and `leaderboard.md`.
+3. Add one section to `LEADERBOARD.md` with the suite SHA and the environment.
+4. Do not compare rows from different task counts or different suite hashes.
+5. For a focused rerun, use `dsh-regress run suite.yml --case <ids>` (0.1.11+) or a temporary suite copy; do not silently change the published suite.
+
+## Flakiness
+
+Use `--repeat 3` for a flaky check. A case that passes 2/3 is `flaky` and fails the strict gate; report both the pass rate and the flaky count.
