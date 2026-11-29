@@ -24,7 +24,7 @@ Each case runs a real `dsh --profile <profile> --json` process in a fresh worksp
 ## Limitations
 
 - The published rows use two local model profiles on one Windows machine and a local gateway. They are evidence for this harness, not a universal model ranking.
-- The starter suite is saturated: both models now pass 8/8 and each passes 23/24 attempts under `--repeat 3`, with a different flaky case. The long pack also passes for both. The hard pack (exact contracts) is the next discriminator; its first verified run is pending.
+- The starter suite is saturated: both models now pass 8/8 and each passes 23/24 attempts under `--repeat 3`, with a different flaky case. A focused repeat-5 run then showed ds's `deep-merge` at 2/5 and `map-limit` at 3/5, so single-run 8/8 rows hide real timeout variance. The long pack also passes for both, and the hard pack passed 3/3 at repeat 1 and 9/9 at repeat 3; the next discriminator is not yet known.
 - Timeouts vary between runs at the same budget; a single timeout is not a permanent capability label.
 - Costs are estimated from the suite's pricing block, not billed amounts.
 - No contamination review or private holdout yet; public tasks may appear in model training data over time.

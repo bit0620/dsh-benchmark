@@ -4,7 +4,7 @@
 
 ## Both models pass the same tasks. Is the benchmark useless?
 
-No. The current set is a starter pack: it is meant to be passable by a competent DSH agent, and it separates models by **cost, time, and timeout behavior** even when both reach 8/8. The 8-task run already shows a large difference in the plugin tool task (one model spent several times more tokens). Harder, long-horizon packs are planned in [task-ideas.md](task-ideas.md); shipped packs are described in [long-suite.md](long-suite.md) and [hard-suite.md](hard-suite.md).
+No. The current set is a starter pack: it is meant to be passable by a competent DSH agent, and it separates models by **cost, time, and timeout behavior** even when both reach 8/8. The 8-task run already shows a large difference in the plugin tool task (one model spent several times more tokens). Harder packs are shipped and described in [long-suite.md](long-suite.md) and [hard-suite.md](hard-suite.md); open ideas are in [task-ideas.md](task-ideas.md).
 
 ## Why do token counts vary so much between runs?
 

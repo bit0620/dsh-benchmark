@@ -2,7 +2,7 @@
 
 ## 两个模型都通过同样的任务，这个 benchmark 还有意义吗？
 
-有。当前是 starter pack，目标是让合格的 DSH Agent 能通过；即使都到 8/8，仍可用 **token、耗时和超时** 区分模型。8-task 干净跑里两个模型都通过，但 nova 少用 39% token，ds 快 4m43s；新增的插件工具任务 token 差距最大。更难的长任务在 [task-ideas.md](task-ideas.md)，已落地部分见 [long-suite.md](long-suite.md) 和 [hard-suite.md](hard-suite.md)。
+有。当前是 starter pack，目标是让合格的 DSH Agent 能通过；即使都到 8/8，仍可用 **token、耗时和超时** 区分模型。8-task 干净跑里两个模型都通过，但 nova 少用 39% token，ds 快 4m43s；新增的插件工具任务 token 差距最大。更难的任务已落地，见 [long-suite.md](long-suite.md) 和 [hard-suite.md](hard-suite.md)；待做想法在 [task-ideas.md](task-ideas.md)。
 
 ## 为什么不同轮的 token 差这么多？
 
