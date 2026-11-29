@@ -18,6 +18,14 @@ The JSON checks read the manifest; the file checks look for the patch row and en
 
 A five-line fixed-format log must become exact JSON: total lines, distinct IPs, and the most frequent path with a deterministic tie-break. The task is small but unforgiving: an off-by-one, a set-vs-list confusion, or a tie-break omission fails a different check.
 
+### `retry-client` — coding / error handling
+
+The fixture's retry helper ignores its options and calls the operation once. The tests require an attempt budget, 1-based attempt numbers, exponential backoff through an injected `sleep`, and rethrowing the final error. The failure mode is a plausible-looking `for` loop that retries the wrong number of times or does not rethrow.
+
+### `deep-merge` — coding / data shape
+
+The fixture uses a shallow object spread for configuration merging. Tests cover nested objects, array replacement, `undefined` overrides, and immutability of the base object. A weak agent often concatenates arrays or drops base keys when overriding a nested object.
+
 ## What makes a good task
 
 1. **A real user request.** Write the prompt the way a DSH user would, including the constraints they care about.

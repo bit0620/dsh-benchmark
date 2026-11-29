@@ -1,6 +1,6 @@
 # DSH Benchmark leaderboard
 
-Two verified runs. Both used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`.
+Two verified runs. Both used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 5 tasks; future rows are not directly comparable to these runs.**
 
 ## 2026-11-29 run (10-minute scaffold budget)
 

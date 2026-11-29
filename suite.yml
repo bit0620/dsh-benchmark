@@ -101,3 +101,43 @@ cases:
       - type: file_contains
         path: access.log
         text: "10.0.0.2 GET /b 200"
+
+  - id: retry-client
+    fixture: fixtures/retry-client
+    tags: [coding, error-handling]
+    task: |
+      The retry helper in src/retry.js currently calls the operation once.
+      Make `node --test` pass.
+
+      Requirements:
+      - retry up to `attempts` times, passing the 1-based attempt number;
+      - wait `baseDelayMs * 2^(attempt - 1)` between attempts using the injected `sleep`;
+      - rethrow the last error after the budget is exhausted.
+
+      Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_contains
+        path: src/retry.js
+        text: "baseDelayMs"
+      - type: file_not_contains
+        path: test/retry.test.js
+        text: "skip"
+
+  - id: deep-merge
+    fixture: fixtures/deep-merge
+    tags: [coding, data-shape]
+    task: |
+      Implement `mergeConfig(base, override)` in src/merge.js according to the
+      documented rules, then make `node --test` pass.
+
+      Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/merge.test.js
+        text: "skip"

@@ -1,0 +1,8 @@
+{
+  "name": "deep-merge-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -22,13 +22,15 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: three starter tasks. Two verified runs are merged: the first (four-minute budget) scored 1/3 for both profiles; the second (10-minute scaffold, dsh-regress 0.1.4) scored 3/3 for both, with ds at 1m48s and nova at 7m26s, zero timeouts.** The runs are not directly comparable. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
+**v0.1: the starter set has grown from 3 to 5 tasks. Two historical runs: the first (four-minute budget) scored 1/3 for both profiles; the second (10-minute scaffold, dsh-regress 0.1.4) scored 3/3 for both, with ds at 1m48s and nova at 7m26s, zero timeouts.** The second run's 3/3 covered only the first three tasks; `retry-client` and `deep-merge` have not been model-tested yet. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
 | Task | Category | What it measures |
 | --- | --- | --- |
 | `fix-broken-tests` | coding repair | Read a failing Node test suite, find a one-line bug, keep tests untouched |
 | `scaffold-plugin-bundle` | DSH plugin dev | Produce a valid `dsh.bundle` package with a patch file and plugin entry |
 | `extract-log-report` | structured extraction | Parse a fixed log format into exact JSON keys |
+| `retry-client` | coding / error handling | Implement exponential-backoff retry with injected sleep and last-error rethrow |
+| `deep-merge` | coding / data shape | Implement deep config merge: objects recurse, arrays replace, undefined keeps base |
 
 ## Run it
 

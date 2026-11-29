@@ -21,13 +21,15 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：三个 starter task。两轮真实结果已合并：首轮（4 分钟预算）ds 1/3、nova 1/3；第二轮（scaffold 10 分钟、dsh-regress 0.1.4）ds 3/3（1m48s）、nova 3/3（7m26s），0 超时。** 两轮不可直接比较；结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
+**v0.1：starter task 已从 3 个扩展到 5 个。两轮历史结果：首轮（4 分钟预算）ds 1/3、nova 1/3；第二轮（scaffold 10 分钟、dsh-regress 0.1.4）ds 3/3（1m48s）、nova 3/3（7m26s），0 超时。** 第二轮的 3/3 只覆盖前三个 task，新增的 `retry-client`、`deep-merge` 尚未跑模型；结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
 
 | 任务 | 类别 | 测什么 |
 | --- | --- | --- |
 | `fix-broken-tests` | 代码修复 | 读失败的 Node 测试，找到一行 bug，且不动测试 |
 | `scaffold-plugin-bundle` | DSH 插件开发 | 产出合法的 `dsh.bundle` 包、patch 文件和插件入口 |
 | `extract-log-report` | 结构化抽取 | 把固定格式日志解析成精确的 JSON 键 |
+| `retry-client` | 编码 / 错误处理 | 实现指数退避重试，保留最后一次错误，测试注入 sleep |
+| `deep-merge` | 编码 / 数据形状 | 实现配置深合并：对象递归、数组合并替换、undefined 不覆盖 |
 
 ## 运行
 
