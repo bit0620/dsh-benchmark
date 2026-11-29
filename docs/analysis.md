@@ -16,7 +16,7 @@ The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts o
 
 ## The suite needs a harder pack
 
-Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; harder long-horizon work should live there rather than making the starter suite incomparable.
+Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; in its first repeat-3 run both models passed 2/2 cases and 6/6 attempts, but nova took 29m46s versus ds 13m47s. Harder long-horizon work should live there rather than making the starter suite incomparable.
 
 ## What to watch next
 
