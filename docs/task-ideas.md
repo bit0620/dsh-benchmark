@@ -6,7 +6,7 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 **`token-budget-router`** — shipped in `suite-long.yml`: choose the cheapest available model that fits the context and token request, with deterministic tie-breaking and a no-candidate error. Further provider-failure/fallback variants can be a separate pack.
 
-**`usage-rollup`** — read a JSONL event stream, aggregate input/output/cache tokens per session and model, and write a stable report. Catches double-counting, missing events, and order dependence.
+**`usage-rollup`** — shipped in `suite-hard.yml`: read a JSONL event stream, validate fields, deduplicate by event id, aggregate input/output/cache tokens per session and model, and produce a stable report. Catches double-counting, missing events, mutation, and order dependence.
 
 ## Finance
 

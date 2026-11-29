@@ -1,0 +1,61 @@
+name: dsh-benchmark-hard-v0
+description: "A harder pack: exact contracts, deduplication and stable ordering. Separate from the starter suite."
+dsh:
+  command: dsh
+  profile: headless
+  permissionMode: workspace-write
+  approvalPolicy: never
+  timeoutMs: 240000
+
+repeat: 1
+concurrency: 1
+requireExitZero: false
+judge:
+  enabled: false
+
+pricing:
+  inputPerMTok: 0.28
+  outputPerMTok: 0.42
+  cacheReadPerMTok: 0.028
+
+cases:
+  - id: usage-rollup
+    fixture: fixtures/usage-rollup
+    tags: [ai-infra, parsing, aggregation]
+    timeoutMs: 600000
+    task: |
+      Add the usage rollup to `src/rollup.js`. Keep both exports.
+
+      `parseUsageJsonl(text)`:
+      - split on newlines (`\n` or `\r\n`); ignore blank or whitespace-only
+        lines;
+      - each remaining line must be a JSON object with non-empty string `id`,
+        `session` and `model`, finite non-negative `inputTokens` and
+        `outputTokens`, and, when present, a finite non-negative
+        `cacheTokens`;
+      - return `{ events, skipped }`: the valid parsed objects in input
+        order, and the number of lines that were malformed JSON or failed
+        those rules.
+
+      `rollup(events)`:
+      - deduplicate by `id`, first occurrence wins, and count later
+        occurrences in `duplicates`;
+      - group by `session`, then `model`; sort sessions and models
+        lexicographically;
+      - each model row sums `inputTokens`, `outputTokens` and `cacheTokens`
+        (absent `cacheTokens` counts as 0), sets `totalTokens` to the sum of
+        all three, and counts the contributing events in `events`;
+      - return `{ sessions: [{ session, models: [...] }], duplicates }`;
+      - do not mutate `events`.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/rollup.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/rollup.test.js
+        sha256: af23b855a310f99f46083d784341f869011f9cd5982b7a48ca6250fb8c76486c
