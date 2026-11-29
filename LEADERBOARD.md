@@ -1,6 +1,6 @@
 # DSH Benchmark leaderboard
 
-Eleven verified runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run, one hard-pack run, one hard-pack repeat-3 run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
+Eleven verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run, one hard-pack run, one hard-pack repeat-3 run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
 
