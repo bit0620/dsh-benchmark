@@ -22,7 +22,17 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：task 已从 3 个扩展到 8 个。8-task 干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时。** 两个模型都通过全部任务；nova token 少 39%，ds 快 4m43s。新增的 `plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。同一套件的试跑曾出现 nova 在 `retry-client` 和 `deep-merge` 超时，说明单轮超时有波动；`--repeat 2` 的 8-task 抖动运行里 ds 16/16 全过，nova 的 `map-limit` 和 `idempotent-migration` 各只过 1/2（各 1 次超时）。`--repeat 3` 的 8-task 运行里两个模型都是 23/24 attempts：ds 的 `scaffold-plugin-bundle` 有一次漏写 `dsh.bundle.patch`，nova 的 `deep-merge` 有一次 240s 超时，因此两队都因 flaky 未过严格 gate。之后对 4 个易超时 case 做 focused repeat 5（`20261129171028`）：ds `retry-client` 5/5、`idempotent-migration` 5/5，但 `deep-merge` 2/5、`map-limit` 3/5（合计 5 次 240s 超时，超时工作区里已有合理实现），严格 gate 因两个 flaky case 失败；nova 侧 `retry-client` 5/5、`deep-merge` 4/5、`map-limit` 5/5、`idempotent-migration` 4/5（合计 2 次 240s 超时），同样因两个 flaky case 未过 gate；两队 flaky 的 case 不同（ds 5 次超时、nova 2 次），单轮通过不能当作稳定能力。新加的严格契约包 `suite-hard.yml` 首跑双 3/3：nova 6m17s / 368,283 tokens，ds 11m44s / 604,001 tokens，0 超时；`usage-rollup` 的差距最大（nova 94s / 70k vs ds 380s / 380k）。hard pack 的 `--repeat 3` 里两个模型都 9/9、无 flaky：nova 19m44s / 752,215 tokens，ds 37m10s / 994,101 tokens；ds 首次 `usage-rollup` 用了 546s，接近 600s 预算。长任务包 `suite-long.yml` 的 3 次重复里两个模型都 2/2、6/6 attempts，无 flaky；nova 用时 29m46s，ds 13m47s。各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。版本说明见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)。
+**v0.1：starter suite 已从 3 个任务扩展到 8 个。** 8-task 干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
+
+复现性与稳定性：
+
+- `--repeat 2`：ds 16/16 全过；nova 6/8，`map-limit`、`idempotent-migration` 各 1/2。
+- `--repeat 3`：双 23/24；ds `scaffold-plugin-bundle` 2/3，nova `deep-merge` 2/3（1 次 240s 超时），均未过严格 gate。
+- focused repeat 5（`20261129171028`，retry/deep-merge/map-limit/idempotent）：ds 2/4（deep-merge 2/5、map-limit 3/5；5 次超时），nova 2/4（deep-merge 4/5、idempotent 4/5；2 次超时），flaky 集不同；单轮 8/8 不能当作稳定能力。
+- 长任务包 `suite-long.yml` repeat 3：双 2/2、6/6 attempts，无 flaky。
+- 严格契约包 `suite-hard.yml`：首跑双 3/3；repeat 3 双 9/9、无 flaky；`usage-rollup` 首跑 nova 94s vs ds 380s，repeat 3 时 ds 首次 546s（600s 预算）。
+
+各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)。
 
 | 模型 | 8-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |
