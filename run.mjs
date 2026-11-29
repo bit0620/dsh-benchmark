@@ -98,6 +98,7 @@ async function run() {
       cost: summary.summary.estimatedCostUsd,
       durationMs: summary.durationMs,
       failedCases: summary.summary.failedCases,
+      flakyCases: summary.summary.flakyCases ?? [],
       runId: summary.runId,
       report: path.relative(root, summary.paths.reportHtml),
       cases: await readCaseRows(summary.paths.results),
