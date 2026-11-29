@@ -58,6 +58,7 @@ The coding fixtures also use `file_sha256` checks on their test files (and `extr
 
 - [ ] The prompt contains every fact needed to pass; nothing requires guessing a hidden path.
 - [ ] Every check is necessary; a correct solution cannot fail for a stylistic reason.
+- [ ] Checks are behavioral: no check requires an internal identifier the prompt does not name.
 - [ ] A bad solution fails at least one check; write down which one.
 - [ ] The fixture is self-contained and has no network dependency.
 - [ ] `npm run validate` passes: hashes match the fixture and its tests still fail before the fix.
