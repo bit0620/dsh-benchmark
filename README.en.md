@@ -43,6 +43,12 @@ DSH Benchmark measures the harness people actually run:
 
 There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), and [suite-hard.yml](suite-hard.yml): stricter contract tasks (`usage-rollup` field validation/dedupe/stable ordering, `portfolio-rebalance` integer-cent allocation, `junit-escape` exact XML serialization and control-character handling; see [docs/hard-suite.md](docs/hard-suite.md)). Both run separately from the starter suite and are recorded under their own suite SHA.
 
+| Pack | File | Tasks | Purpose |
+| --- | --- | ---: | --- |
+| starter | `suite.yml` | 8 | Baseline regression; token / time / timeout comparison |
+| long | `suite-long.yml` | 2 | Multi-file, long budget (10 minutes per case) |
+| hard | `suite-hard.yml` | 3 | Exact contracts: AI-infra aggregation, finance integer math, eval XML serialization |
+
 ## Run it
 
 Prerequisites:
