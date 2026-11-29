@@ -1,0 +1,50 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.1.0",
+  "runId": "20261129090029",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5"
+  },
+  "startedAt": "2026-11-29T09:00:29.736Z",
+  "finishedAt": "2026-11-29T09:16:25.321Z",
+  "suite": "suite.yml",
+  "repeat": 1,
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 5,
+      "total": 5,
+      "tokens": 304843,
+      "timeouts": 0,
+      "cost": 0.011704392,
+      "durationMs": 200432,
+      "failedCases": [],
+      "runId": "20261129090029-68942a",
+      "report": "results\\runs\\20261129090029\\ds-group-ds\\report.html",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": false,
+      "passRate": 0.8,
+      "passed": 4,
+      "total": 5,
+      "tokens": 215207,
+      "timeouts": 1,
+      "cost": 0.007382676,
+      "durationMs": 754677,
+      "failedCases": [
+        "fix-broken-tests"
+      ],
+      "runId": "20261129090350-647203",
+      "report": "results\\runs\\20261129090029\\nova-group-nova\\report.html",
+      "envKeys": []
+    }
+  ]
+}
