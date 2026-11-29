@@ -39,5 +39,5 @@ Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts
 - A non-zero headless exit is recorded but does not fail a case whose checks pass; suites that need the exit code set `requireExitZero: true`.
 - A timeout is a failed attempt; checks do not run.
 - Different task counts and suite hashes are not directly comparable. Check `suiteSha256` before comparing rows.
-- Older summaries may omit `caseIds`, `environment.suiteChangedDuringRun`, and row-level `flakyCases`; the fields were added as the runner grew.
+- Older summaries may omit `caseIds`, row-level `dshRegress`, `environment.suiteChangedDuringRun`, and row-level `flakyCases`; the fields were added as the runner grew. The top-level `environment.dshRegress` is the fallback when a row-level value is absent.
 - `npm run compare -- a/results.json b/results.json` refuses mixed suite hashes, then reports gate, case, timeout and flaky changes. When an older row has no `flakyCases`, it derives flaky ids from the per-case `flaky` flags.
