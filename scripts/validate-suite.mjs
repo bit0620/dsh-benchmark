@@ -120,6 +120,12 @@ function validateCase(testCase, index, fixtureCache) {
     }
   }
 
+  const pinnedPaths = new Set(
+    testCase.checks
+      .filter(check => check?.type === 'file_sha256' && typeof check.path === 'string')
+      .map(check => check.path),
+  )
+
   testCase.checks.forEach((check, checkIndex) => {
     const checkLabel = `${label} check[${checkIndex}]`
     if (!check || typeof check !== 'object' || !CHECK_TYPES.has(check.type)) {
@@ -165,6 +171,20 @@ function validateCase(testCase, index, fixtureCache) {
     }
     if (check.type === 'file_not_contains' && typeof check.text !== 'string') {
       fail(`${checkLabel}: file_not_contains needs text`)
+    }
+    if (
+      check.type === 'file_not_contains' &&
+      typeof check.text === 'string' &&
+      fixtureDir &&
+      pinnedPaths.has(check.path)
+    ) {
+      const target = resolveInside(fixtureDir, check.path, checkLabel)
+      if (target && existsSync(target)) {
+        const content = checkContent(target, checkLabel)
+        if (content && content.toString('utf8').includes(check.text)) {
+          fail(`${checkLabel}: file_not_contains text already appears in the pinned fixture file; the check can never pass`)
+        }
+      }
     }
     if (check.type === 'file_matches' && typeof check.pattern !== 'string') {
       fail(`${checkLabel}: file_matches needs pattern`)
