@@ -18,6 +18,10 @@ The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts o
 
 Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; in its first repeat-3 run both models passed 2/2 cases and 6/6 attempts, but nova took 29m46s versus ds 13m47s. The hard pack (`suite-hard.yml`) adds exact-contract work — validated JSONL aggregation, integer-cent rebalancing, and XML serialization with control-character handling — where one sloppy edge case fails the case. In its first run both models passed 3/3: nova used 368k tokens in 6m17s, ds 604k in 11m44s. At repeat 1 the exact contracts widened the token gap rather than separating pass rates; `usage-rollup` alone was 70k versus 380k tokens. Harder work lives in these packs rather than making the starter suite incomparable.
 
+## Task shape flips the time ranking
+
+On the starter suite ds finished faster (20m58s vs 25m41s); on the hard pack nova finished faster (6m17s vs 11m44s) and used fewer tokens (368k vs 604k). `usage-rollup` accounts for most of the difference: nova passed it in 94s / 70k tokens, ds in 380s / 380k. There is no single "faster model" across packs, which is why rows stay pack-specific instead of collapsing into one score.
+
 ## What to watch next
 
 - Hard-pack pass rates: whether exact contracts separate the profiles where the starter suite no longer does.
