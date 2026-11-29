@@ -6,7 +6,7 @@ Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts
 
 | Field | Meaning |
 | --- | --- |
-| `benchmark`, `version` | Runner identity. |
+| `benchmark`, `version` | Runner identity; `version` comes from `package.json`. |
 | `runId` | Timestamp-based id; the directory name. |
 | `environment.node`, `platform` | Node and OS used for the run. |
 | `environment.dsh` | `dsh --version` output. |
