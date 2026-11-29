@@ -15,13 +15,13 @@ npm run validate
 
 `npm run validate` 会：
 
-1. 校验 `suite.yml` 的结构和每个 `file_sha256`；
+1. 校验 `suite.yml` 和 `suite-long.yml` 的结构和每个 `file_sha256`；
 2. 把每个 fixture 复制到 `.tmp-validate/`；
 3. 跑 `node --test`，要求**未修复**的 fixture 失败。
 
 如果修改了 fixture，同步更新对应 `file_sha256`，否则 CI 会失败。
 
-`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. Update the pins whenever a fixture changes.
+`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. It covers both `suite.yml` and `suite-long.yml`. Update the pins whenever a fixture changes.
 
 ## 添加任务 / Add a task
 
