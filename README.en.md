@@ -32,7 +32,7 @@ Reproducibility and stability:
 - focused repeat 5 (`20261129171028`, retry/deep-merge/map-limit/idempotent): ds 2/4 (deep-merge 2/5, map-limit 3/5; 5 timeouts), nova 2/4 (deep-merge 4/5, idempotent 4/5; 2 timeouts), with different flaky sets; a single 8/8 row is not a stability estimate.
 - focused repeat 3 (scaffold-plugin-bundle, plugin-tool-wordcount): both 2/2, 6/6 attempts, no flaky; the DSH plugin tasks are stable under repeats, though the plugin task still costs tokens (ds 405k vs nova 254k).
 - long pack `suite-long.yml` repeat 3 (two runs): both 2/2, 6/6 attempts, no flaky; nova took 16m09s in the second run versus 29m46s in the first, so pass rate is stable but wall time varies.
-- hard pack `suite-hard.yml`: first run 3/3 for both; repeat 3 both 9/9, no flaky; `usage-rollup` was nova 94s vs ds 380s, and ds's first repeat-3 attempt used 546s of the 600s budget.
+- hard pack `suite-hard.yml`: first run 3/3 for both; two repeat-3 runs both 9/9, no flaky; the second run used ds 1.24M tokens / 26m10s and nova 778k / 15m14s; `usage-rollup` was nova 94s vs ds 380s in the first run. Pass rate is stable; cost and wall time vary.
 
 Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.2.0.md](docs/release-v0.2.0.md).
 

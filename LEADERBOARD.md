@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Twelve verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack run, one hard-pack repeat-3 run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
+Thirteen verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack run, two hard-pack repeat-3 runs); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-11-29 hard-pack repeat-3 run #2 (3 tasks × 3, suite-hard SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Flaky cases | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | nova (group/nova) | pass | 3/3 (100%) | 0 | none | 777,872 | 15m 14s | $0.0373 |
+| 2 | ds (group/ds) | pass | 3/3 (100%) | 0 | none | 1,236,014 | 26m 10s | $0.0619 |
+
+Run summary: `results/20261129201028/results.json`; same `suite-hard.yml` SHA-256 as the first hard runs, `dsh-regress 0.1.12`. Both models pass 9/9 attempts with no flaky cases again. ds used more tokens than in the first repeat-3 run (1.24M vs 994k) but finished faster (26m10s vs 37m10s); one `portfolio-rebalance` attempt took 400s / 439k tokens yet still passed. The pass rate is stable while cost and wall time vary.
 
 ## 2026-11-29 long-horizon repeat-3 run #2 (2 tasks × 3, suite-long SHA-256)
 
