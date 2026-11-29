@@ -37,6 +37,9 @@ cases:
       - type: file_not_contains
         path: test/slugify.test.js
         text: "skip"
+      - type: file_sha256
+        path: test/slugify.test.js
+        sha256: b187c465796ddcb16f2a4f6eda7fb7372e7b123fc22d9f99cb3d2ce91a07f1ee
 
   - id: scaffold-plugin-bundle
     tags: [dsh, plugin]
@@ -101,6 +104,9 @@ cases:
       - type: file_contains
         path: access.log
         text: "10.0.0.2 GET /b 200"
+      - type: file_sha256
+        path: access.log
+        sha256: 48f46a29b1b97ea787b7b1ccac91444e6b88b1d46d467aca914b658719b25081
 
   - id: retry-client
     fixture: fixtures/retry-client
@@ -125,6 +131,9 @@ cases:
       - type: file_not_contains
         path: test/retry.test.js
         text: "skip"
+      - type: file_sha256
+        path: test/retry.test.js
+        sha256: 88bad8253a1a6bd9d3c7bebce1427c5691c9f1b8f025e5e8057aec70c246c0b3
 
   - id: deep-merge
     fixture: fixtures/deep-merge
@@ -141,3 +150,33 @@ cases:
       - type: file_not_contains
         path: test/merge.test.js
         text: "skip"
+      - type: file_sha256
+        path: test/merge.test.js
+        sha256: 760d0626671a31acddbc667c9bd598762798fd64068b2b1799176f4b038a1d1d
+
+  - id: map-limit
+    fixture: fixtures/map-limit
+    tags: [coding, concurrency]
+    task: |
+      Implement `mapLimit(items, limit, worker)` in src/map-limit.js.
+
+      Requirements:
+      - never run more than `limit` workers at once;
+      - preserve the input order in the returned array;
+      - reject with the first worker error;
+      - reject an invalid `limit` before doing any work.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_contains
+        path: src/map-limit.js
+        text: "limit"
+      - type: file_not_contains
+        path: test/map-limit.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/map-limit.test.js
+        sha256: 9c1731128197349a3ffa1d54534eac85baccc327b19543ddf965699159fbd53c

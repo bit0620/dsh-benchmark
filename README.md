@@ -21,7 +21,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：starter task 已从 3 个扩展到 5 个。两轮历史结果：首轮（4 分钟预算）ds 1/3、nova 1/3；第二轮（scaffold 10 分钟、dsh-regress 0.1.4）ds 3/3（1m48s）、nova 3/3（7m26s），0 超时。** 第二轮的 3/3 只覆盖前三个 task，新增的 `retry-client`、`deep-merge` 尚未跑模型；结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
+**v0.1：starter task 已从 3 个扩展到 6 个。第三轮（5-task、dsh-regress 0.1.4）ds 5/5（3m20s）、nova 4/5（12m35s，1 次超时）。** 6-task 套件加入了 `map-limit` 和对测试/输入的 `file_sha256` 完整性检查；各轮 task 数不同，不能直接比较。结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
 
 | 任务 | 类别 | 测什么 |
 | --- | --- | --- |
@@ -30,6 +30,7 @@ DSH Benchmark 测真实运行环境：
 | `extract-log-report` | 结构化抽取 | 把固定格式日志解析成精确的 JSON 键 |
 | `retry-client` | 编码 / 错误处理 | 实现指数退避重试，保留最后一次错误，测试注入 sleep |
 | `deep-merge` | 编码 / 数据形状 | 实现配置深合并：对象递归、数组合并替换、undefined 不覆盖 |
+| `map-limit` | 编码 / 并发 | 实现并发上限、顺序保持、错误传播和 limit 校验 |
 
 ## 运行
 

@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Two verified runs. Both used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 5 tasks; future rows are not directly comparable to these runs.**
+Three verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 6 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
-## 2026-11-29 run (10-minute scaffold budget)
+## 2026-11-29 run (5 tasks)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 5/5 (100%) | 0 | 304,843 | 3m 20s | $0.0117 | 0.2.2-rc.5 | 2026-11-29 |
+| 2 | nova (group/nova) | fail | 4/5 (80%) | 1 | 215,207 | 12m 35s | $0.0074 | 0.2.2-rc.5 | 2026-11-29 |
+
+Run summary: `results/20261129090029/results.json`. ds passes all five tasks; nova times out on `fix-broken-tests` (240s) and passes the other four. The two new coding tasks are passed by both models, so the timeout is the only separator in this run.
+
+## 2026-11-29 run (3 tasks, 10-minute scaffold budget)
 
 | Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

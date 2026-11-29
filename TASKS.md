@@ -26,6 +26,12 @@ The fixture's retry helper ignores its options and calls the operation once. The
 
 The fixture uses a shallow object spread for configuration merging. Tests cover nested objects, array replacement, `undefined` overrides, and immutability of the base object. A weak agent often concatenates arrays or drops base keys when overriding a nested object.
 
+### `map-limit` — coding / concurrency
+
+The fixture starts every worker immediately instead of honoring the limit. Tests assert the maximum active worker count, input-order preservation, first-error propagation, and validation of a non-positive limit. This adds an async scheduling task to the suite.
+
+The coding fixtures also use `file_sha256` checks on their test files (and `extract-log-report` on its input) so an agent cannot pass by rewriting the test/input.
+
 ## What makes a good task
 
 1. **A real user request.** Write the prompt the way a DSH user would, including the constraints they care about.

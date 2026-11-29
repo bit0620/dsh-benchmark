@@ -22,7 +22,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: the starter set has grown from 3 to 5 tasks. Two historical runs: the first (four-minute budget) scored 1/3 for both profiles; the second (10-minute scaffold, dsh-regress 0.1.4) scored 3/3 for both, with ds at 1m48s and nova at 7m26s, zero timeouts.** The second run's 3/3 covered only the first three tasks; `retry-client` and `deep-merge` have not been model-tested yet. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
+**v0.1: the starter set has grown from 3 to 6 tasks. The third run (5 tasks, dsh-regress 0.1.4) scored ds 5/5 in 3m20s and nova 4/5 in 12m35s with one timeout.** The 6-task suite adds `map-limit` and `file_sha256` integrity checks for test/input files; runs with different task counts are not comparable. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
 | Task | Category | What it measures |
 | --- | --- | --- |
@@ -31,6 +31,7 @@ DSH Benchmark measures the harness people actually run:
 | `extract-log-report` | structured extraction | Parse a fixed log format into exact JSON keys |
 | `retry-client` | coding / error handling | Implement exponential-backoff retry with injected sleep and last-error rethrow |
 | `deep-merge` | coding / data shape | Implement deep config merge: objects recurse, arrays replace, undefined keeps base |
+| `map-limit` | coding / concurrency | Implement a concurrency cap, order preservation, rejection propagation, and limit validation |
 
 ## Run it
 
