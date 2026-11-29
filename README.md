@@ -83,7 +83,7 @@ results/
     └── <model>/...
 ```
 
-`results.json` 记录 suite 的 SHA-256、DSH 版本、dsh-regress 版本、Node 和平台，以及每个 case 的通过/耗时/token/超时；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。
+`results.json` 记录 suite 的 SHA-256、DSH 版本、每个模型运行时的 dsh-regress 版本（中途变化时标记 `dshRegressChanged`）、Node 和平台，以及每个 case 的通过/耗时/token/超时；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。
 
 改任务或 fixture 后先跑：
 

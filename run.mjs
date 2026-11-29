@@ -45,6 +45,7 @@ async function run() {
   for (const model of models) {
     const slug = slugify(model.name)
     const outDir = path.join(rawDir, slug)
+    const dshRegress = await captureVersion(process.env.DSH_REGRESS_BIN ?? 'dsh-regress')
     process.stdout.write(`\n▶ ${model.name} (${model.profile ?? 'headless'})\n`)
 
     const cliArgs = [
@@ -97,6 +98,7 @@ async function run() {
       runId: summary.runId,
       report: path.relative(root, summary.paths.reportHtml),
       cases: await readCaseRows(summary.paths.results),
+      dshRegress,
       envKeys: Object.keys(model.env ?? {}),
     })
     process.stdout.write(
@@ -104,6 +106,9 @@ async function run() {
       `(${(summary.summary.passRate * 100).toFixed(0)}%)\n`,
     )
   }
+
+  const versions = new Set(rows.map(row => row.dshRegress).filter(value => value && value !== 'unknown'))
+  if (versions.size > 1) environment.dshRegressChanged = true
 
   const report = {
     benchmark: 'dsh-benchmark',
@@ -142,16 +147,21 @@ async function loadModels() {
 }
 
 async function captureEnvironment() {
-  const [version, regress] = await Promise.all([
-    runProcess(process.env.DSH_BIN ?? 'dsh', ['--version'], process.env, 30_000),
-    runProcess(process.env.DSH_REGRESS_BIN ?? 'dsh-regress', ['--version'], process.env, 30_000),
+  const [dsh, dshRegress] = await Promise.all([
+    captureVersion(process.env.DSH_BIN ?? 'dsh'),
+    captureVersion(process.env.DSH_REGRESS_BIN ?? 'dsh-regress'),
   ])
   return {
     node: process.version,
     platform: `${process.platform} ${os.release()}`,
-    dsh: (version.stdout || version.stderr).trim() || 'unknown',
-    dshRegress: (regress.stdout || regress.stderr).trim() || 'unknown',
+    dsh,
+    dshRegress,
   }
+}
+
+async function captureVersion(command) {
+  const result = await runProcess(command, ['--version'], process.env, 30_000)
+  return (result.stdout || result.stderr).trim() || 'unknown'
 }
 
 function runProcess(command, args, env, timeoutMs) {
