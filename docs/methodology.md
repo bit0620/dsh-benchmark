@@ -1,0 +1,34 @@
+# Methodology and limitations / 方法与局限
+
+## What is measured
+
+Each case runs a real `dsh --profile <profile> --json` process in a fresh workspace copied from a fixture. Deterministic checks then decide pass/fail: commands, files, JSON values, regexes, and SHA-256 pins. There is no judge in v0.1.
+
+## Gate and scoring
+
+- A case passes only when every check passes; a timeout or aborted attempt fails.
+- The gate passes only when every case passes.
+- Rows rank by pass rate, then total tokens; wall time and estimated cost are reported separately.
+- `requireExitZero: false` means a non-zero headless exit is recorded but does not fail a case whose checks pass. A suite can require it explicitly.
+
+## Repeat and flakiness
+
+`--repeat N` runs each case N times in separate workspaces. A case with some passing and some failing attempts is `flaky`, and the strict gate fails. A timeout is one failed attempt, not a skipped case. See [flakiness.md](flakiness.md).
+
+## Provenance
+
+- `suiteSha256` is the CRLF-normalized hash of the suite file; a result is only comparable to another with the same hash and task count.
+- The runner captures the `dsh-regress` version before each model run; `dshRegressChanged` marks a mid-run version change.
+- `results.json` keeps per-case pass/time/tokens/timeouts; raw transcripts stay local.
+
+## Limitations
+
+- The published rows use two local model profiles on one Windows machine and a local gateway. They are evidence for this harness, not a universal model ranking.
+- The starter suite is saturated: both models now pass 8/8. The long pack is the next discriminator, and both models also pass it; harder packs are needed before drawing capability conclusions.
+- Timeouts vary between runs at the same budget; a single timeout is not a permanent capability label.
+- Costs are estimated from the suite's pricing block, not billed amounts.
+- No contamination review or private holdout yet; public tasks may appear in model training data over time.
+
+## Reproducing
+
+Use the same suite SHA, the same DSH version, the same profile settings, and a stable `dsh-regress` install. Do not edit a linked working tree during a run. See [operations.md](operations.md).
