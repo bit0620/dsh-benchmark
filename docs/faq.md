@@ -12,7 +12,7 @@ An agent can spend tokens reading DSH docs, retrying a failing test command, or 
 
 ## Why did a task pass in one run and time out in another?
 
-The default budget is a hard wall. A single run is not a flakiness estimate; use `--repeat 3` for that. Report timeouts separately, and do not turn a timeout into a model-quality claim without repeats.
+The default budget is a hard wall. A single run is not a flakiness estimate; use `--repeat 3` for that. A timeout can happen when the workspace already contains a plausible implementation and the agent is still verifying, so it measures finishing within the budget, not only correctness. Report timeouts separately, and do not turn a timeout into a model-quality claim without repeats.
 
 ## Why does one model finish faster but cost more?
 

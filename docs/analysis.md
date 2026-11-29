@@ -27,5 +27,5 @@ On the starter suite ds finished faster (20m58s vs 25m41s); on the hard pack nov
 - Hard-pack pass rates: whether exact contracts separate the profiles where the starter suite no longer does.
 - Long-pack pass rates and whether the multi-file task separates profiles.
 - Token cost of the DSH plugin task across repeated attempts.
-- Wall time under the same 240s/600s budgets.
+- Wall time under the same 240s/600s budgets, and whether timeout-prone cases fail on correctness or on finishing behavior.
 - No judge: every number here comes from tests, files, JSON, or exit codes.
