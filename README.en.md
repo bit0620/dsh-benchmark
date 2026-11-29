@@ -41,7 +41,7 @@ DSH Benchmark measures the harness people actually run:
 | `map-limit` | coding / concurrency | Implement a concurrency cap, order preservation, rejection propagation, and limit validation |
 | `idempotent-migration` | coding / state | Implement an idempotent migration: no duplicates, preserve output-only records, generate slugs |
 
-There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), run separately from the starter suite and recorded under its own suite SHA.
+There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), and [suite-hard.yml](suite-hard.yml): stricter contract tasks (`usage-rollup` field validation/dedupe/stable ordering, `portfolio-rebalance` integer-cent allocation; see [docs/hard-suite.md](docs/hard-suite.md)). Both run separately from the starter suite and are recorded under their own suite SHA.
 
 ## Run it
 
@@ -75,6 +75,7 @@ node run.mjs                  # run the matrix
 node run.mjs --case fix-broken-tests  # run only selected cases (dsh-regress 0.1.11+)
 node run.mjs --repeat 3       # detect flakiness
 node run.mjs --suite suite-long.yml  # multi-file long-horizon pack
+node run.mjs --suite suite-hard.yml  # stricter contract pack
 ```
 
 The runner writes:
