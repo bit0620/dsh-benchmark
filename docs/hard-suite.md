@@ -10,7 +10,7 @@
 | `portfolio-rebalance` | Integer-cent portfolio rebalancing: target weights, per-symbol target shares, sell-funded buys, deterministic symbol ordering, validation errors, and no input mutation. |
 | `junit-escape` | Exact JUnit XML serialization: element layout, defaults, all five XML escapes in attributes and text, and replacement of invalid control characters with U+FFFD. |
 
-The case uses a 10-minute budget. Checks stay deterministic: `node --test` plus a pinned test file, no judge.
+Each case uses a 10-minute budget. Checks stay deterministic: `node --test` plus a pinned test file, no judge.
 
 ## Design notes
 

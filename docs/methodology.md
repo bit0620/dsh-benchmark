@@ -24,7 +24,7 @@ Each case runs a real `dsh --profile <profile> --json` process in a fresh worksp
 ## Limitations
 
 - The published rows use two local model profiles on one Windows machine and a local gateway. They are evidence for this harness, not a universal model ranking.
-- The starter suite is saturated: both models now pass 8/8. The long pack is the next discriminator, and both models also pass it; harder packs are needed before drawing capability conclusions.
+- The starter suite is saturated: both models now pass 8/8 and each passes 23/24 attempts under `--repeat 3`, with a different flaky case. The long pack also passes for both. The hard pack (exact contracts) is the next discriminator; its first verified run is pending.
 - Timeouts vary between runs at the same budget; a single timeout is not a permanent capability label.
 - Costs are estimated from the suite's pricing block, not billed amounts.
 - No contamination review or private holdout yet; public tasks may appear in model training data over time.
