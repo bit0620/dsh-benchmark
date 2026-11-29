@@ -20,5 +20,8 @@
   },
   "devDependencies": {
     "yaml": "^2.9.1"
+  },
+  "dependencies": {
+    "cross-spawn": "^8.0.0"
   }
 }

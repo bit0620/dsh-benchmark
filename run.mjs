@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { spawn } from 'cross-spawn'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
@@ -160,7 +160,6 @@ function runProcess(command, args, env, timeoutMs) {
     try {
       child = spawn(command, args, {
         env,
-        shell: process.platform === 'win32',
         windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe'],
       })
