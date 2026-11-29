@@ -12,7 +12,7 @@ This page is for people producing results, not for first-time users. See the REA
 
 1. `npm run validate` — hashes and fixture failure modes.
 2. `node run.mjs --dry-run` — suite path, SHA, models and profiles.
-3. Freeze the inputs: do not edit `suite.yml`, `fixtures/`, or the `dsh-regress` code during the run.
+3. Freeze the inputs: do not edit the suite file, `fixtures/`, or the `dsh-regress` code during the run.
 4. If global `dsh-regress` is `npm link`ed to a working tree, check `dsh-regress --version`; the runner records it per row and sets `dshRegressChanged` if it changes.
 
 ## During a run
