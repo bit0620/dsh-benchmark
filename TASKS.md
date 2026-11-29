@@ -60,6 +60,7 @@ The coding fixtures also use `file_sha256` checks on their test files (and `extr
 - [ ] Every check is necessary; a correct solution cannot fail for a stylistic reason.
 - [ ] A bad solution fails at least one check; write down which one.
 - [ ] The fixture is self-contained and has no network dependency.
+- [ ] `npm run validate` passes: hashes match the fixture and its tests still fail before the fix.
 - [ ] The task runs in under four minutes on a normal laptop.
 - [ ] The task is not copied from a public benchmark without attribution.
 - [ ] The solution has been run at least once by the task author.

@@ -77,6 +77,14 @@ results/
     └── <model>/...
 ```
 
+After changing a task or a fixture, run:
+
+```sh
+npm run validate
+```
+
+It checks the suite's structure and every `file_sha256` against its fixture, then copies each fixture to a temporary directory and runs `node --test`: an **unfixed** fixture must fail. CI runs the same checks.
+
 ## Scoring
 
 - **Pass@1** is the primary metric. A case passes when every deterministic check passes; a non-zero headless exit is reported but does not fail a case whose checks pass. Rationale: a sandbox or tool error can end the process after the task itself is complete; the checks are the contract. A suite that needs the exit code can set `requireExitZero: true`.

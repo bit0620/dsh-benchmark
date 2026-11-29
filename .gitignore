@@ -4,3 +4,4 @@ results/runs/
 models.json
 .tmp-verify/
 .DS_Store
+.tmp-validate/

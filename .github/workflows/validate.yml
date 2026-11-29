@@ -12,5 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: npm ci
       - run: node --check run.mjs
+      - run: node scripts/validate-suite.mjs
+      - run: node scripts/validate-suite.mjs --run
       - run: node run.mjs --dry-run

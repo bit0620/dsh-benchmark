@@ -76,6 +76,14 @@ results/
     └── <model>/...
 ```
 
+改任务或 fixture 后先跑：
+
+```sh
+npm run validate
+```
+
+它校验 suite 结构、每个 `file_sha256` 是否与 fixture 一致，并把每个 fixture 复制到临时目录跑 `node --test`，要求**未修复**的 fixture 必须失败。CI 跑同一套检查。
+
 ## 计分
 
 - **Pass@1** 是主指标。一个 case 在全部确定性检查通过时算通过；headless 非零退出码会记录，但不会让检查已通过的 case 失败。原因：任务已经完成时，沙箱或工具错误仍可能让进程异常退出；检查才是契约。需要退出码的 suite 可以设置 `requireExitZero: true`。

@@ -6,7 +6,9 @@
   "type": "module",
   "scripts": {
     "bench": "node run.mjs",
-    "bench:check": "node run.mjs --dry-run"
+    "bench:check": "node run.mjs --dry-run",
+    "validate": "node scripts/validate-suite.mjs --run",
+    "validate:hashes": "node scripts/validate-suite.mjs"
   },
   "engines": {
     "node": ">=20"
@@ -15,5 +17,8 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Bit0620/dsh-benchmark.git"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.1"
   }
 }
