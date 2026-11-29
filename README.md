@@ -40,7 +40,7 @@ DSH Benchmark 测真实运行环境：
 | `map-limit` | 编码 / 并发 | 实现并发上限、顺序保持、错误传播和 limit 校验 |
 | `idempotent-migration` | 编码 / 状态 | 实现幂等迁移：二次运行不重复、保留输出独有记录、生成 slug |
 
-另有 [suite-long.yml](suite-long.yml)：长任务包（`feature-cli-tags`、`token-budget-router`）；[suite-hard.yml](suite-hard.yml)：更严格的契约任务（首个是 `usage-rollup`，要求字段校验、按 id 去重和稳定排序）。两者都与 starter suite 分开运行、分别记录 suite SHA。
+另有 [suite-long.yml](suite-long.yml)：长任务包（`feature-cli-tags`、`token-budget-router`）；[suite-hard.yml](suite-hard.yml)：更严格的契约任务（首个是 `usage-rollup`，要求字段校验、按 id 去重和稳定排序，说明见 [docs/hard-suite.md](docs/hard-suite.md)）。两者都与 starter suite 分开运行、分别记录 suite SHA。
 
 ## 运行
 

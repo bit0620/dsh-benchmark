@@ -1,0 +1,27 @@
+# Hard suite / 严格契约任务包
+
+`suite-hard.yml` is separate from `suite.yml` because its tasks pin exact contracts — validation rules, deduplication, and stable output ordering — and a single sloppy edge case fails the whole case. Mixing its rows into the starter leaderboard would compare different task counts.
+
+## Tasks
+
+| Task | What it measures |
+| --- | --- |
+| `usage-rollup` | Parse a JSONL usage log with field validation, deduplicate events by id (first occurrence wins), aggregate input/output/cache tokens per session and model, sort sessions and models lexicographically, and avoid mutating the input. |
+
+The case uses a 10-minute budget. Checks stay deterministic: `node --test` plus a pinned test file, no judge.
+
+## Run
+
+```sh
+node run.mjs --models models.json --suite suite-hard.yml --repeat 1
+```
+
+Add `--repeat 3` to measure flakiness, or `--case usage-rollup` for the single task. Results are written under `results/<runId>/` with this suite's own SHA.
+
+## Validation
+
+`npm run validate` checks all three suites: hashes, fixture existence, and that each **unfixed** fixture fails. CI runs the same commands, so a new hard task cannot land with tests that already pass.
+
+## Status
+
+First official run is pending. The pack starts with one task and will grow; the starter eight-task leaderboard stays separate, and hard-pack rows get their own section once a verified run exists.
