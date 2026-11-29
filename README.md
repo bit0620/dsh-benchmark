@@ -4,7 +4,7 @@
 
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
-[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%207%20tasks%20%C2%B7%2031%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%208%20tasks%20%C2%B7%2039%20checks-d29922)](#状态)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -22,7 +22,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：starter task 已从 3 个扩展到 7 个。7-task 运行（dsh-regress 0.1.6，含 `file_sha256` 和 `idempotent-migration`）：ds 7/7（12m16s，543,948 tokens）、nova 7/7（13m02s，555,142 tokens），0 超时。** 6-task 中 nova 的 `retry-client` 超时在同样的 240s 预算下没有复现，说明单轮超时有波动。各轮 task 数不同，不能直接比较。结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
+**v0.1：task 已从 3 个扩展到 8 个。最近完成的 7-task 运行（dsh-regress 0.1.6，含 `file_sha256` 和 `idempotent-migration`）：ds 7/7（12m16s，543,948 tokens）、nova 7/7（13m02s，555,142 tokens），0 超时。** 8-task 套件新增 `plugin-tool-wordcount`（用模拟 `ctx` 注册并调用工具），8-task 运行进行中。6-task 中 nova 的 `retry-client` 超时在同样的 240s 预算下没有复现，说明单轮超时有波动；各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
 
 | 模型 | 7-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |
@@ -33,6 +33,7 @@ DSH Benchmark 测真实运行环境：
 | --- | --- | --- |
 | `fix-broken-tests` | 代码修复 | 读失败的 Node 测试，找到一行 bug，且不动测试 |
 | `scaffold-plugin-bundle` | DSH 插件开发 | 产出合法的 `dsh.bundle` 包、patch 文件和插件入口 |
+| `plugin-tool-wordcount` | DSH 插件开发 | 用模拟 `ctx` 注册 `word_count` 工具，验证参数 schema 与返回值 |
 | `extract-log-report` | 结构化抽取 | 把固定格式日志解析成精确的 JSON 键 |
 | `retry-client` | 编码 / 错误处理 | 实现指数退避重试，保留最后一次错误，测试注入 sleep |
 | `deep-merge` | 编码 / 数据形状 | 实现配置深合并：对象递归、数组合并替换、undefined 不覆盖 |

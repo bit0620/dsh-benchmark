@@ -4,7 +4,7 @@
 
 > **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
 
-[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%207%20tasks%20%C2%B7%2031%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%208%20tasks%20%C2%B7%2039%20checks-d29922)](#status)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
@@ -23,7 +23,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: the starter set has grown from 3 to 7 tasks. The 7-task run (dsh-regress 0.1.6, with `file_sha256` and `idempotent-migration`) scored ds 7/7 in 12m16s / 543,948 tokens and nova 7/7 in 13m02s / 555,142 tokens, with zero timeouts.** nova's `retry-client` timeout in the 6-task run did not reproduce at the same 240s budget, so a single run also shows timeout variance. Runs with different task counts are not comparable. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
+**v0.1: the set has grown from 3 to 8 tasks. The last completed run (7 tasks, dsh-regress 0.1.6, with `file_sha256` and `idempotent-migration`) scored ds 7/7 in 12m16s / 543,948 tokens and nova 7/7 in 13m02s / 555,142 tokens, with zero timeouts.** The 8-task suite adds `plugin-tool-wordcount` (register and call a tool through a mock `ctx`); the 8-task run is in progress. nova's `retry-client` timeout in the 6-task run did not reproduce at the same 240s budget, so a single run also shows timeout variance; runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
 | Model | 7-task cases | Timeouts | Tokens | Time |
 | --- | --- | --- | --- | --- |
@@ -34,6 +34,7 @@ DSH Benchmark measures the harness people actually run:
 | --- | --- | --- |
 | `fix-broken-tests` | coding repair | Read a failing Node test suite, find a one-line bug, keep tests untouched |
 | `scaffold-plugin-bundle` | DSH plugin dev | Produce a valid `dsh.bundle` package with a patch file and plugin entry |
+| `plugin-tool-wordcount` | DSH plugin dev | Register a `word_count` tool through a mock `ctx`; test its schema and return value |
 | `extract-log-report` | structured extraction | Parse a fixed log format into exact JSON keys |
 | `retry-client` | coding / error handling | Implement exponential-backoff retry with injected sleep and last-error rethrow |
 | `deep-merge` | coding / data shape | Implement deep config merge: objects recurse, arrays replace, undefined keeps base |

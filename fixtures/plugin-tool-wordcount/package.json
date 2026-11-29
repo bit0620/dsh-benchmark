@@ -1,0 +1,8 @@
+{
+  "name": "plugin-tool-wordcount-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

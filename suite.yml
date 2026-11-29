@@ -1,5 +1,5 @@
 name: dsh-benchmark-v0
-description: Three public starter tasks for DeepSeek Harness agents. Reproducible, workspace-isolated, deterministic first.
+description: Public, reproducible tasks for DeepSeek Harness agents. Workspace-isolated, deterministic first.
 
 dsh:
   command: dsh
@@ -74,6 +74,53 @@ cases:
       - type: command
         run: node -e "const p=require('./dsh-hello-plugin/package.json'); if(!p.dsh||!p.dsh.bundle||!p.dsh.bundle.patch) process.exit(1)"
         expectExit: 0
+
+  - id: plugin-tool-wordcount
+    fixture: fixtures/plugin-tool-wordcount
+    tags: [dsh, plugin]
+    timeoutMs: 600000
+    task: |
+      Create a minimal DSH plugin bundle in `dsh-wordcount-plugin/` that
+      registers a `word_count` tool.
+
+      Files:
+      - package.json: name "dsh-wordcount-plugin", version "0.1.0", type "module",
+        main "index.js", and dsh.bundle.patch "./cordis.patch.yml".
+      - cordis.patch.yml: an `insert` row with id `word-count` and
+        name `dsh-wordcount-plugin`.
+      - index.js: export `name = "word-count-plugin"` and an `apply(ctx)`
+        function. It must call `ctx.tools.register` with a tool named
+        `word_count`, a parameters object requiring a string `text`, and an
+        `execute(args)` that returns `{ words, characters }`: words are
+        whitespace-separated tokens, characters is the full string length.
+
+      Do not add dependencies. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_exists
+        path: dsh-wordcount-plugin/package.json
+      - type: json
+        path: dsh-wordcount-plugin/package.json
+        pathExpr: dsh.bundle.patch
+        equals: ./cordis.patch.yml
+      - type: json
+        path: dsh-wordcount-plugin/package.json
+        pathExpr: name
+        equals: dsh-wordcount-plugin
+      - type: file_contains
+        path: dsh-wordcount-plugin/index.js
+        text: "word_count"
+      - type: file_contains
+        path: dsh-wordcount-plugin/cordis.patch.yml
+        text: "dsh-wordcount-plugin"
+      - type: file_not_contains
+        path: test/plugin.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/plugin.test.js
+        sha256: bf49dc3ccccb7847f2956aa153fe36372c22071932e3f31ce1c310c7ceb857ed
 
   - id: extract-log-report
     fixture: fixtures/log-report

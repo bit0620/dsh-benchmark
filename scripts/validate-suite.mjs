@@ -156,10 +156,9 @@ function validateCase(testCase, index, fixtureCache) {
         return
       }
       if (!fixtureDir) return
-      const filePath = resolveInside(fixtureDir, check.path, checkLabel)
-      if (filePath && !existsSync(filePath)) {
-        fail(`${checkLabel}: checked file does not exist in fixture: ${check.path}`)
-      }
+      // The agent may create this file, so only check that the path stays
+      // inside the fixture. `file_sha256` is the pin that must already exist.
+      resolveInside(fixtureDir, check.path, checkLabel)
     }
     if (check.type === 'file_contains' && typeof check.text !== 'string') {
       fail(`${checkLabel}: file_contains needs text`)
