@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Eight verified runs (six starter runs, one starter repeat-2 run, one long-pack repeat-3 run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack rows are separate and not comparable.**
+Nine verified runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-11-29 repeat-3 run (8 tasks × 3, suite SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Flaky cases | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | fail | 7/8 (88%) | 0 | `scaffold-plugin-bundle` (2/3) | 1,748,199 | 43m 38s | $0.0650 |
+| 2 | nova (group/nova) | fail | 7/8 (88%) | 1 | `deep-merge` (2/3) | 1,792,254 | 41m 13s | $0.0603 |
+
+Run summary: `results/20261129141251/results.json`. Each case ran three times, same suite SHA as the clean and repeat-2 runs, `dsh-regress 0.1.12`. Both models pass 23/24 attempts but fail the strict gate on one flaky case each. ds's `scaffold-plugin-bundle` attempt 1 omitted `dsh.bundle.patch` from `package.json`, failing a JSON check and a command check; attempts 2 and 3 passed. nova's `deep-merge` attempt 3 hit the 240s budget; attempts 1 and 2 passed in 83s and 133s. The summary was written before the runner added row-level `flakyCases`, so the flaky ids come from per-case `flaky` flags.
 
 ## 2026-11-29 long-horizon run (2 tasks × 3, suite-long SHA-256)
 
@@ -85,6 +94,7 @@ Run summary: `results/20261128065728/results.json` (dsh-regress 0.1.1).
 - `scaffold-plugin-bundle` budget: 240s → 600s after it timed out twice in the first run.
 - Task count grew 3 → 5 → 6 → 7 → 8. A run with a different task count is **not directly comparable**; earlier runs are kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
 - Runs from `20261129095211` onward record `suiteSha256` (CRLF-normalized), tying each result to the exact task definition.
+- `20261129141251` (repeat 3) showed agent-side flakiness on both models: ds omitted `dsh.bundle.patch` once, nova timed out once on `deep-merge`. Single-run 8/8 rows should be read with that variance in mind.
 
 Rules:
 

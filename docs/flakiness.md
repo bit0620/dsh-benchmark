@@ -21,6 +21,13 @@ Report the attempt count, the pass rate, the flaky case ids, and whether the gat
 
 A model that passes 3/3 is stronger evidence than one that passes 1/1. A case that passes 2/3 is not “basically passing”; it is flaky under this budget. Keep the timeout budget in the row so the result can be reproduced.
 
+## Observed
+
+- `20261129121418` (repeat 2): ds 16/16; nova 6/8, with `map-limit` and `idempotent-migration` at 1/2 each.
+- `20261129141251` (repeat 3): both models 23/24. ds's `scaffold-plugin-bundle` passed 2/3 (one attempt omitted `dsh.bundle.patch`); nova's `deep-merge` passed 2/3 (one attempt hit the 240s budget).
+
+Both runs fail the strict gate despite high attempt pass rates, which is the point of the repeat knob: a single 8/8 row hides this variance.
+
 ## Raw evidence
 
 `results/runs/<runId>/<model>/cases/<case>/attempt-N/meta.json` keeps each attempt's `timedOut`, `durationMs`, `usage`, and `checks`. These raw files stay local and are gitignored.

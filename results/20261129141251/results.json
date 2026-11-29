@@ -1,0 +1,220 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.1.0",
+  "runId": "20261129141251",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-11-29T14:12:51.959Z",
+  "finishedAt": "2026-11-29T15:37:43.764Z",
+  "suite": "suite.yml",
+  "suiteSha256": "048d2d56a0b60a56dca2dd88756a1727eefd90d3d4e9a39eab37ad5a8a73198d",
+  "repeat": 3,
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": false,
+      "passRate": 0.875,
+      "passed": 7,
+      "total": 8,
+      "tokens": 1748199,
+      "timeouts": 0,
+      "cost": 0.065043552,
+      "durationMs": 2617547,
+      "failedCases": [
+        "scaffold-plugin-bundle"
+      ],
+      "runId": "20261129141252-533b59",
+      "report": "results\\runs\\20261129141251\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "fix-broken-tests",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 211522,
+          "tokens": 194315,
+          "timeouts": 0
+        },
+        {
+          "id": "scaffold-plugin-bundle",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.6666666666666666,
+          "durationMs": 226422,
+          "tokens": 94973,
+          "timeouts": 0
+        },
+        {
+          "id": "plugin-tool-wordcount",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 562546,
+          "tokens": 385233,
+          "timeouts": 0
+        },
+        {
+          "id": "extract-log-report",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 109164,
+          "tokens": 80016,
+          "timeouts": 0
+        },
+        {
+          "id": "retry-client",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 264147,
+          "tokens": 169541,
+          "timeouts": 0
+        },
+        {
+          "id": "deep-merge",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 408160,
+          "tokens": 308341,
+          "timeouts": 0
+        },
+        {
+          "id": "map-limit",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 508900,
+          "tokens": 298540,
+          "timeouts": 0
+        },
+        {
+          "id": "idempotent-migration",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 321303,
+          "tokens": 217240,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": false,
+      "passRate": 0.875,
+      "passed": 7,
+      "total": 8,
+      "tokens": 1792254,
+      "timeouts": 1,
+      "cost": 0.060309563999999996,
+      "durationMs": 2472896,
+      "failedCases": [
+        "deep-merge"
+      ],
+      "runId": "20261129145630-808754",
+      "report": "results\\runs\\20261129141251\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "fix-broken-tests",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 268877,
+          "tokens": 160224,
+          "timeouts": 0
+        },
+        {
+          "id": "scaffold-plugin-bundle",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 216765,
+          "tokens": 170337,
+          "timeouts": 0
+        },
+        {
+          "id": "plugin-tool-wordcount",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 409622,
+          "tokens": 553898,
+          "timeouts": 0
+        },
+        {
+          "id": "extract-log-report",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 142888,
+          "tokens": 78010,
+          "timeouts": 0
+        },
+        {
+          "id": "retry-client",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 251985,
+          "tokens": 165780,
+          "timeouts": 0
+        },
+        {
+          "id": "deep-merge",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.6666666666666666,
+          "durationMs": 456741,
+          "tokens": 216914,
+          "timeouts": 1
+        },
+        {
+          "id": "map-limit",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 323662,
+          "tokens": 217081,
+          "timeouts": 0
+        },
+        {
+          "id": "idempotent-migration",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 396772,
+          "tokens": 230010,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}
