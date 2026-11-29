@@ -40,6 +40,7 @@ cases:
 
   - id: scaffold-plugin-bundle
     tags: [dsh, plugin]
+    timeoutMs: 600000
     task: |
       Create a minimal installable DeepSeek Harness plugin bundle in the
       directory `dsh-hello-plugin/` with exactly these files:

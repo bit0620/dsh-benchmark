@@ -18,7 +18,7 @@ Run summary: `results/20261128065728/results.json`.
 
 ## Reading this table
 
-These are starter tasks, not a final ranking. A 4-minute budget is part of the benchmark; two of the six attempts hit it. The next run should either use a longer budget for the scaffold task or split it into a smaller task, so the result measures capability rather than only time pressure.
+These are starter tasks, not a final ranking. A 4-minute budget is part of this run; two of the six attempts hit it. After this run, `scaffold-plugin-bundle` was given a 10-minute budget, so the next run is not directly comparable. The goal is to measure capability rather than only time pressure.
 
 Rules:
 
