@@ -12,7 +12,7 @@ The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts o
 
 ## Timeouts are variance, not a stable verdict
 
-`retry-client` timed out for nova in the 6-task run, passed in the 7-task run, timed out in an 8-task pilot, and passed in the clean 8-task run. `deep-merge` showed the same pattern. A single timeout is useful evidence about that attempt, not a permanent capability label. Use `--repeat 3` before making a claim.
+`retry-client` timed out for nova in the 6-task run, passed in the 7-task run, timed out in an 8-task pilot, and passed in the clean 8-task run. `deep-merge` showed the same pattern. The repeat-2 run made this concrete: nova's `map-limit` and `idempotent-migration` each passed once and timed out once, so both were marked flaky; ds passed all 16 attempts. A single timeout is useful evidence about that attempt, not a permanent capability label. Use `--repeat 3` before making a claim.
 
 ## The suite needs a harder pack
 

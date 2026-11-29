@@ -10,7 +10,7 @@ This is a navigation index; the numbers live in [LEADERBOARD.md](../LEADERBOARD.
 | `20261129091847` | `suite.yml` | 6 | 0.1.6 | ds 6/6, nova 5/6 | integrity hashes |
 | `20261129095211` | `suite.yml` | 7 | 0.1.6 | ds 7/7, nova 7/7 | first suite SHA |
 | `20261129112116` | `suite.yml` | 8 | 0.1.11 | ds 8/8, nova 8/8 | clean 8-task; per-case rows |
-| `20261129121418` | `suite.yml` | 8 × 2 | 0.1.12 | repeat run in progress | flakiness measurement |
+| `20261129121418` | `suite.yml` | 8 × 2 | 0.1.12 | ds 16/16; nova 6/8 | map/idem flaky 1/2; 2 timeouts |
 
 ## Rules
 
