@@ -12,14 +12,15 @@ The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts o
 
 ## Timeouts are variance, not a stable verdict
 
-`retry-client` timed out for nova in the 6-task run, passed in the 7-task run, timed out in an 8-task pilot, and passed in the clean 8-task run. `deep-merge` showed the same pattern. The repeat-2 run made this concrete: nova's `map-limit` and `idempotent-migration` each passed once and timed out once, so both were marked flaky; ds passed all 16 attempts. A single timeout is useful evidence about that attempt, not a permanent capability label. Use `--repeat 3` before making a claim.
+`retry-client` timed out for nova in the 6-task run, passed in the 7-task run, timed out in an 8-task pilot, and passed in the clean 8-task run. `deep-merge` showed the same pattern. The repeat-2 run made this concrete: nova's `map-limit` and `idempotent-migration` each passed once and timed out once, so both were marked flaky; ds passed all 16 attempts. The repeat-3 run added the other side: ds's `scaffold-plugin-bundle` failed once without a timeout (the attempt omitted `dsh.bundle.patch`), and nova's `deep-merge` timed out once in three tries. A single timeout or single failure is useful evidence about that attempt, not a permanent capability label. Use `--repeat 3` before making a claim.
 
 ## The suite needs a harder pack
 
-Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; in its first repeat-3 run both models passed 2/2 cases and 6/6 attempts, but nova took 29m46s versus ds 13m47s. Harder long-horizon work should live there rather than making the starter suite incomparable.
+Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; in its first repeat-3 run both models passed 2/2 cases and 6/6 attempts, but nova took 29m46s versus ds 13m47s. The hard pack (`suite-hard.yml`) adds exact-contract work — validated JSONL aggregation, integer-cent rebalancing, and XML serialization with control-character handling — where one sloppy edge case fails the case. Harder work lives in these packs rather than making the starter suite incomparable.
 
 ## What to watch next
 
+- Hard-pack pass rates: whether exact contracts separate the profiles where the starter suite no longer does.
 - Long-pack pass rates and whether the multi-file task separates profiles.
 - Token cost of the DSH plugin task across repeated attempts.
 - Wall time under the same 240s/600s budgets.
