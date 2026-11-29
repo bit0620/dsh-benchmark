@@ -129,7 +129,7 @@ async function run() {
     finishedAt: new Date().toISOString(),
     suite: path.relative(root, suite),
     suiteSha256: suiteHash,
-    repeat,
+    repeat: repeat ?? 1,
     caseIds: caseIds ?? null,
     rows,
   }
