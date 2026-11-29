@@ -68,7 +68,7 @@ The coding fixtures also use `file_sha256` checks on their test files (and `extr
 - **Repair under constraints:** fix behavior without changing a public API or a test.
 - **Research:** gather evidence from provided files and produce a citation-backed answer; deterministic checks on citations and claims.
 
-Concrete proposals and their failure modes live in [docs/task-ideas.md](docs/task-ideas.md).
+Concrete proposals and their failure modes live in [docs/task-ideas.md](docs/task-ideas.md). The shipped long pack is documented in [docs/long-suite.md](docs/long-suite.md).
 
 ## Review checklist
 
