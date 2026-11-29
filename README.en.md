@@ -23,7 +23,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: the set has grown from 3 to 8 tasks. The last completed run (7 tasks, dsh-regress 0.1.6, with `file_sha256` and `idempotent-migration`) scored ds 7/7 in 12m16s / 543,948 tokens and nova 7/7 in 13m02s / 555,142 tokens, with zero timeouts.** The 8-task suite adds `plugin-tool-wordcount` (register and call a tool through a mock `ctx`); the 8-task run is in progress. nova's `retry-client` timeout in the 6-task run did not reproduce at the same 240s budget, so a single run also shows timeout variance; runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
+**v0.1: the set has grown from 3 to 8 tasks. The last completed run (7 tasks, dsh-regress 0.1.6, with `file_sha256` and `idempotent-migration`) scored ds 7/7 in 12m16s / 543,948 tokens and nova 7/7 in 13m02s / 555,142 tokens, with zero timeouts.** The clean 8-task run is in progress: ds is 8/8 in 20m58s / 1,137,375 tokens; nova is running. The 8-task suite adds `plugin-tool-wordcount` (register and call a tool through a mock `ctx`). nova's `retry-client` timeout in the 6-task run did not reproduce at the same 240s budget, so a single run also shows timeout variance; runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
 | Model | 7-task cases | Timeouts | Tokens | Time |
 | --- | --- | --- | --- | --- |
