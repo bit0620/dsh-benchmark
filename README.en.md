@@ -4,7 +4,7 @@
 
 > **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
 
-[![status](https://img.shields.io/badge/status-v0.1%20starter%20tasks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%207%20tasks%20%C2%B7%2031%20checks-d29922)](#status)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 
@@ -122,7 +122,7 @@ A task is a `dsh-regress` case: a fixture, a task prompt, and checks. Good tasks
 
 Open an issue with the task idea before a large PR. Include the failure mode you expect: what does a bad agent do, and which check catches it?
 
-See [TASKS.md](TASKS.md) for the current list and design notes.
+See [TASKS.md](TASKS.md) for the current list and design notes, and [CONTRIBUTING.md](CONTRIBUTING.md) for setup, validation, and PR rules.
 
 ## Roadmap
 

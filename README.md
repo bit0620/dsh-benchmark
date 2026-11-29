@@ -4,7 +4,7 @@
 
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
-[![status](https://img.shields.io/badge/status-v0.1%20starter%20tasks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%207%20tasks%20%C2%B7%2031%20checks-d29922)](#状态)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 ## 为什么还要一个 benchmark
@@ -121,7 +121,7 @@ npm run validate
 
 大型 PR 之前先开 issue 讨论。说明你预期的失败模式：坏 Agent 会做什么，哪个检查能抓住它？
 
-当前任务和设计说明见 [TASKS.md](TASKS.md)。
+当前任务和设计说明见 [TASKS.md](TASKS.md)；开发、校验和 PR 规则见 [CONTRIBUTING.md](CONTRIBUTING.md)。
 
 ## 路线图
 
