@@ -1,0 +1,26 @@
+# What the runs show / 结果观察
+
+This is an interpretation of the verified rows in [LEADERBOARD.md](../LEADERBOARD.md); it is not a claim about the models outside this harness.
+
+## Pass rate stopped separating, cost still does
+
+The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts on both profiles; by the 8-task clean run both models pass every task. The difference is now in cost and shape:
+
+- nova uses fewer tokens overall (695k vs 1.14M) and wins the token tie-break.
+- ds finishes faster (20m58s vs 25m41s).
+- The new `plugin-tool-wordcount` task accounts for most of the gap: ds spent 616k tokens there, nova 120k. The task asks the agent to read the DSH bundle contract and write a tool with tests, so documentation lookup is a real cost.
+
+## Timeouts are variance, not a stable verdict
+
+`retry-client` timed out for nova in the 6-task run, passed in the 7-task run, timed out in an 8-task pilot, and passed in the clean 8-task run. `deep-merge` showed the same pattern. A single timeout is useful evidence about that attempt, not a permanent capability label. Use `--repeat 3` before making a claim.
+
+## The suite needs a harder pack
+
+Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; harder long-horizon work should live there rather than making the starter suite incomparable.
+
+## What to watch next
+
+- Long-pack pass rates and whether the multi-file task separates profiles.
+- Token cost of the DSH plugin task across repeated attempts.
+- Wall time under the same 240s/600s budgets.
+- No judge: every number here comes from tests, files, JSON, or exit codes.
