@@ -44,8 +44,22 @@ for (const [name, next] of nextRows) {
     `tokens ${base.tokens} -> ${next.tokens} · time ${base.durationMs}ms -> ${next.durationMs}ms`,
   )
 
-  const baseCases = new Map((base.cases ?? []).map(item => [item.id, item]))
-  const nextCases = new Map((next.cases ?? []).map(item => [item.id, item]))
+  const flakySet = row => new Set(
+    Array.isArray(row.flakyCases) && row.flakyCases.length > 0
+      ? row.flakyCases
+      : (row.cases ?? []).filter(item => item.flaky).map(item => item.id),
+  )
+  const baseFlaky = flakySet(base)
+  const nextFlaky = flakySet(next)
+  for (const id of nextFlaky) if (!baseFlaky.has(id)) console.log(`  ! ${id}: new flaky case`)
+  for (const id of baseFlaky) if (!nextFlaky.has(id)) console.log(`  ! ${id}: no longer flaky`)
+
+  if (!Array.isArray(base.cases) || !Array.isArray(next.cases)) {
+    console.log('  per-case data missing in one row; skipping the case diff')
+    continue
+  }
+  const baseCases = new Map(base.cases.map(item => [item.id, item]))
+  const nextCases = new Map(next.cases.map(item => [item.id, item]))
   for (const [id, nextCase] of nextCases) {
     const baseCase = baseCases.get(id)
     if (!baseCase) {
