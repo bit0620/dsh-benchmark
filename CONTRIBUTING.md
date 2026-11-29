@@ -15,18 +15,18 @@ npm run validate
 
 `npm run validate` 会：
 
-1. 校验 `suite.yml` 和 `suite-long.yml` 的结构和每个 `file_sha256`；
+1. 校验 `suite.yml`、`suite-long.yml` 和 `suite-hard.yml` 的结构和每个 `file_sha256`；
 2. 把每个 fixture 复制到 `.tmp-validate/`；
 3. 跑 `node --test`，要求**未修复**的 fixture 失败。
 
 如果修改了 fixture，同步更新对应 `file_sha256`，否则 CI 会失败。
 
-`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. It covers both `suite.yml` and `suite-long.yml`. Update the pins whenever a fixture changes.
+`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. It covers `suite.yml`, `suite-long.yml` and `suite-hard.yml`. Update the pins whenever a fixture changes.
 
 ## 添加任务 / Add a task
 
 1. 在 `fixtures/<task-id>/` 放一个自包含的小 fixture。
-2. 在 `suite.yml` 添加一个 case：`task` 写真实用户口吻，`checks` 优先用 `command`、`json`、`file_*`。
+2. 在 `suite.yml` 添加一个 case：`task` 写真实用户口吻，`checks` 优先用 `command`、`json`、`file_*`。长任务放 `suite-long.yml`，严格契约任务放 `suite-hard.yml`，避免改变 starter 排行榜口径。
 3. 用 `file_sha256` 固定测试和输入文件，防止 Agent 改测试通过。
 4. 本地跑 `npm run validate`；再跑一次真实 DSH（可选但推荐）。
 5. 提 PR 时说明：预期的失败模式、哪个检查抓住它、你跑过什么。
@@ -34,7 +34,7 @@ npm run validate
 不要在任务里放密钥、个人路径、公司内部数据或需要联网的服务。
 
 1. Add a self-contained fixture under `fixtures/<task-id>/`.
-2. Add a case to `suite.yml`; write the prompt as a real user would, and prefer `command`, `json`, and `file_*` checks.
+2. Add a case to `suite.yml`; write the prompt as a real user would, and prefer `command`, `json`, and `file_*` checks. Long tasks go in `suite-long.yml`; stricter contract tasks go in `suite-hard.yml`, so the starter leaderboard stays comparable.
 3. Pin test and input files with `file_sha256` so an agent cannot pass by rewriting them.
 4. Run `npm run validate`; a real DSH run is recommended but optional.
 5. In the PR, state the expected failure mode, the check that catches it, and what you ran.
