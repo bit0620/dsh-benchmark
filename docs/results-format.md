@@ -1,0 +1,38 @@
+# Results format / 结果格式
+
+Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts stay under `results/runs/` and are gitignored.
+
+## Top level
+
+| Field | Meaning |
+| --- | --- |
+| `benchmark`, `version` | Runner identity. |
+| `runId` | Timestamp-based id; the directory name. |
+| `environment.node`, `platform` | Node and OS used for the run. |
+| `environment.dsh` | `dsh --version` output. |
+| `environment.dshRegress` | `dsh-regress --version` output captured at run start. |
+| `environment.dshRegressChanged` | Present and `true` when a model row saw a different dsh-regress version (for example, a linked working tree was edited mid-run). |
+| `suite`, `suiteSha256` | Suite path and CRLF-normalized SHA-256, so a result can be tied to the task definition. |
+| `repeat` | Attempts per case. |
+| `startedAt`, `finishedAt` | UTC timestamps. |
+| `rows[]` | One entry per model. |
+
+## Row
+
+| Field | Meaning |
+| --- | --- |
+| `model`, `profile` | Display name and DSH profile. |
+| `ok`, `passed`, `total`, `passRate` | Gate result and case counts. |
+| `tokens`, `cost`, `durationMs`, `timeouts` | Aggregate usage. `cost` is estimated from the suite pricing block. |
+| `failedCases` | Case ids that failed. |
+| `runId` | The dsh-regress run id for that model. |
+| `report` | Relative path to the dsh-regress HTML report (raw tree, gitignored). |
+| `cases[]` | Per-case `id`, `ok`, `skipped`, `flaky`, `passRate`, `durationMs`, `tokens`, `timeouts`, read from the dsh-regress results file. |
+| `dshRegress` | Version captured immediately before that model started. |
+| `envKeys` | Environment variable **names** set for the model, never values. |
+
+## Notes
+
+- A non-zero headless exit is recorded but does not fail a case whose checks pass; suites that need the exit code set `requireExitZero: true`.
+- A timeout is a failed attempt; checks do not run.
+- Different task counts and suite hashes are not directly comparable. Check `suiteSha256` before comparing rows.
