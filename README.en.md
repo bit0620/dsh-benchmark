@@ -41,6 +41,8 @@ DSH Benchmark measures the harness people actually run:
 | `map-limit` | coding / concurrency | Implement a concurrency cap, order preservation, rejection propagation, and limit validation |
 | `idempotent-migration` | coding / state | Implement an idempotent migration: no duplicates, preserve output-only records, generate slugs |
 
+There is also [suite-long.yml](suite-long.yml): a multi-file long-horizon pack (`feature-cli-tags`), run separately from the starter suite and recorded under its own suite SHA.
+
 ## Run it
 
 Prerequisites:
