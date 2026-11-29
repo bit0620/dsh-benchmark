@@ -23,7 +23,8 @@
       ],
       "runId": "20261128065729-cb08e5",
       "report": "results\\runs\\20261128065728\\ds-group-ds\\report.html",
-      "envKeys": []
+      "envKeys": [],
+      "timeouts": 1
     },
     {
       "model": "nova (group/nova)",
@@ -41,7 +42,13 @@
       ],
       "runId": "20261128070335-1644be",
       "report": "results\\runs\\20261128065728\\nova-group-nova\\report.html",
-      "envKeys": []
+      "envKeys": [],
+      "timeouts": 2
     }
-  ]
+  ],
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5"
+  }
 }

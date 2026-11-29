@@ -2,6 +2,7 @@
 import { spawn } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
+import os from 'node:os'
 import path from 'node:path'
 
 const options = parseArgs(process.argv.slice(2))
@@ -29,6 +30,7 @@ async function dryRun() {
 
 async function run() {
   const models = await loadModels()
+  const environment = await captureEnvironment()
   const startedAt = new Date()
   const runId = startedAt.toISOString().replace(/[-:T]/g, '').slice(0, 14)
   const summaryDir = path.join(root, 'results', runId)
@@ -85,6 +87,7 @@ async function run() {
       passed: summary.summary.passed,
       total: summary.summary.total,
       tokens: summary.summary.usage.totalTokens,
+      timeouts: summary.summary.timeouts ?? 0,
       cost: summary.summary.estimatedCostUsd,
       durationMs: summary.durationMs,
       failedCases: summary.summary.failedCases,
@@ -102,6 +105,7 @@ async function run() {
     benchmark: 'dsh-benchmark',
     version: '0.1.0',
     runId,
+    environment,
     startedAt: startedAt.toISOString(),
     finishedAt: new Date().toISOString(),
     suite: path.relative(root, suite),
@@ -130,6 +134,20 @@ async function loadModels() {
     }
     return model
   })
+}
+
+async function captureEnvironment() {
+  const version = await runProcess(
+    process.env.DSH_BIN ?? 'dsh',
+    ['--version'],
+    process.env,
+    30_000,
+  )
+  return {
+    node: process.version,
+    platform: `${process.platform} ${os.release()}`,
+    dsh: (version.stdout || version.stderr).trim() || 'unknown',
+  }
 }
 
 function runProcess(command, args, env, timeoutMs) {
@@ -209,17 +227,17 @@ function renderLeaderboard(report) {
     '',
     `Suite: \`${report.suite}\` · repeat: ${report.repeat ?? 1} · generated ${report.finishedAt}`,
     '',
-    '| Rank | Model | Gate | Cases | Tokens | Time | Est. cost |',
-    '| --- | --- | --- | --- | --- | --- | --- |',
+    '| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- |',
   ]
   rows.forEach((row, index) => {
     if (!row.passRate && row.passRate !== 0) {
-      lines.push(`| — | ${row.model} | error | — | — | — | — |`)
+      lines.push(`| — | ${row.model} | error | — | — | — | — | — |`)
       return
     }
     lines.push(
       `| ${index + 1} | ${row.model} | ${row.ok ? 'pass' : 'fail'} | ${row.passed}/${row.total} (${(row.passRate * 100).toFixed(0)}%) | ` +
-      `${row.tokens ?? '—'} | ${formatDuration(row.durationMs)} | ${row.cost === null || row.cost === undefined ? '—' : `$${row.cost.toFixed(4)}`} |`,
+      `${row.timeouts ?? 0} | ${row.tokens ?? '—'} | ${formatDuration(row.durationMs)} | ${row.cost === null || row.cost === undefined ? '—' : `$${row.cost.toFixed(4)}`} |`,
     )
   })
   lines.push('')
@@ -274,6 +292,9 @@ Environment:
     parsed.models = existsSync(path.join(process.cwd(), 'models.json'))
       ? 'models.json'
       : 'models.example.json'
+  }
+  if (parsed.repeat !== undefined && (!Number.isInteger(parsed.repeat) || parsed.repeat < 1)) {
+    throw new Error('--repeat must be a positive integer')
   }
   return parsed
 }

@@ -80,7 +80,7 @@ results/
 - **Tokens** and **wall time** are reported per model; they come from the real `dsh --json` stream.
 - **Cost** is estimated from the suite's `pricing` block, not billed.
 - **No judge** in v0.1. A model cannot talk its way into a pass.
-- **A timeout is a failure.** An attempt that reaches `timeoutMs` fails without running checks; `timedOut` is kept in `meta.json` and the report.
+- **A timeout is a failure.** An attempt that reaches `timeoutMs` fails without running checks; `timedOut` is kept in `meta.json` and the report, and the leaderboard records the timeout count separately.
 
 `repeat` is the flakiness knob: with `--repeat 3`, a case that passes 2 of 3 attempts is marked `flaky` and fails the strict gate. Report both the pass rate and the flaky count.
 

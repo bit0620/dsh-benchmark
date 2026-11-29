@@ -79,7 +79,7 @@ results/
 - **Tokens** 和 **耗时** 每个模型单独报告，来自真实 `dsh --json` 流。
 - **成本** 由 suite 的 `pricing` 估算，不是账单。
 - **v0.1 不用 judge。** 模型不能靠嘴炮通过。
-- **超时即失败。** 到 `timeoutMs` 仍未完成时，该次尝试失败，检查不会运行；`timedOut` 会保留在 `meta.json` 和报告里。
+- **超时即失败。** 到 `timeoutMs` 仍未完成时，该次尝试失败，检查不会运行；`timedOut` 会保留在 `meta.json` 和报告里，排行榜也会单独记录超时次数。
 
 `repeat` 是 flaky 旋钮：`--repeat 3` 时，3 次里过 2 次的 case 会被标记 `flaky` 并让严格 gate 失败。报告里同时给出通过率和 flaky 数量。
 

@@ -2,10 +2,10 @@
 
 First verified run: **2026-11-28**. Both models used a local Magpie gateway, DSH `0.2.2-rc.5`, `dsh-regress 0.1.1`, repeat 1, and a 240-second per-case budget.
 
-| Rank | Model | Gate | Cases | Tokens | Time | Est. cost | DSH version | Date |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | nova (group/nova) | fail | 1/3 (33%) | 144,653 | 11m 46s | $0.0037 | 0.2.2-rc.5 | 2026-11-28 |
-| 2 | ds (group/ds) | fail | 1/3 (33%) | 611,030 | 6m 6s | $0.0175 | 0.2.2-rc.5 | 2026-11-28 |
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | nova (group/nova) | fail | 1/3 (33%) | 2 | 144,653 | 11m 46s | $0.0037 | 0.2.2-rc.5 | 2026-11-28 |
+| 2 | ds (group/ds) | fail | 1/3 (33%) | 1 | 611,030 | 6m 6s | $0.0175 | 0.2.2-rc.5 | 2026-11-28 |
 
 Run summary: `results/20261128065728/results.json`.
 
