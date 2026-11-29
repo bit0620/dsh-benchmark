@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Six verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Seven verified runs (six single runs plus one repeat-2 flakiness run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)。
+
+## 2026-11-29 flakiness run (8 tasks × 2, suite SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Flaky cases | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 8/8 (100%) | 0 | none | 1,485,890 | 27m 40s | $0.0627 |
+| 2 | nova (group/nova) | fail | 6/8 (75%) | 2 | `map-limit`, `idempotent-migration` | 1,459,173 | 43m 29s | $0.0525 |
+
+Run summary: `results/20261129121418/results.json`. Each case ran twice, same suite SHA as the clean 8-task run, `dsh-regress 0.1.12`. ds passes 16/16 attempts. nova passes 6/8 cases; `map-limit` and `idempotent-migration` each pass once and time out once, so both are `flaky` and fail the strict gate. This is why single-run rows need the repeat caveat.
 
 ## 2026-11-29 run (8 tasks, suite SHA-256)
 
