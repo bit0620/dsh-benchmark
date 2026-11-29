@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
@@ -21,6 +22,7 @@ async function dryRun() {
   await fs.access(suite)
   const models = await loadModels()
   process.stdout.write(`suite: ${suite}\n`)
+  process.stdout.write(`suite sha256: ${await suiteDigest()}\n`)
   process.stdout.write(`models: ${models.length}\n`)
   for (const model of models) {
     process.stdout.write(`- ${model.name} (profile ${model.profile ?? 'headless'})\n`)
@@ -31,6 +33,7 @@ async function dryRun() {
 async function run() {
   const models = await loadModels()
   const environment = await captureEnvironment()
+  const suiteHash = await suiteDigest()
   const startedAt = new Date()
   const runId = startedAt.toISOString().replace(/[-:T]/g, '').slice(0, 14)
   const summaryDir = path.join(root, 'results', runId)
@@ -109,6 +112,7 @@ async function run() {
     startedAt: startedAt.toISOString(),
     finishedAt: new Date().toISOString(),
     suite: path.relative(root, suite),
+    suiteSha256: suiteHash,
     repeat,
     rows,
   }
@@ -225,7 +229,7 @@ function renderLeaderboard(report) {
   const lines = [
     `# DSH Benchmark · ${report.runId}`,
     '',
-    `Suite: \`${report.suite}\` · repeat: ${report.repeat ?? 1} · generated ${report.finishedAt}`,
+    `Suite: \`${report.suite}\` · SHA-256 \`${report.suiteSha256 ?? 'unknown'}\` · repeat: ${report.repeat ?? 1} · generated ${report.finishedAt}`,
     '',
     '| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
@@ -243,6 +247,11 @@ function renderLeaderboard(report) {
   lines.push('')
   lines.push('Raw transcripts live under `results/runs/` (gitignored). Commit only this summary and the report path.')
   return lines.join('\n')
+}
+
+async function suiteDigest() {
+  const text = (await fs.readFile(suite, 'utf8')).replace(/\r\n/g, '\n')
+  return createHash('sha256').update(text, 'utf8').digest('hex')
 }
 
 function formatDuration(ms) {

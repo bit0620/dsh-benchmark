@@ -76,6 +76,8 @@ results/
     └── <model>/...
 ```
 
+`results.json` 记录 suite 的 SHA-256、DSH 版本、Node 和平台；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。
+
 改任务或 fixture 后先跑：
 
 ```sh
