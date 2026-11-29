@@ -2,6 +2,12 @@
 
 This page is for people producing results, not for first-time users. See the README for setup.
 
+## Choosing a pack
+
+- `suite.yml` — the 8-task starter pack for a general regression.
+- `suite-long.yml` — multi-file work with a 10-minute per-case budget.
+- `suite-hard.yml` — exact contracts where one edge case fails the case.
+
 ## Before a run
 
 1. `npm run validate` — hashes and fixture failure modes.
