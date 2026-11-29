@@ -22,7 +22,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: the starter set has grown from 3 to 7 tasks. The third run (5 tasks, dsh-regress 0.1.4) scored ds 5/5 in 3m20s and nova 4/5 in 12m35s with one timeout; the 6-task run is in progress.** The 7-task suite adds `map-limit`, `idempotent-migration`, and `file_sha256` integrity checks for test/input files; runs with different task counts are not comparable. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
+**v0.1: the starter set has grown from 3 to 7 tasks. The 6-task run (dsh-regress 0.1.6, with `file_sha256`) scored ds 6/6 in 6m34s / 412,110 tokens and nova 5/6 in 25m57s / 604,581 tokens, with a `retry-client` timeout at 240s.** The 7-task suite adds `idempotent-migration`; runs with different task counts are not comparable, and the 7-task run is in progress. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
 | Task | Category | What it measures |
 | --- | --- | --- |

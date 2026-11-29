@@ -1,6 +1,15 @@
 # DSH Benchmark leaderboard
 
-Three verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Four verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+
+## 2026-11-29 run (6 tasks, integrity checks)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 6/6 (100%) | 0 | 412,110 | 6m 34s | $0.0169 | 0.2.2-rc.5 | 2026-11-29 |
+| 2 | nova (group/nova) | fail | 5/6 (83%) | 1 | 604,581 | 25m 57s | $0.0171 | 0.2.2-rc.5 | 2026-11-29 |
+
+Run summary: `results/20261129091847/results.json`. ds passes all six tasks in 6m34s. nova passes five but times out on `retry-client` (240s); it passes `scaffold-plugin-bundle` in 558s and `map-limit` within budget. The two models cost roughly the same, while ds finishes 4× faster and uses ~32% fewer tokens.
 
 ## 2026-11-29 run (5 tasks)
 
@@ -34,8 +43,9 @@ Run summary: `results/20261128065728/results.json` (dsh-regress 0.1.1).
 ## What changed between runs
 
 - `dsh-regress` 0.1.1 → 0.1.4: headless tasks now go through stdin, fixing the Windows `.cmd` shim rejecting multi-line arguments; timeout counts are also recorded.
+- `dsh-regress` 0.1.5 → 0.1.6: `file_sha256` checks are enforced; CRLF is normalized to LF by default so Windows checkouts do not produce false mismatches.
 - `scaffold-plugin-bundle` budget: 240s → 600s after it timed out twice in the first run.
-- The two runs are **not directly comparable**; the first is kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
+- Task count grew 3 → 5 → 6 → 7. A run with a different task count is **not directly comparable**; earlier runs are kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
 
 Rules:
 
