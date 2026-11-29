@@ -1,0 +1,99 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.2.0",
+  "runId": "20261129190019",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-11-29T19:00:19.747Z",
+  "finishedAt": "2026-11-29T19:29:11.746Z",
+  "suite": "suite-long.yml",
+  "suiteSha256": "01d46871c5ae2df7121f0df6959f5fba1e6d11bd55208763ed180036a82a1aee",
+  "repeat": 3,
+  "caseIds": null,
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 2,
+      "total": 2,
+      "tokens": 532849,
+      "timeouts": 0,
+      "cost": 0.023990064,
+      "durationMs": 761566,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261129190020-e33900",
+      "report": "results\\runs\\20261129190019\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "feature-cli-tags",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 511312,
+          "tokens": 357504,
+          "timeouts": 0
+        },
+        {
+          "id": "token-budget-router",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 245783,
+          "tokens": 175345,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": true,
+      "passRate": 1,
+      "passed": 2,
+      "total": 2,
+      "tokens": 658559,
+      "timeouts": 0,
+      "cost": 0.026979148,
+      "durationMs": 968965,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261129191302-5c9006",
+      "report": "results\\runs\\20261129190019\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "feature-cli-tags",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 566344,
+          "tokens": 429722,
+          "timeouts": 0
+        },
+        {
+          "id": "token-budget-router",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 398142,
+          "tokens": 228837,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}

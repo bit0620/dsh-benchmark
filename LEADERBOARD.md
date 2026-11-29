@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Eleven verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run, one hard-pack run, one hard-pack repeat-3 run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
+Twelve verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack run, one hard-pack repeat-3 run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-11-29 long-horizon repeat-3 run #2 (2 tasks × 3, suite-long SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Flaky cases | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 2/2 (100%) | 0 | none | 532,849 | 12m 42s | $0.0240 |
+| 2 | nova (group/nova) | pass | 2/2 (100%) | 0 | none | 658,559 | 16m 09s | $0.0270 |
+
+Run summary: `results/20261129190019/results.json`; same `suite-long.yml` SHA-256 as the first long run, `dsh-regress 0.1.12`. Both models pass 6/6 attempts with no flaky cases. nova finished much faster than in the first run (16m09s vs 29m46s) with similar tokens, so the first run's wall time was not stable; the pass rate is.
 
 ## 2026-11-29 hard-pack repeat-3 run (3 tasks × 3, suite-hard SHA-256)
 

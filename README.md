@@ -29,7 +29,7 @@ DSH Benchmark 测真实运行环境：
 - `--repeat 2`：ds 16/16 全过；nova 6/8，`map-limit`、`idempotent-migration` 各 1/2。
 - `--repeat 3`：双 23/24；ds `scaffold-plugin-bundle` 2/3，nova `deep-merge` 2/3（1 次 240s 超时），均未过严格 gate。
 - focused repeat 5（`20261129171028`，retry/deep-merge/map-limit/idempotent）：ds 2/4（deep-merge 2/5、map-limit 3/5；5 次超时），nova 2/4（deep-merge 4/5、idempotent 4/5；2 次超时），flaky 集不同；单轮 8/8 不能当作稳定能力。
-- 长任务包 `suite-long.yml` repeat 3：双 2/2、6/6 attempts，无 flaky。
+- 长任务包 `suite-long.yml` repeat 3（两次）：双 2/2、6/6 attempts，无 flaky；第二次 nova 16m09s（第一次 29m46s），说明通过率稳定但耗时波动大。
 - 严格契约包 `suite-hard.yml`：首跑双 3/3；repeat 3 双 9/9、无 flaky；`usage-rollup` 首跑 nova 94s vs ds 380s，repeat 3 时 ds 首次 546s（600s 预算）。
 
 各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)。

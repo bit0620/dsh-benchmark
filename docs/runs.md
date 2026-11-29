@@ -16,6 +16,7 @@ This is a navigation index; the numbers live in [LEADERBOARD.md](../LEADERBOARD.
 | `20261129154536` | `suite-hard.yml` | 3 | 0.1.12 | ds 3/3; nova 3/3 | hard pack first run; no timeouts |
 | `20261129160542` | `suite-hard.yml` | 3 × 3 | 0.1.12 | ds 3/3; nova 3/3 | hard repeat 3; both 9/9, no flaky |
 | `20261129171028` | `suite.yml` | 4 × 5 (focused) | 0.1.12 | ds 2/4; nova 2/4 | focused retry/deep-merge/map-limit/idempotent; 5/2 timeouts; different flaky sets |
+| `20261129190019` | `suite-long.yml` | 2 × 3 | 0.1.12 | ds 2/2; nova 2/2 | long repeat 3 second run; both 6/6, no flaky |
 
 ## Rules
 
