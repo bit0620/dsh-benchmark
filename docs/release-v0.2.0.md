@@ -28,7 +28,7 @@ An open, reproducible benchmark for DeepSeek Harness agents: real headless runs,
 - `npm run validate`：三个 suite 的结构、`file_sha256`、fixture 修复前必须失败；还会拒绝永远无法通过的 `file_not_contains`（被固定的 fixture 文件本身已包含该文本）。
 - `npm run compare`：同一 suite SHA 下比较两轮结果，报告 gate、case、超时和 flaky 变化。
 - `npm run check-links`：检查文档里的相对 Markdown 链接；CI 也跑。
-- 结果记录 suite SHA、DSH 版本、每行 dsh-regress 版本和每 case 通过/耗时/token/超时。
+- 结果记录 suite SHA、DSH 版本、每行 dsh-regress 版本和每 case 通过/耗时/token/超时；`--case` 运行记录 `caseIds`，运行结束时重新哈希 suite 并标记 `suiteChangedDuringRun`，版本号来自 `package.json`。
 
 ## 说明 / Notes
 
