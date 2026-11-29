@@ -82,6 +82,7 @@ node run.mjs --case fix-broken-tests  # run only selected cases (dsh-regress 0.1
 node run.mjs --repeat 3       # detect flakiness
 node run.mjs --suite suite-long.yml  # multi-file long-horizon pack
 node run.mjs --suite suite-hard.yml  # stricter contract pack
+node run.mjs --case retry-client,deep-merge --repeat 5 --timeout 90  # focused flakiness
 ```
 
 The runner writes:

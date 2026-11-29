@@ -81,6 +81,7 @@ node run.mjs --case fix-broken-tests  # 只跑指定 case（dsh-regress 0.1.11+�
 node run.mjs --repeat 3       # 检测 flaky
 node run.mjs --suite suite-long.yml  # 多文件长任务包
 node run.mjs --suite suite-hard.yml  # 更严格的契约任务包
+node run.mjs --case retry-client,deep-merge --repeat 5 --timeout 90  # focused flakiness
 ```
 
 产物：
