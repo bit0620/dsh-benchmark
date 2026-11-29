@@ -146,6 +146,8 @@ npm run validate
 - **原始证据不进 git。** summary 可 review；transcript 很大且含本机路径。
 - **确定性集合稳定之前不上 judge。** judge 增加成本和方差；v0.1 不需要。
 
+常见问题见 [docs/faq.md](docs/faq.md)。
+
 ## 相关项目 / Related
 
 - [dsh-regress](https://github.com/bit0620/dsh-regress) — 本 benchmark 使用的评测与回归门禁工具。
