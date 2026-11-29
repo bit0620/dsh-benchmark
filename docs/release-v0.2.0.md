@@ -21,6 +21,7 @@ An open, reproducible benchmark for DeepSeek Harness agents: real headless runs,
 - 严格契约包首跑：nova 3/3（6m17s，368,283 tokens），ds 3/3（11m44s，604,001 tokens），0 超时；`usage-rollup` 为最大差距（70k vs 380k tokens）。
 - 严格契约包 repeat 3：双 9/9、无 flaky；nova 19m44s / 752,215 tokens，ds 37m10s / 994,101 tokens；ds 首次 `usage-rollup` 546s，接近 600s 预算。
 - focused repeat 5（retry/deep-merge/map-limit/idempotent）：ds `retry-client` 5/5、`idempotent-migration` 5/5，但 `deep-merge` 2/5、`map-limit` 3/5（5 次 240s 超时，超时工作区已有合理实现）；nova `retry-client` 5/5、`deep-merge` 4/5、`map-limit` 5/5、`idempotent-migration` 4/5（2 次超时）。两队都因 flaky 未过 gate，且 flaky 的 case 不同；说明单轮通过不是稳定能力。
+- focused repeat 3（scaffold-plugin-bundle、plugin-tool-wordcount）：双 2/2、6/6 attempts，无 flaky；DSH 插件类任务稳定，plugin 任务 token 仍高（ds 405k vs nova 254k）。
 - 完整的运行索引与数字见 [LEADERBOARD.md](https://github.com/bit0620/dsh-benchmark/blob/main/LEADERBOARD.md) 和 [docs/runs.md](https://github.com/bit0620/dsh-benchmark/blob/main/docs/runs.md)。
 
 ## 工具 / Tooling

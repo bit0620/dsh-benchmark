@@ -1,0 +1,99 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.2.0",
+  "runId": "20261129193424",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-11-29T19:34:24.061Z",
+  "finishedAt": "2026-11-29T19:53:59.117Z",
+  "suite": "suite.yml",
+  "suiteSha256": "048d2d56a0b60a56dca2dd88756a1727eefd90d3d4e9a39eab37ad5a8a73198d",
+  "repeat": 3,
+  "caseIds": "scaffold-plugin-bundle,plugin-tool-wordcount",
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 2,
+      "total": 2,
+      "tokens": 589027,
+      "timeouts": 0,
+      "cost": 0.024539928,
+      "durationMs": 675621,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261129193424-446477",
+      "report": "results\\runs\\20261129193424\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "scaffold-plugin-bundle",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 251754,
+          "tokens": 183851,
+          "timeouts": 0
+        },
+        {
+          "id": "plugin-tool-wordcount",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 422083,
+          "tokens": 405176,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": true,
+      "passRate": 1,
+      "passed": 2,
+      "total": 2,
+      "tokens": 557016,
+      "timeouts": 0,
+      "cost": 0.020138412,
+      "durationMs": 497962,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261129194541-84e697",
+      "report": "results\\runs\\20261129193424\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "scaffold-plugin-bundle",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 260627,
+          "tokens": 302833,
+          "timeouts": 0
+        },
+        {
+          "id": "plugin-tool-wordcount",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 235335,
+          "tokens": 254183,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}
