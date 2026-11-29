@@ -16,7 +16,7 @@ The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts o
 
 ## Budget margins matter
 
-The focused repeat-5 run also shows how close some cases sit to their 240s wall: `retry-client` passes in roughly 84-143s, `map-limit` around 189-193s, while `deep-merge` is bimodal — fast passes at 73-143s or a full 240s timeout. A pass at ~190s is real, but a single pass is not evidence that the next attempt will fit. This is why the leaderboard reports timeouts and why repeats change the interpretation.
+The focused repeat-5 run also shows how close some cases sit to their 240s wall: `retry-client` passes in roughly 84-143s, `map-limit` around 189-193s, while `deep-merge` is bimodal — fast passes at 73-143s or a full 240s timeout. A pass at ~190s is real, but a single pass is not evidence that the next attempt will fit. nova's map-limit passes reached 188-228s, close to the wall, yet all five passed, while the same case timed out twice for ds — the margin is model-dependent. This is why the leaderboard reports timeouts and why repeats change the interpretation.
 
 ## Timeouts are often finishing failures
 
