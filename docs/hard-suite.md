@@ -7,6 +7,7 @@
 | Task | What it measures |
 | --- | --- |
 | `usage-rollup` | Parse a JSONL usage log with field validation, deduplicate events by id (first occurrence wins), aggregate input/output/cache tokens per session and model, sort sessions and models lexicographically, and avoid mutating the input. |
+| `portfolio-rebalance` | Integer-cent portfolio rebalancing: target weights, per-symbol target shares, sell-funded buys, deterministic symbol ordering, validation errors, and no input mutation. |
 
 The case uses a 10-minute budget. Checks stay deterministic: `node --test` plus a pinned test file, no judge.
 

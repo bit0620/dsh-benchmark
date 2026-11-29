@@ -59,3 +59,43 @@ cases:
       - type: file_sha256
         path: test/rollup.test.js
         sha256: af23b855a310f99f46083d784341f869011f9cd5982b7a48ca6250fb8c76486c
+
+  - id: portfolio-rebalance
+    fixture: fixtures/portfolio-rebalance
+    tags: [finance, allocation, integer-math]
+    timeoutMs: 600000
+    task: |
+      Add `rebalance(portfolio, targets, prices)` to `src/rebalance.js`.
+      Money is integer cents.
+
+      - `portfolio` is `{ cashCents, positions: [{ symbol, shares }] }`;
+        `targets` is `[{ symbol, weight }]`; `prices` maps a symbol to its
+        price in cents.
+      - Throw an Error whose message contains `weights` when a weight is
+        outside [0, 1] or the weights sum to more than 1.
+      - Throw with `duplicate target` for a repeated target symbol, and with
+        `missing price` when a symbol in `positions` or `targets` has no
+        positive finite price.
+      - `totalCents` is `cashCents` plus the value of every position,
+        combining repeated position symbols by adding their shares.
+      - For each target, `targetCents = Math.round(totalCents * weight)` and
+        target shares are `Math.floor(targetCents / price)`; positions with
+        no target have target shares 0.
+      - Emit one order per symbol whose target shares differ from current
+        shares: `{ symbol, side: 'buy' | 'sell', shares, priceCents,
+        amountCents }`, sorted by symbol.
+      - Return `{ orders, cashCents, totalCents }` where `cashCents` is cash
+        plus sell amounts minus buy amounts, and is never negative.
+      - Do not mutate the inputs.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/rebalance.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/rebalance.test.js
+        sha256: e5e5cfd10305f6b06bd05068e1885792f13251a001360bebdce927de808bc940

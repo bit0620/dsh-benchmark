@@ -10,6 +10,8 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 ## Finance
 
+**`portfolio-rebalance`** — shipped in `suite-hard.yml`: integer-cent targets, floor share sizing, sell-funded buys, sorted orders, and explicit validation errors. No network or market data.
+
 **`mock-brain-settings`** — given a mock dataset/field catalog, choose region, universe, delay, neutralization, and decay; emit a canonical settings JSON. Tests pin validation errors and deterministic defaults. No real BRAIN API.
 
 **`alpha-expression-repair`** — fix a malformed fast-expression using the provided operator catalog; tests check exact output and that invalid fields are rejected.
