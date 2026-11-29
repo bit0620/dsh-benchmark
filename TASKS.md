@@ -18,6 +18,8 @@ The JSON checks read the manifest; the file checks look for the patch row and en
 
 The fixture ships tests that import the agent's plugin entry and call `apply(ctx)` with a mock tools registry. The tests assert the registered tool name, the required `text` parameter, and the returned `{ words, characters }` shape. This covers the actual `ctx.tools.register` contract instead of only checking files on disk.
 
+This task can spend several minutes consulting DSH docs; its 10-minute budget is deliberate, and the token count is part of the result.
+
 ### `extract-log-report` — structured extraction
 
 A five-line fixed-format log must become exact JSON: total lines, distinct IPs, and the most frequent path with a deterministic tie-break. The task is small but unforgiving: an off-by-one, a set-vs-list confusion, or a tie-break omission fails a different check.
