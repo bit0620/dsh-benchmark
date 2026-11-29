@@ -1,0 +1,50 @@
+name: dsh-benchmark-long-v0
+description: "A long-horizon pack: multi-file features with tests, separate from the starter suite."
+
+dsh:
+  command: dsh
+  profile: headless
+  permissionMode: workspace-write
+  approvalPolicy: never
+  timeoutMs: 240000
+
+repeat: 1
+concurrency: 1
+requireExitZero: false
+judge:
+  enabled: false
+
+pricing:
+  inputPerMTok: 0.28
+  outputPerMTok: 0.42
+  cacheReadPerMTok: 0.028
+
+cases:
+  - id: feature-cli-tags
+    fixture: fixtures/feature-cli-tags
+    tags: [coding, multi-file, long-horizon]
+    timeoutMs: 600000
+    task: |
+      The task CLI in this workspace stores tasks in a JSON file. Add the
+      missing tag and completion features and keep `add`/`list` printing JSON.
+
+      Requirements:
+      - `add <text> [--tag <tag> ...]` stores a `tags` array in order,
+        defaulting to `[]`.
+      - `list [--tag <tag>]` prints only tasks whose `tags` include the
+        requested tag; without the flag it prints every task.
+      - `done <id>` sets that task's `done` to true, prints the task, and exits
+        non-zero for an unknown id.
+      - Keep ids sequential from 1, keep existing fields, and persist changes.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/cli.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/cli.test.js
+        sha256: cbd8a44195a21af756b272dce8c7a09941e34aacf243deab55e70a726aaaa427

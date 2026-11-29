@@ -190,7 +190,12 @@ function checkContent(filePath, label) {
 
 async function main() {
   const suite = await loadSuite()
-  if (!suite) return
+  if (!suite) {
+    for (const warning of warnings) process.stdout.write(`warn: ${warning}\n`)
+    for (const error of errors) process.stderr.write(`error: ${error}\n`)
+    process.exitCode = 1
+    return
+  }
   if (!Array.isArray(suite.cases) || suite.cases.length === 0) {
     fail('suite.cases must be a non-empty array')
     return

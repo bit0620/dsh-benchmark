@@ -36,6 +36,10 @@ The fixture uses a shallow object spread for configuration merging. Tests cover 
 
 The fixture starts every worker immediately instead of honoring the limit. Tests assert the maximum active worker count, input-order preservation, first-error propagation, and validation of a non-positive limit. This adds an async scheduling task to the suite.
 
+### `feature-cli-tags` — long-horizon / multi-file
+
+Lives in `suite-long.yml`, separate from the starter suite. The fixture is a small task CLI with a JSON store; the agent must add tag parsing, tag filtering, and a `done` command across `src/cli.js` and `src/store.js` while keeping the existing JSON output. Tests spawn the real CLI with a temporary `TASKS_FILE`, so this measures a multi-file feature rather than a one-function fix. Budget: 10 minutes.
+
 ### `idempotent-migration` — coding / state
 
 The fixture appends migrated records to existing output, so a second run duplicates them. Tests run the migration twice, check input ordering, preserve output-only records, and verify slugs. This adds a state/idempotency failure mode rather than another pure function.

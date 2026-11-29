@@ -71,6 +71,7 @@ node run.mjs --dry-run        # 只校验输入，不启动模型
 node run.mjs                  # 跑矩阵
 node run.mjs --case fix-broken-tests  # 只跑指定 case（dsh-regress 0.1.11+）
 node run.mjs --repeat 3       # 检测 flaky
+node run.mjs --suite suite-long.yml  # 多文件长任务包
 ```
 
 产物：

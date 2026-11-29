@@ -22,7 +22,7 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 ## Long horizon
 
-**`feature-across-modules`** — one prompt, several files: add a CLI flag, persist a setting, update tests, and keep existing behavior. Budget 10 minutes; checks pin the public API and the test file. This is the next step after the current single-file tasks.
+**`feature-cli-tags`** — shipped in `suite-long.yml`: one prompt, several files, tag parsing/filtering and a `done` command with persistence. Budget 10 minutes; checks pin the test file and run the real CLI. This is the first long-horizon pack; split further multi-file ideas into their own `suite-*.yml` files.
 
 ## Rules
 
