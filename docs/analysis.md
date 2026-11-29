@@ -30,6 +30,13 @@ Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling.
 
 On the starter suite ds finished faster (20m58s vs 25m41s); on the hard pack nova finished faster (6m17s vs 11m44s) and used fewer tokens (368k vs 604k). `usage-rollup` accounts for most of the difference: nova passed it in 94s / 70k tokens, ds in 380s / 380k. There is no single "faster model" across packs, which is why rows stay pack-specific instead of collapsing into one score.
 
+## Practical takeaways
+
+- Treat a single-run 8/8 as one sample; run `--repeat 3`, or a focused repeat 5 on the timeout-prone cases, before claiming stability.
+- A timeout is often a finishing/verification failure: inspect the workspace before calling it a correctness failure.
+- DSH plugin tasks are stable under repeats but token-heavy; budget tokens as well as wall time.
+- Compare rows only within the same suite SHA and the same case set.
+
 ## What to watch next
 
 - Hard-pack pass rates: whether exact contracts separate the profiles where the starter suite no longer does.
