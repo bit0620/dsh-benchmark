@@ -10,7 +10,7 @@ node run.mjs --models models.json --repeat 3
 
 - Each case has `attempts[]` in the raw dsh-regress result; the benchmark row's `cases[].passRate` is `passed / completed attempts`.
 - A case with some passes and some failures is `flaky: true`. The strict gate treats a flaky case as a failure.
-- A timeout is a failed attempt; `timeouts` counts attempts that hit the budget.
+- A timeout is a failed attempt; `timeouts` counts attempts that hit the budget. It can happen even when the workspace already contains a plausible solution: the budget measures whether the run finished, not only whether the code was correct.
 - The per-case `durationMs` and `tokens` are sums over attempts, so a retried case costs more in the row.
 
 ## What to report

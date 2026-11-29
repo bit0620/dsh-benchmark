@@ -20,4 +20,5 @@ This is a navigation index; the numbers live in [LEADERBOARD.md](../LEADERBOARD.
 
 - A row is comparable only to another row with the same task count and `suiteSha256`; `--case` rows also need the same case set.
 - Raw transcripts are local under `results/runs/` and gitignored; only summaries are committed.
+- Focused `--case` runs are flakiness evidence, not leaderboard rows; record the case set.
 - Long-pack runs use `suite-long.yml` and hard-pack runs use `suite-hard.yml`; their rows belong in their own sections, not the starter index.
