@@ -1,6 +1,6 @@
 {
   "name": "dsh-benchmark",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "面向 DeepSeek Harness Agent 的开放、可复现 benchmark（中文优先）：修代码、搭插件 bundle、抽取结构化数据。",
   "type": "module",

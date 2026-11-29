@@ -4,7 +4,7 @@
 
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
-[![status](https://img.shields.io/badge/status-v0.1%20%C2%B7%208%20tasks%20%C2%B7%2039%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.2%20%C2%B7%2013%20tasks%20%C2%B7%2054%20checks-d29922)](#状态)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 

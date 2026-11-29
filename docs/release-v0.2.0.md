@@ -1,4 +1,4 @@
-# DSH Benchmark v0.1.0 / 首个公开版本
+# DSH Benchmark v0.2.0 / 任务包与真实结果
 
 面向 DeepSeek Harness Agent 的开放、可复现 benchmark：真实 `dsh --profile headless` 运行、隔离工作区、确定性检查、suite SHA 和每 case 结果。不是聊天排行榜。
 
