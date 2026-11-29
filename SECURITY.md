@@ -2,7 +2,7 @@
 
 ## Supported versions
 
-The `main` branch and the latest tagged result are supported. This repository is a private benchmark harness, not a published package.
+The `main` branch and the latest tagged result are supported. This repository is a benchmark harness, not a published npm package.
 
 ## Reporting a vulnerability
 
