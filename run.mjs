@@ -141,16 +141,15 @@ async function loadModels() {
 }
 
 async function captureEnvironment() {
-  const version = await runProcess(
-    process.env.DSH_BIN ?? 'dsh',
-    ['--version'],
-    process.env,
-    30_000,
-  )
+  const [version, regress] = await Promise.all([
+    runProcess(process.env.DSH_BIN ?? 'dsh', ['--version'], process.env, 30_000),
+    runProcess(process.env.DSH_REGRESS_BIN ?? 'dsh-regress', ['--version'], process.env, 30_000),
+  ])
   return {
     node: process.version,
     platform: `${process.platform} ${os.release()}`,
     dsh: (version.stdout || version.stderr).trim() || 'unknown',
+    dshRegress: (regress.stdout || regress.stderr).trim() || 'unknown',
   }
 }
 
