@@ -169,6 +169,20 @@ function validateCase(testCase, index, fixtureCache) {
     if (check.type === 'file_contains' && typeof check.text !== 'string') {
       fail(`${checkLabel}: file_contains needs text`)
     }
+    if (
+      check.type === 'file_contains' &&
+      typeof check.text === 'string' &&
+      fixtureDir &&
+      pinnedPaths.has(check.path)
+    ) {
+      const target = resolveInside(fixtureDir, check.path, checkLabel)
+      if (target && existsSync(target)) {
+        const content = checkContent(target, checkLabel)
+        if (content && !content.toString('utf8').includes(check.text)) {
+          fail(`${checkLabel}: file_contains text is missing from the pinned fixture file; the check can never pass`)
+        }
+      }
+    }
     if (check.type === 'file_not_contains' && typeof check.text !== 'string') {
       fail(`${checkLabel}: file_not_contains needs text`)
     }
