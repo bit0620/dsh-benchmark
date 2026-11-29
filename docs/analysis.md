@@ -18,6 +18,10 @@ The starter suite grew from 3 to 8 tasks. Early runs had failures and timeouts o
 
 The focused repeat-5 run also shows how close some cases sit to their 240s wall: `retry-client` passes in roughly 100-143s, `map-limit` around 190s, while `deep-merge` is bimodal — fast passes at 73-143s or a full 240s timeout. A pass at ~190s is real, but a single pass is not evidence that the next attempt will fit. This is why the leaderboard reports timeouts and why repeats change the interpretation.
 
+## Timeouts are often finishing failures
+
+The timed-out focused attempts left plausible implementations in the workspace and were still writing scratch verification scripts when the 240s budget expired (one deep-merge attempt had reached step 18, one map-limit attempt step 10). Checks do not run after a timeout, so the row records a failure even when the code might have passed. That is a deliberate contract — the budget is part of the task — but it means a timeout says as much about finishing discipline and verification method as about correctness.
+
 ## The suite needs a harder pack
 
 Both profiles reaching 8/8 means the starter pack is now a floor, not a ceiling. The long pack (`suite-long.yml`) adds multi-file and routing tasks; in its first repeat-3 run both models passed 2/2 cases and 6/6 attempts, but nova took 29m46s versus ds 13m47s. The hard pack (`suite-hard.yml`) adds exact-contract work — validated JSONL aggregation, integer-cent rebalancing, and XML serialization with control-character handling — where one sloppy edge case fails the case. In its first run both models passed 3/3: nova used 368k tokens in 6m17s, ds 604k in 11m44s. At repeat 1 the exact contracts widened the token gap rather than separating pass rates; `usage-rollup` alone was 70k versus 380k tokens. At repeat 3 both models passed 9/9 with no flaky cases: nova 752k tokens in 19m44s, ds 994k in 37m10s. The only near-budget moment was ds's first `usage-rollup` attempt at 546s of its 600s budget. Harder work lives in these packs rather than making the starter suite incomparable.

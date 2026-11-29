@@ -20,7 +20,7 @@ This page is for people producing results, not for first-time users. See the REA
 - The runner writes raw transcripts under `results/runs/<runId>/` (gitignored) and summaries under `results/<runId>/`.
 - If a model produces no summary, the row records the dsh-regress stderr rather than pretending the model scored zero.
 - A timeout is a failed attempt; checks do not run and `timeouts` increments.
-- The per-model outer timeout is 45 minutes by default; raise it with `--timeout <minutes>` for long focused repeat runs.
+- The per-model outer timeout is 45 minutes by default; a full repeat-3 8-task run can approach it, so raise it with `--timeout 60` (focused repeats may need 90).
 - The runner re-hashes the suite when it finishes; editing the suite mid-run sets `environment.suiteChangedDuringRun` and the row should not be published as a clean run.
 
 ## After a run
