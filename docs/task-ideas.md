@@ -8,6 +8,10 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 **`usage-rollup`** — shipped in `suite-hard.yml`: read a JSONL event stream, validate fields, deduplicate by event id, aggregate input/output/cache tokens per session and model, and produce a stable report. Catches double-counting, missing events, mutation, and order dependence.
 
+## Evaluation
+
+**`junit-escape`** — shipped in `suite-hard.yml`: render a deterministic JUnit XML report with exact element layout, attribute/text escaping and invalid-control-character replacement. Mirrors a real report-writer bug class.
+
 ## Finance
 
 **`portfolio-rebalance`** — shipped in `suite-hard.yml`: integer-cent targets, floor share sizing, sell-funded buys, sorted orders, and explicit validation errors. No network or market data.

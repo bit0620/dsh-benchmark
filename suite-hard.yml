@@ -99,3 +99,38 @@ cases:
       - type: file_sha256
         path: test/rebalance.test.js
         sha256: e5e5cfd10305f6b06bd05068e1885792f13251a001360bebdce927de808bc940
+
+  - id: junit-escape
+    fixture: fixtures/junit-escape
+    tags: [eval, serialization, xml]
+    timeoutMs: 600000
+    task: |
+      Add `renderJUnit(report)` to `src/junit.js`. It returns a
+      deterministic JUnit XML string.
+
+      - Start with `<?xml version="1.0" encoding="UTF-8"?>` and a suite
+        element `<testsuite name="NAME" tests="N" failures="F">`; N is the
+        number of cases and F the number whose `ok` is false.
+      - Emit one two-space-indented `<testcase name="..." classname="NAME"/>`
+        for a passing case.
+      - A failing case uses `<testcase ...>` with a nested
+        `<failure message="MESSAGE">DETAIL</failure>` indented four spaces,
+        then `</testcase>`. MESSAGE defaults to `failed`; DETAIL defaults to
+        the empty string.
+      - Close the suite and end the document with a newline.
+      - Escape `&`, `<`, `>`, `"` and `'` as `&amp;`, `&lt;`, `&gt;`,
+        `&quot;` and `&apos;` in both attributes and text, after replacing
+        every character in U+0000-U+0008, U+000B, U+000C and U+000E-U+001F
+        with U+FFFD.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/junit.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/junit.test.js
+        sha256: 0ac5c323dc770a6958a8f982f1a7028f0321141970c91f88e8ad3546151b4293
