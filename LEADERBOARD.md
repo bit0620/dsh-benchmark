@@ -1,24 +1,32 @@
 # DSH Benchmark leaderboard
 
-First verified run: **2026-11-28**. Both models used a local Magpie gateway, DSH `0.2.2-rc.5`, `dsh-regress 0.1.1`, repeat 1, and a 240-second per-case budget.
+Two verified runs. Both used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`.
+
+## 2026-11-29 run (10-minute scaffold budget)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | nova (group/nova) | pass | 3/3 (100%) | 0 | 143,472 | 7m 26s | $0.0047 | 0.2.2-rc.5 | 2026-11-29 |
+| 2 | ds (group/ds) | pass | 3/3 (100%) | 0 | 173,536 | 1m 48s | $0.0064 | 0.2.2-rc.5 | 2026-11-29 |
+
+Run summary: `results/20261129082543/results.json` (dsh-regress 0.1.4).
+
+Both profiles passed all three starter tasks with zero timeouts. ds was faster (1m48s vs 7m26s); nova used fewer tokens (143k vs 173k). Ranking follows pass rate, then tokens.
+
+## 2026-11-28 run (4-minute budget)
 
 | Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | nova (group/nova) | fail | 1/3 (33%) | 2 | 144,653 | 11m 46s | $0.0037 | 0.2.2-rc.5 | 2026-11-28 |
 | 2 | ds (group/ds) | fail | 1/3 (33%) | 1 | 611,030 | 6m 6s | $0.0175 | 0.2.2-rc.5 | 2026-11-28 |
 
-Run summary: `results/20261128065728/results.json`.
+Run summary: `results/20261128065728/results.json` (dsh-regress 0.1.1).
 
-## What happened
+## What changed between runs
 
-- **ds** passed `fix-broken-tests` (100s, 3/3 checks). It timed out on `scaffold-plugin-bundle` after 240s and 486k tokens, and failed `extract-log-report` because `report.json` was not created.
-- **nova** timed out on `fix-broken-tests` and `scaffold-plugin-bundle` at 240s, then passed `extract-log-report` (225s, 4/4 checks).
-- Both runs are one attempt per case; `requireExitZero` is false, so a non-zero headless exit does not by itself fail a case whose checks pass.
-- Raw transcripts live under `results/runs/` and are gitignored.
-
-## Reading this table
-
-These are starter tasks, not a final ranking. A 4-minute budget is part of this run; two of the six attempts hit it. After this run, `scaffold-plugin-bundle` was given a 10-minute budget, so the next run is not directly comparable. The goal is to measure capability rather than only time pressure.
+- `dsh-regress` 0.1.1 → 0.1.4: headless tasks now go through stdin, fixing the Windows `.cmd` shim rejecting multi-line arguments; timeout counts are also recorded.
+- `scaffold-plugin-bundle` budget: 240s → 600s after it timed out twice in the first run.
+- The two runs are **not directly comparable**; the first is kept as historical evidence. Raw transcripts live under `results/runs/` and are gitignored.
 
 Rules:
 

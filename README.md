@@ -21,7 +21,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：三个 starter task。首批真实结果（2026-11-28）已经合并：两个本地模型 profile 都是 1/3，均未通过 gate。** 结果、超时和 token 数都记录在 [LEADERBOARD.md](LEADERBOARD.md)；原始 transcript 保留在本地，不入库。首批结果显示 4 分钟预算偏紧；`scaffold-plugin-bundle` 已单独放宽到 10 分钟，下一轮结果会与首批不可直接比较。
+**v0.1：三个 starter task。两轮真实结果已合并：首轮（4 分钟预算）ds 1/3、nova 1/3；第二轮（scaffold 10 分钟、dsh-regress 0.1.4）ds 3/3（1m48s）、nova 3/3（7m26s），0 超时。** 两轮不可直接比较；结果、超时和 token 数在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
 
 | 任务 | 类别 | 测什么 |
 | --- | --- | --- |

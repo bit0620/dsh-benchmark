@@ -22,7 +22,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.1: three starter tasks. The first verified run (2026-11-28) is merged: both local model profiles scored 1/3 and failed the gate.** Results, timeouts, and token counts are recorded in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. The first run shows the four-minute budget is tight; `scaffold-plugin-bundle` now has a ten-minute budget, so the next run is not directly comparable.
+**v0.1: three starter tasks. Two verified runs are merged: the first (four-minute budget) scored 1/3 for both profiles; the second (10-minute scaffold, dsh-regress 0.1.4) scored 3/3 for both, with ds at 1m48s and nova at 7m26s, zero timeouts.** The runs are not directly comparable. Results, timeouts, and token counts are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local.
 
 | Task | Category | What it measures |
 | --- | --- | --- |
