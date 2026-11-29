@@ -249,7 +249,8 @@ function renderLeaderboard(report) {
   const lines = [
     `# DSH Benchmark · ${report.runId}`,
     '',
-    `Suite: \`${report.suite}\` · SHA-256 \`${report.suiteSha256 ?? 'unknown'}\` · repeat: ${report.repeat ?? 1} · generated ${report.finishedAt}`,
+    `Suite: \`${report.suite}\` · SHA-256 \`${report.suiteSha256 ?? 'unknown'}\` · repeat: ${report.repeat ?? 1}` +
+    `${report.caseIds ? ` · cases: ${report.caseIds}` : ''} · generated ${report.finishedAt}`,
     '',
     '| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
