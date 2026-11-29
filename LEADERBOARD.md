@@ -2,6 +2,8 @@
 
 Four verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
+> 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；任务数从 3 扩到 7，跨轮数字不可直接比较。口径见 [README](README.md)。
+
 ## 2026-11-29 run (6 tasks, integrity checks)
 
 | Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
