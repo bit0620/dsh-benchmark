@@ -49,7 +49,7 @@ Do not include secrets, personal paths, internal data, or network-dependent serv
 - `results/<runId>/leaderboard.md`
 - `LEADERBOARD.md` 里的一行
 
-并说明 DSH 版本、model/provider、profile 设置、OS/Node、是否使用 `repeat`。不要修改别人的数字，不要提交无法复现的运行。
+并说明 DSH 版本、model/provider、profile 设置、OS/Node、是否使用 `repeat`。不要修改别人的数字，不要提交无法复现的运行。字段说明见 [docs/results-format.md](docs/results-format.md)。
 
 Result PRs add only those files and one line in `LEADERBOARD.md`, with the DSH version, model/provider, profile settings, OS/Node, and whether `repeat` was used. Do not edit other rows or submit a run you cannot reproduce.
 
