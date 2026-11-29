@@ -19,9 +19,9 @@ npm run validate
 2. 把每个 fixture 复制到 `.tmp-validate/`；
 3. 跑 `node --test`，要求**未修复**的 fixture 失败。
 
-如果修改了 fixture，同步更新对应 `file_sha256`，否则 CI 会失败。
+如果修改了 fixture，同步更新对应 `file_sha256`，否则 CI 会失败。文档改动后跑 `npm run check-links`，CI 也会检查相对链接。
 
-`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. It covers `suite.yml`, `suite-long.yml` and `suite-hard.yml`. Update the pins whenever a fixture changes.
+`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. It covers `suite.yml`, `suite-long.yml` and `suite-hard.yml`. Update the pins whenever a fixture changes. After editing docs, run `npm run check-links`; CI checks relative links too.
 
 ## 添加任务 / Add a task
 

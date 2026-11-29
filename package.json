@@ -9,7 +9,8 @@
     "bench:check": "node run.mjs --dry-run",
     "validate": "node scripts/validate-suite.mjs --run && node scripts/validate-suite.mjs suite-long.yml --run && node scripts/validate-suite.mjs suite-hard.yml --run",
     "validate:hashes": "node scripts/validate-suite.mjs",
-    "compare": "node scripts/compare-runs.mjs"
+    "compare": "node scripts/compare-runs.mjs",
+    "check-links": "node scripts/check-links.mjs"
   },
   "engines": {
     "node": ">=20"

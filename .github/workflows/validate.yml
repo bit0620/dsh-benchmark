@@ -18,4 +18,5 @@ jobs:
       - run: node scripts/validate-suite.mjs --run
       - run: node scripts/validate-suite.mjs suite-long.yml --run
       - run: node scripts/validate-suite.mjs suite-hard.yml --run
+      - run: node scripts/check-links.mjs
       - run: node run.mjs --dry-run
