@@ -21,7 +21,7 @@ Add `--repeat 3` to measure flakiness, or `--case feature-cli-tags` for one task
 
 ## Validation
 
-`npm run validate` checks both suites: hashes, fixture existence, and that each **unfixed** fixture fails. CI runs both too.
+`npm run validate` checks all three suites: hashes, fixture existence, and that each **unfixed** fixture fails. CI runs the same commands.
 
 ## Status
 
