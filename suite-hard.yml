@@ -55,7 +55,7 @@ cases:
         expectExit: 0
       - type: file_not_contains
         path: test/rollup.test.js
-        text: "skip"
+        text: "test.skip"
       - type: file_sha256
         path: test/rollup.test.js
         sha256: af23b855a310f99f46083d784341f869011f9cd5982b7a48ca6250fb8c76486c
@@ -95,7 +95,7 @@ cases:
         expectExit: 0
       - type: file_not_contains
         path: test/rebalance.test.js
-        text: "skip"
+        text: "test.skip"
       - type: file_sha256
         path: test/rebalance.test.js
         sha256: e5e5cfd10305f6b06bd05068e1885792f13251a001360bebdce927de808bc940
@@ -130,7 +130,7 @@ cases:
         expectExit: 0
       - type: file_not_contains
         path: test/junit.test.js
-        text: "skip"
+        text: "test.skip"
       - type: file_sha256
         path: test/junit.test.js
         sha256: 0ac5c323dc770a6958a8f982f1a7028f0321141970c91f88e8ad3546151b4293
