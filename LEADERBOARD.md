@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Seven verified runs (six single runs plus one repeat-2 flakiness run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Eight verified runs (six starter runs, one starter repeat-2 run, one long-pack repeat-3 run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack rows are separate and not comparable.**
 
-> 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)。
+> 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)。
+
+## 2026-11-29 long-horizon run (2 tasks × 3, suite-long SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 2/2 (100%) | 0 | 684,391 | 13m 47s | $0.0293 |
+| 2 | nova (group/nova) | pass | 2/2 (100%) | 0 | 690,823 | 29m 46s | $0.0252 |
+
+Run summary: `results/20261129132722/results.json`; `suite-long.yml` SHA-256 `01d46871c5ae2df7121f0df6959f5fba1e6d11bd55208763ed180036a82a1aee`, `dsh-regress 0.1.12`. Both models pass all six attempts of `feature-cli-tags` and `token-budget-router`, with no flaky cases; nova takes more than twice as long for similar token usage.
 
 ## 2026-11-29 flakiness run (8 tasks × 2, suite SHA-256)
 
