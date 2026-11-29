@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Five verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Six verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)。
+
+## 2026-11-29 run (8 tasks, suite SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | DSH version | Date |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | nova (group/nova) | pass | 8/8 (100%) | 0 | 695,083 | 25m 41s | $0.0253 | 0.2.2-rc.5 | 2026-11-29 |
+| 2 | ds (group/ds) | pass | 8/8 (100%) | 0 | 1,137,375 | 20m 58s | $0.0440 | 0.2.2-rc.5 | 2026-11-29 |
+
+Run summary: `results/20261129112116/results.json`. Suite SHA-256 `048d2d56a0b60a56dca2dd88756a1727eefd90d3d4e9a39eab37ad5a8a73198d`; both models ran `dsh-regress 0.1.11`. Both pass all eight tasks with zero timeouts: nova uses 39% fewer tokens, while ds finishes 4m43s faster. The new `plugin-tool-wordcount` task dominates the token gap (ds 616k vs nova 120k). A pilot run of the same suite had nova time out on `retry-client` and `deep-merge`, so single-run timeout variance is real even at 8/8.
 
 ## 2026-11-29 run (7 tasks, suite SHA-256)
 

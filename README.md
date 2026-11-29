@@ -22,12 +22,12 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：task 已从 3 个扩展到 8 个。最近完成的 7-task 运行（dsh-regress 0.1.6，含 `file_sha256` 和 `idempotent-migration`）：ds 7/7（12m16s，543,948 tokens）、nova 7/7（13m02s，555,142 tokens），0 超时。** 8-task 干净重跑中：ds 已 8/8（20m58s，1,137,375 tokens），nova 运行中。8-task 套件新增 `plugin-tool-wordcount`（用模拟 `ctx` 注册并调用工具）。6-task 中 nova 的 `retry-client` 超时在同样的 240s 预算下没有复现，说明单轮超时有波动；各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
+**v0.1：task 已从 3 个扩展到 8 个。8-task 干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时。** 两个模型都通过全部任务；nova token 少 39%，ds 快 4m43s。新增的 `plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。同一套件的试跑曾出现 nova 在 `retry-client` 和 `deep-merge` 超时，说明单轮超时有波动；各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库。
 
-| 模型 | 7-task 通过 | 超时 | Tokens | 耗时 |
+| 模型 | 8-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |
-| ds (group/ds) | 7/7 | 0 | 543,948 | 12m 16s |
-| nova (group/nova) | 7/7 | 0 | 555,142 | 13m 2s |
+| nova (group/nova) | 8/8 | 0 | 695,083 | 25m 41s |
+| ds (group/ds) | 8/8 | 0 | 1,137,375 | 20m 58s |
 
 | 任务 | 类别 | 测什么 |
 | --- | --- | --- |
