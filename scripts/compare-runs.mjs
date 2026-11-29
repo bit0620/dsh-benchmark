@@ -41,7 +41,7 @@ for (const [name, next] of nextRows) {
   console.log(
     `  gate ${base.ok ? 'pass' : 'fail'} -> ${next.ok ? 'pass' : 'fail'} · ` +
     `cases ${base.passed}/${base.total} -> ${next.passed}/${next.total} · ` +
-    `tokens ${base.tokens} -> ${next.tokens} · time ${base.durationMs}ms -> ${next.durationMs}ms`,
+    `tokens ${base.tokens} -> ${next.tokens} · time ${formatDuration(base.durationMs)} -> ${formatDuration(next.durationMs)}`,
   )
 
   const flakySet = row => new Set(
@@ -80,4 +80,10 @@ for (const [name, next] of nextRows) {
 
 for (const name of baseRows.keys()) {
   if (!nextRows.has(name)) console.log(`\n${name}: missing from candidate`)
+}
+
+function formatDuration(ms) {
+  if (!Number.isFinite(ms)) return '—'
+  if (ms < 60_000) return `${(ms / 1000).toFixed(0)}s`
+  return `${Math.floor(ms / 60_000)}m ${Math.round((ms % 60_000) / 1000)}s`
 }
