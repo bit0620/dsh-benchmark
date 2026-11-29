@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Ten verified runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run, one hard-pack run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
+Eleven verified runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, one long-pack repeat-3 run, one hard-pack run, one hard-pack repeat-3 run). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-11-29 hard-pack repeat-3 run (3 tasks × 3, suite-hard SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Flaky cases | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | nova (group/nova) | pass | 3/3 (100%) | 0 | none | 752,215 | 19m 44s | $0.0311 |
+| 2 | ds (group/ds) | pass | 3/3 (100%) | 0 | none | 994,101 | 37m 10s | $0.0398 |
+
+Run summary: `results/20261129160542/results.json`. Each case ran three times, same suite SHA as the first hard-pack run, `dsh-regress 0.1.12`. Both models pass 9/9 attempts with no flaky cases. nova uses 24% fewer tokens and finishes 17m26s faster. The tightest moment was ds's first `usage-rollup` attempt at 546.3s of its 600s budget; attempts 2 and 3 took 226.4s and 206.1s.
 
 ## 2026-11-29 hard-pack run (3 tasks, suite-hard SHA-256)
 

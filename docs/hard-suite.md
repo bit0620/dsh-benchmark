@@ -34,6 +34,8 @@ Add `--repeat 3` to measure flakiness, or `--case usage-rollup` for the single t
 
 First official run `20261129154536` used suite SHA `f980e5f1ae308ceb55f37a937f794a3b1020a4e52e8bb5b3282108c5bf436054`. Both models passed all three cases with zero timeouts: nova 6m17s / 368,283 tokens, ds 11m44s / 604,001 tokens. `usage-rollup` dominates the gap (nova 94s / 70,187 tokens; ds 380s / 380,289 tokens); on `portfolio-rebalance` ds used fewer tokens (130k vs 235k) at nearly the same wall time. The starter eight-task leaderboard stays separate; the hard-pack row lives in its own LEADERBOARD section.
 
+Under `--repeat 3` (`20261129160542`, same suite SHA) both models passed 9/9 attempts with no flaky cases: nova 19m44s / 752,215 tokens, ds 37m10s / 994,101 tokens. The tightest attempt was ds's first `usage-rollup` at 546.3s of the 600s budget; attempts 2 and 3 took 226.4s and 206.1s.
+
 | Case | ds | nova |
 | --- | --- | --- |
 | `usage-rollup` | 380s / 380,289 tokens | 94s / 70,187 tokens |

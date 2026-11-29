@@ -25,6 +25,7 @@ A model that passes 3/3 is stronger evidence than one that passes 1/1. A case th
 
 - `20261129121418` (repeat 2): ds 16/16; nova 6/8, with `map-limit` and `idempotent-migration` at 1/2 each.
 - `20261129141251` (repeat 3): both models 23/24. ds's `scaffold-plugin-bundle` passed 2/3 (one attempt omitted `dsh.bundle.patch`); nova's `deep-merge` passed 2/3 (one attempt hit the 240s budget).
+- `20261129160542` (hard pack, repeat 3): both models 9/9 with no flaky cases. ds's first `usage-rollup` attempt took 546s of a 600s budget; attempts 2-3 took 226s/206s. A slow attempt is not a failure, but the budget margin is thin.
 
 Both runs fail the strict gate despite high attempt pass rates, which is the point of the repeat knob: a single 8/8 row hides this variance.
 
