@@ -84,7 +84,7 @@ results/
     └── <model>/...
 ```
 
-`results.json` records the suite SHA-256, the DSH and dsh-regress versions, Node, and the platform; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition.
+`results.json` records the suite SHA-256, the DSH and dsh-regress versions, Node, the platform, and per-case pass/time/tokens/timeouts; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition.
 
 After changing a task or a fixture, run:
 
