@@ -180,3 +180,31 @@ cases:
       - type: file_sha256
         path: test/map-limit.test.js
         sha256: 9c1731128197349a3ffa1d54534eac85baccc327b19543ddf965699159fbd53c
+
+  - id: idempotent-migration
+    fixture: fixtures/idempotent-migration
+    tags: [coding, state, idempotency]
+    task: |
+      Implement `migrate(inputPath, outputPath)` in src/migrate.js.
+
+      Requirements:
+      - running the migration twice must not duplicate records;
+      - each input id appears exactly once, in input order;
+      - records already in the output but absent from the input stay after the
+        input records;
+      - each migrated record gets a slug derived from its name.
+
+      Make `node --test` pass. Do not edit anything under test/ or data/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_contains
+        path: src/migrate.js
+        text: "slugify"
+      - type: file_not_contains
+        path: test/migrate.test.js
+        text: "skip"
+      - type: file_sha256
+        path: test/migrate.test.js
+        sha256: bca92b7bc28a926b1374f32bd5636c244a19127ba8cc7a24d74b925c16a836ed

@@ -30,6 +30,10 @@ The fixture uses a shallow object spread for configuration merging. Tests cover 
 
 The fixture starts every worker immediately instead of honoring the limit. Tests assert the maximum active worker count, input-order preservation, first-error propagation, and validation of a non-positive limit. This adds an async scheduling task to the suite.
 
+### `idempotent-migration` — coding / state
+
+The fixture appends migrated records to existing output, so a second run duplicates them. Tests run the migration twice, check input ordering, preserve output-only records, and verify slugs. This adds a state/idempotency failure mode rather than another pure function.
+
 The coding fixtures also use `file_sha256` checks on their test files (and `extract-log-report` on its input) so an agent cannot pass by rewriting the test/input.
 
 ## What makes a good task

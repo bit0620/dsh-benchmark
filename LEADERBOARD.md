@@ -1,6 +1,6 @@
 # DSH Benchmark leaderboard
 
-Three verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 6 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
+Three verified runs. All used a local Magpie gateway, DSH `0.2.2-rc.5`, one attempt per case, and `requireExitZero: false`. **The suite has since grown from 3 to 7 tasks and now includes `file_sha256` integrity checks; rows are not directly comparable across runs.**
 
 ## 2026-11-29 run (5 tasks)
 
