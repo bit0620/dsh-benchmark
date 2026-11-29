@@ -208,3 +208,6 @@ cases:
       - type: file_sha256
         path: test/migrate.test.js
         sha256: bca92b7bc28a926b1374f32bd5636c244a19127ba8cc7a24d74b925c16a836ed
+      - type: file_sha256
+        path: data/records.json
+        sha256: 4886e3ff788b1f0fb942987717d1e77c6472c052a895bd080b307e100646c631
