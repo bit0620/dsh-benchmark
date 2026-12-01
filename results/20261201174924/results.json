@@ -1,0 +1,79 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.3.0",
+  "runId": "20261201174924",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-12-01T17:49:24.473Z",
+  "finishedAt": "2026-12-01T18:02:35.058Z",
+  "suite": "suite-hard.yml",
+  "suiteSha256": "01bcca648340b7388a1056a79f0a720ffae1c3709a52f952a46a5b0c665952ac",
+  "repeat": 1,
+  "caseIds": "plugin-mcp-bridge",
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 1,
+      "total": 1,
+      "tokens": 271969,
+      "timeouts": 0,
+      "cost": 0.013136732,
+      "durationMs": 235080,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261201174925-36aad0",
+      "report": "results\\runs\\20261201174924\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "plugin-mcp-bridge",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 233967,
+          "tokens": 271969,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": true,
+      "passRate": 1,
+      "passed": 1,
+      "total": 1,
+      "tokens": 35445,
+      "timeouts": 0,
+      "cost": 0.0021262079999999997,
+      "durationMs": 554345,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261201175320-3302e8",
+      "report": "results\\runs\\20261201174924\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "plugin-mcp-bridge",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 553538,
+          "tokens": 35445,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}

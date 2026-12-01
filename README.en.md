@@ -4,7 +4,7 @@
 
 > **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
 
-[![status](https://img.shields.io/badge/status-v0.3.0%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.3.1%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#status)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -24,7 +24,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.3.0 is on npm (`npx dsh-benchmark`). The package now carries 14 tasks and 57 deterministic checks: starter 8, long 2, hard 4. The 8-task row below comes from the starter suite's clean run (dsh-regress 0.1.11, with `file_sha256` and `plugin-tool-wordcount`): nova 8/8 in 25m41s / 695,083 tokens and ds 8/8 in 20m58s / 1,137,375 tokens, with zero timeouts.** Both pass every task; nova uses 39% fewer tokens, ds finishes 4m43s faster; `plugin-tool-wordcount` dominates the token gap (ds 616k vs nova 120k).
+**v0.3.1 is on npm (`npx dsh-benchmark`). The package now carries 15 tasks and 62 deterministic checks: starter 8, long 2, hard 5. The 8-task row below comes from the starter suite's clean run (dsh-regress 0.1.11, with `file_sha256` and `plugin-tool-wordcount`): nova 8/8 in 25m41s / 695,083 tokens and ds 8/8 in 20m58s / 1,137,375 tokens, with zero timeouts.** Both pass every task; nova uses 39% fewer tokens, ds finishes 4m43s faster; `plugin-tool-wordcount` dominates the token gap (ds 616k vs nova 120k).
 
 Reproducibility and stability:
 
@@ -35,6 +35,7 @@ Reproducibility and stability:
 - long pack `suite-long.yml` repeat 3 (two runs): both 2/2, 6/6 attempts, no flaky; nova took 16m09s in the second run versus 29m46s in the first, so pass rate is stable but wall time varies.
 - hard pack `suite-hard.yml`: first run 3/3 for both; two repeat-3 runs both 9/9, no flaky; the second run used ds 1.24M tokens / 26m10s and nova 778k / 15m14s; `usage-rollup` was nova 94s vs ds 380s in the first run. Pass rate is stable; cost and wall time vary.
 - hard pack fourth case `mock-brain-settings` (2026-12-01): in the 4-task repeat-3 run ds 4/4 and 12/12 attempts (30m23s / 1.42M tokens); nova 3/4 with `portfolio-rebalance` 2/3 (one 600s timeout); the new case itself passed 6/6 for both models.
+- hard pack fifth case `plugin-mcp-bridge` (2026-12-01): a single-case smoke (`20261201174924`) passed 1/1 for both models, ds in 3m55s / 271,969 tokens and nova in 9m14s / 35,445 tokens, with no timeouts.
 
 Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.3.0.md](docs/release-v0.3.0.md) (v0.2.0: [docs/release-v0.2.0.md](docs/release-v0.2.0.md)).
 
@@ -54,13 +55,13 @@ Runs with different task counts are not comparable. Results are in [LEADERBOARD.
 | `map-limit` | coding / concurrency | Implement a concurrency cap, order preservation, rejection propagation, and limit validation |
 | `idempotent-migration` | coding / state | Implement an idempotent migration: no duplicates, preserve output-only records, generate slugs |
 
-There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), and [suite-hard.yml](suite-hard.yml): stricter contract tasks (`usage-rollup` field validation/dedupe/stable ordering, `portfolio-rebalance` integer-cent allocation, `junit-escape` exact XML serialization and control-character handling, `mock-brain-settings` mock BRAIN settings validation and defaults; see [docs/hard-suite.md](docs/hard-suite.md)). Both run separately from the starter suite and are recorded under their own suite SHA.
+There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), and [suite-hard.yml](suite-hard.yml): stricter contract tasks (`usage-rollup` field validation/dedupe/stable ordering, `portfolio-rebalance` integer-cent allocation, `junit-escape` exact XML serialization and control-character handling, `mock-brain-settings` mock BRAIN settings validation and defaults, `plugin-mcp-bridge` MCP stdio handshake/tool-call/timeout/startup-failure handling; see [docs/hard-suite.md](docs/hard-suite.md)). Both run separately from the starter suite and are recorded under their own suite SHA.
 
 | Pack | File | Tasks | Purpose |
 | --- | --- | ---: | --- |
 | starter | `suite.yml` | 8 | Baseline regression; token / time / timeout comparison |
 | long | `suite-long.yml` | 2 | Multi-file, long budget (10 minutes per case) |
-| hard | `suite-hard.yml` | 4 | Exact contracts: AI-infra aggregation, finance integer math/settings validation, eval XML serialization |
+| hard | `suite-hard.yml` | 5 | Exact contracts: AI-infra aggregation, finance integer math/settings validation, eval XML serialization, MCP stdio bridge |
 
 ## Run it
 

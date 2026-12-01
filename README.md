@@ -4,7 +4,7 @@
 
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
-[![status](https://img.shields.io/badge/status-v0.3.0%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.3.1%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#状态)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -23,7 +23,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.3.0 已发布到 npm（`npx dsh-benchmark`）。** 当前 14 个任务、57 项确定性检查：starter 8、long 2、hard 4。下面的 8-task 结果来自 starter suite 的干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
+**v0.3.1 已发布到 npm（`npx dsh-benchmark`）。** 当前 15 个任务、62 项确定性检查：starter 8、long 2、hard 5。下面的 8-task 结果来自 starter suite 的干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
 
 复现性与稳定性：
 
@@ -34,6 +34,7 @@ DSH Benchmark 测真实运行环境：
 - 长任务包 `suite-long.yml` repeat 3（两次）：双 2/2、6/6 attempts，无 flaky；第二次 nova 16m09s（第一次 29m46s），说明通过率稳定但耗时波动大。
 - 严格契约包 `suite-hard.yml`：首跑双 3/3；repeat 3 两次均双 9/9、无 flaky；第二次 ds 1.24M tokens / 26m10s、nova 778k / 15m14s，`usage-rollup` 首跑 nova 94s vs ds 380s。通过率稳定，成本/耗时波动。
 - 严格契约包第 4 个任务 `mock-brain-settings`（2026-12-01）：4-task repeat 3 中 ds 4/4、12/12 attempts（30m23s / 1.42M tokens）；nova 3/4，`portfolio-rebalance` 2/3（一次 600s 超时），新任务本身双方 6/6 全过。
+- 严格契约包第 5 个任务 `plugin-mcp-bridge`（2026-12-01）：单 case smoke（`20261201174924`）双 1/1，ds 3m55s / 271,969 tokens，nova 9m14s / 35,445 tokens，0 超时。
 
 各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)（v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
 
@@ -53,13 +54,13 @@ DSH Benchmark 测真实运行环境：
 | `map-limit` | 编码 / 并发 | 实现并发上限、顺序保持、错误传播和 limit 校验 |
 | `idempotent-migration` | 编码 / 状态 | 实现幂等迁移：二次运行不重复、保留输出独有记录、生成 slug |
 
-另有 [suite-long.yml](suite-long.yml)：长任务包（`feature-cli-tags`、`token-budget-router`）；[suite-hard.yml](suite-hard.yml)：更严格的契约任务（`usage-rollup` 的字段校验/去重/稳定排序，`portfolio-rebalance` 的整数分再平衡，`junit-escape` 的精确 XML 序列化与非法控制字符处理，`mock-brain-settings` 的 mock BRAIN 设置校验与默认值，说明见 [docs/hard-suite.md](docs/hard-suite.md)）。两者都与 starter suite 分开运行、分别记录 suite SHA。
+另有 [suite-long.yml](suite-long.yml)：长任务包（`feature-cli-tags`、`token-budget-router`）；[suite-hard.yml](suite-hard.yml)：更严格的契约任务（`usage-rollup` 的字段校验/去重/稳定排序，`portfolio-rebalance` 的整数分再平衡，`junit-escape` 的精确 XML 序列化与非法控制字符处理，`mock-brain-settings` 的 mock BRAIN 设置校验与默认值，`plugin-mcp-bridge` 的 MCP stdio 握手/工具调用/超时与启动失败处理，说明见 [docs/hard-suite.md](docs/hard-suite.md)）。两者都与 starter suite 分开运行、分别记录 suite SHA。
 
 | 任务包 | 文件 | 任务数 | 用途 |
 | --- | --- | ---: | --- |
 | starter | `suite.yml` | 8 | 基础回归；token / 耗时 / 超时对比 |
 | long | `suite-long.yml` | 2 | 多文件、长预算（每 case 10 分钟） |
-| hard | `suite-hard.yml` | 4 | 精确契约：AI infra 聚合、金融整数分/设置校验、评测 XML 序列化 |
+| hard | `suite-hard.yml` | 5 | 精确契约：AI infra 聚合、金融整数分/设置校验、评测 XML 序列化、MCP stdio 桥接 |
 
 ## 运行
 

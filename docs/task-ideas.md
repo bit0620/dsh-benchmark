@@ -24,7 +24,7 @@ These are proposals, not committed tasks. Open an issue before building one.
 
 **`plugin-tool-wordcount`** — already shipped as the first tool-contract task.
 
-**`plugin-mcp-bridge`** — a fixture MCP server over stdio plus a bundle that mounts it; tests call the registered tool through the bridge and check a startup failure is reported. Requires a deterministic local MCP stub.
+**`plugin-mcp-bridge`** — shipped in `suite-hard.yml` as the 15th task: a deterministic MCP-like server over stdio plus a plugin that mounts it; tests call the registered tool through the bridge and check JSON-RPC errors, timeouts and startup failures. No network or credentials.
 
 ## Long horizon
 

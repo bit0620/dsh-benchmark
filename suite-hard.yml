@@ -179,3 +179,53 @@ cases:
       - type: file_sha256
         path: test/settings.test.js
         sha256: 5934c494808a54709b4167d17c119d67f7136fff667b0ebe1cc8266fc58ef866
+
+  - id: plugin-mcp-bridge
+    fixture: fixtures/plugin-mcp-bridge
+    tags: [dsh-plugin, mcp, stdio, protocol]
+    timeoutMs: 600000
+    task: |
+      Add `createMcpClient(options)` to `src/bridge.js` and `apply(ctx,
+      options)` to `src/plugin.js`.
+
+      `createMcpClient(options)` starts a local MCP-like server over stdio.
+      `options` has `command`, `args`, `cwd` and `timeoutMs` (default 5000).
+      The transport is one JSON-RPC 2.0 object per line; the fixture server
+      is `src/mock-mcp-server.mjs`.
+      - Send `initialize` with protocolVersion `2025-06-18`, empty
+        capabilities and clientInfo `{ name: 'fixture-bridge', version:
+        '1.0.0' }`; then send `notifications/initialized` with no id.
+      - After initialization succeeds, return `{ listTools(),
+        callTool(name, arguments), close() }`.
+      - `listTools()` returns the `tools` array from `tools/list`.
+        `callTool()` returns the JSON-RPC `result` object. A JSON-RPC error
+        rejects with an Error whose message is the server's error message.
+      - Each request rejects with an Error containing `timed out` after
+        `timeoutMs`. A child that exits before replying rejects with an Error
+        containing `exited` or `failed to start`.
+      - `close()` terminates the child and is safe to call twice.
+
+      `apply(ctx, options)` registers a tool named `mcp_echo` with
+      description `Echo text through a local MCP server`, an object schema
+      requiring a string `text`, and `execute({ text })` that opens a client
+      with the same options, calls `echo_text`, returns the text content,
+      and always closes the client.
+
+      Make `node --test` pass. Do not edit anything under test/ or
+      `src/mock-mcp-server.mjs`.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/bridge.test.js
+        text: "test.skip"
+      - type: file_sha256
+        path: test/bridge.test.js
+        sha256: f2aca9caa44b4fd3882a9146c551777ca96b8be1e53ab85999e88931108d16fe
+      - type: file_sha256
+        path: src/mock-mcp-server.mjs
+        sha256: 5131f4762fc31e57b53ff1ec38a9f2a906a4735926859b1b090725459164155f
+      - type: file_sha256
+        path: src/failing-server.mjs
+        sha256: 8e41dac5e79e74376d43794f4734e771813d5dffe20f67a9693b16d4367ef7a1
