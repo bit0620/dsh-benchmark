@@ -1,0 +1,143 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.2.1",
+  "runId": "20261201103038",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-12-01T10:30:38.844Z",
+  "finishedAt": "2026-12-01T11:59:56.468Z",
+  "suite": "suite-hard.yml",
+  "suiteSha256": "de3fbb14b8ba3882c30290f91a6e7edabd7a5a886864c3a44f6aa680bb72c2a5",
+  "repeat": 3,
+  "caseIds": null,
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 4,
+      "total": 4,
+      "tokens": 1415536,
+      "timeouts": 0,
+      "cost": 0.064017772,
+      "durationMs": 1823009,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261201103039-1962b5",
+      "report": "results\\runs\\20261201103038\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "usage-rollup",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 437222,
+          "tokens": 330434,
+          "timeouts": 0
+        },
+        {
+          "id": "portfolio-rebalance",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 716382,
+          "tokens": 454323,
+          "timeouts": 0
+        },
+        {
+          "id": "junit-escape",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 223781,
+          "tokens": 258345,
+          "timeouts": 0
+        },
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 441971,
+          "tokens": 372434,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": false,
+      "passRate": 0.75,
+      "passed": 3,
+      "total": 4,
+      "tokens": 1446106,
+      "timeouts": 1,
+      "cost": 0.049908992,
+      "durationMs": 3533313,
+      "failedCases": [
+        "portfolio-rebalance"
+      ],
+      "flakyCases": [
+        "portfolio-rebalance"
+      ],
+      "runId": "20261201110103-0d5ad9",
+      "report": "results\\runs\\20261201103038\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "usage-rollup",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 837665,
+          "tokens": 340512,
+          "timeouts": 0
+        },
+        {
+          "id": "portfolio-rebalance",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.6666666666666666,
+          "durationMs": 1403264,
+          "tokens": 554598,
+          "timeouts": 1
+        },
+        {
+          "id": "junit-escape",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 570672,
+          "tokens": 272345,
+          "timeouts": 0
+        },
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 719161,
+          "tokens": 278651,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}

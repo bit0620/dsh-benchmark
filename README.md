@@ -33,6 +33,7 @@ DSH Benchmark 测真实运行环境：
 - focused repeat 3（scaffold-plugin-bundle、plugin-tool-wordcount）：双 2/2、6/6 attempts，无 flaky；DSH 插件类任务在重复下稳定，但 plugin 任务 token 仍高（ds 405k vs nova 254k）。
 - 长任务包 `suite-long.yml` repeat 3（两次）：双 2/2、6/6 attempts，无 flaky；第二次 nova 16m09s（第一次 29m46s），说明通过率稳定但耗时波动大。
 - 严格契约包 `suite-hard.yml`：首跑双 3/3；repeat 3 两次均双 9/9、无 flaky；第二次 ds 1.24M tokens / 26m10s、nova 778k / 15m14s，`usage-rollup` 首跑 nova 94s vs ds 380s。通过率稳定，成本/耗时波动。
+- 严格契约包第 4 个任务 `mock-brain-settings`（2026-12-01）：4-task repeat 3 中 ds 4/4、12/12 attempts（30m23s / 1.42M tokens）；nova 3/4，`portfolio-rebalance` 2/3（一次 600s 超时），新任务本身双方 6/6 全过。
 
 各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)（v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
 

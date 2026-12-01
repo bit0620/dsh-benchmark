@@ -35,6 +35,7 @@ dsh-benchmark --case retry-client,deep-merge --repeat 5 --timeout 90
 
 - `npm run validate`：三个 suite 的结构、`file_sha256` 和 14 个 fixture 的修复前失败全部通过。
 - 从官方 registry 全新安装后，`dsh-benchmark --version` 输出 `0.3.0`，`dsh-benchmark --dry-run` 正确解析包内 suite 与示例矩阵。
+- hard pack 4-task repeat-3（`20261201103038`）：ds 4/4、12/12 attempts（30m23s / 1,415,536 tokens）；nova 3/4，`portfolio-rebalance` 2/3（一次 600s 超时），`mock-brain-settings` 双方均 3/3。
 - registry 上的 `sha512` integrity 与本地发布产物一致。
 
 ## 发布说明 / npm notes

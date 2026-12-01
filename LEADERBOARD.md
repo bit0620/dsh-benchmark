@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Thirteen verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack run, two hard-pack repeat-3 runs); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
+Fourteen verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack 3-task run, two hard-pack 3-task repeat-3 runs, one hard-pack 4-task repeat-3 run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-12-01 hard-pack repeat-3 run (4 tasks × 3, suite-hard SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Flaky cases | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 4/4 (100%) | 0 | none | 1,415,536 | 30m 23s | $0.0640 |
+| 2 | nova (group/nova) | fail | 3/4 (75%) | 1 | `portfolio-rebalance` (2/3) | 1,446,106 | 58m 53s | $0.0499 |
+
+Run summary: `results/20261201103038/results.json`; `suite-hard.yml` SHA-256 `de3fbb14b8ba3882c30290f91a6e7edabd7a5a886864c3a44f6aa680bb72c2a5`, `dsh-regress 0.1.12`. The pack gained a fourth case, `mock-brain-settings`; it passed 6/6 attempts across both models (ds 442s / 372,434 tokens; nova 719s / 278,651 tokens). ds passed all 12 attempts. nova passed 11/12: `portfolio-rebalance` attempt 1 hit the 600s budget (205,961 tokens), attempts 2 and 3 passed in 319s and 484s, so the case is flaky and the strict gate fails. nova's wall time (58m53s) was inflated by that timeout and by other local sessions running concurrently; compare pass rates first, wall times second.
 
 ## 2026-11-29 hard-pack repeat-3 run #2 (3 tasks × 3, suite-hard SHA-256)
 

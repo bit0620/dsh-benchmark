@@ -43,3 +43,5 @@ Under `--repeat 3` (`20261129160542`, same suite SHA) both models passed 9/9 att
 | `usage-rollup` | 380s / 380,289 tokens | 94s / 70,187 tokens |
 | `portfolio-rebalance` | 214s / 130,251 tokens | 217s / 234,563 tokens |
 | `junit-escape` | 109s / 93,461 tokens | 65s / 63,533 tokens |
+
+On 2026-12-01 the pack gained a fourth case, `mock-brain-settings` (mock BRAIN settings selection with catalog validation and deterministic defaults). The new `suite-hard.yml` SHA-256 is `de3fbb14b8ba3882c30290f91a6e7edabd7a5a886864c3a44f6aa680bb72c2a5`; the pack is now 4 cases / 12 checks. A single-case smoke run (`20261201102524`) passed for both models: ds 2m22s / 231,729 tokens, nova 2m14s / 82,912 tokens. In the first 4-task repeat-3 run (`20261201103038`), ds passed 4/4 and 12/12 attempts in 30m23s / 1,415,536 tokens; nova passed 3/4, with `portfolio-rebalance` at 2/3 (attempt 1 hit the 600s budget at 205,961 tokens; attempts 2-3 passed in 319s / 484s), so nova failed the strict gate on that flaky case. `mock-brain-settings` itself passed 6/6 attempts (ds 3/3 in 442s / 372,434 tokens; nova 3/3 in 719s / 278,651 tokens).

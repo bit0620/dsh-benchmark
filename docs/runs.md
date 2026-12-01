@@ -19,6 +19,7 @@ This is a navigation index; the numbers live in [LEADERBOARD.md](../LEADERBOARD.
 | `20261129190019` | `suite-long.yml` | 2 × 3 | 0.1.12 | ds 2/2; nova 2/2 | long repeat 3 second run; both 6/6, no flaky |
 | `20261129193424` | `suite.yml` | 2 × 3 (focused) | 0.1.12 | ds 2/2; nova 2/2 | focused DSH plugin tasks; both 6/6, no flaky |
 | `20261129201028` | `suite-hard.yml` | 3 × 3 | 0.1.12 | ds 3/3; nova 3/3 | hard repeat 3 second run; both 9/9, no flaky |
+| `20261201103038` | `suite-hard.yml` | 4 × 3 | 0.1.12 | ds 4/4; nova 3/4 | `mock-brain-settings` added; ds 12/12, nova portfolio 2/3 with one 600s timeout |
 
 ## Rules
 

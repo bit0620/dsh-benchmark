@@ -34,6 +34,7 @@ Reproducibility and stability:
 - focused repeat 3 (scaffold-plugin-bundle, plugin-tool-wordcount): both 2/2, 6/6 attempts, no flaky; the DSH plugin tasks are stable under repeats, though the plugin task still costs tokens (ds 405k vs nova 254k).
 - long pack `suite-long.yml` repeat 3 (two runs): both 2/2, 6/6 attempts, no flaky; nova took 16m09s in the second run versus 29m46s in the first, so pass rate is stable but wall time varies.
 - hard pack `suite-hard.yml`: first run 3/3 for both; two repeat-3 runs both 9/9, no flaky; the second run used ds 1.24M tokens / 26m10s and nova 778k / 15m14s; `usage-rollup` was nova 94s vs ds 380s in the first run. Pass rate is stable; cost and wall time vary.
+- hard pack fourth case `mock-brain-settings` (2026-12-01): in the 4-task repeat-3 run ds 4/4 and 12/12 attempts (30m23s / 1.42M tokens); nova 3/4 with `portfolio-rebalance` 2/3 (one 600s timeout); the new case itself passed 6/6 for both models.
 
 Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.3.0.md](docs/release-v0.3.0.md) (v0.2.0: [docs/release-v0.2.0.md](docs/release-v0.2.0.md)).
 
