@@ -5,6 +5,7 @@
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
 [![status](https://img.shields.io/badge/status-v0.3.0%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#状态)
+[![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -22,7 +23,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.1：starter suite 已从 3 个任务扩展到 8 个。** 8-task 干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
+**v0.3.0 已发布到 npm（`npx dsh-benchmark`）。** 当前 14 个任务、57 项确定性检查：starter 8、long 2、hard 4。下面的 8-task 结果来自 starter suite 的干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
 
 复现性与稳定性：
 
@@ -33,7 +34,7 @@ DSH Benchmark 测真实运行环境：
 - 长任务包 `suite-long.yml` repeat 3（两次）：双 2/2、6/6 attempts，无 flaky；第二次 nova 16m09s（第一次 29m46s），说明通过率稳定但耗时波动大。
 - 严格契约包 `suite-hard.yml`：首跑双 3/3；repeat 3 两次均双 9/9、无 flaky；第二次 ds 1.24M tokens / 26m10s、nova 778k / 15m14s，`usage-rollup` 首跑 nova 94s vs ds 380s。通过率稳定，成本/耗时波动。
 
-各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)。
+各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)（v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
 
 | 模型 | 8-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |

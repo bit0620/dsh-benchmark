@@ -20,3 +20,12 @@ jobs:
       - run: node scripts/validate-suite.mjs suite-hard.yml --run
       - run: node scripts/check-links.mjs
       - run: node run.mjs --dry-run
+      - name: package smoke
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp -d)"
+          npm pack --pack-destination "$tmp"
+          cd "$tmp"
+          tgz="$(ls dsh-benchmark-*.tgz)"
+          npx --yes --package "./$tgz" dsh-benchmark --version
+          npx --yes --package "./$tgz" dsh-benchmark --dry-run
