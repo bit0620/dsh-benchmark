@@ -1,9 +1,24 @@
 {
   "name": "dsh-benchmark",
-  "version": "0.2.1",
-  "private": true,
+  "version": "0.3.0",
   "description": "面向 DeepSeek Harness Agent 的开放、可复现 benchmark（中文优先）：修代码、搭插件 bundle、抽取结构化数据。",
   "type": "module",
+  "bin": {
+    "dsh-benchmark": "run.mjs"
+  },
+  "files": [
+    "run.mjs",
+    "suite.yml",
+    "suite-long.yml",
+    "suite-hard.yml",
+    "fixtures",
+    "scripts",
+    "docs",
+    "models.example.json",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
   "scripts": {
     "bench": "node run.mjs",
     "bench:check": "node run.mjs --dry-run",
@@ -15,10 +30,23 @@
   "engines": {
     "node": ">=20"
   },
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "agent",
+    "benchmark",
+    "eval",
+    "llm"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Bit0620/dsh-benchmark.git"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
   },
   "devDependencies": {
     "yaml": "^2.9.1"

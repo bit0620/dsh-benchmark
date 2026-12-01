@@ -5,27 +5,46 @@ import { existsSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
+const packageRoot = path.dirname(fileURLToPath(import.meta.url))
+const workDir = process.cwd()
 const options = parseArgs(process.argv.slice(2))
-const root = process.cwd()
-const suite = path.resolve(root, options.suite)
-const modelsFile = path.resolve(root, options.models)
-const repeat = options.repeat
-const caseIds = options.case
 const packageVersion = JSON.parse(
-  await fs.readFile(path.join(root, 'package.json'), 'utf8'),
+  await fs.readFile(path.join(packageRoot, 'package.json'), 'utf8'),
 ).version
 
-if (options.dryRun) {
-  await dryRun()
-} else {
-  await run()
+if (options.showVersion) {
+  process.stdout.write(`${packageVersion}\n`)
+  process.exit(0)
+}
+
+const suite = resolveSuite(options.suite)
+const modelsFile = resolveModels(options.models, options.modelsExplicit)
+const repeat = options.repeat
+const caseIds = options.case
+
+try {
+  if (options.dryRun) {
+    await dryRun()
+  } else {
+    await run()
+  }
+} catch (error) {
+  process.stderr.write(`dsh-benchmark: ${error.message}\n`)
+  process.exit(1)
 }
 
 async function dryRun() {
   await fs.access(suite)
   const models = await loadModels()
   process.stdout.write(`suite: ${suite}\n`)
+  process.stdout.write(`models file: ${modelsFile}\n`)
+  if (modelsFile === path.join(packageRoot, 'models.example.json')) {
+    process.stdout.write(
+      `note: using bundled models.example.json; copy it to ${path.join(workDir, 'models.json')} and edit the profiles\n`,
+    )
+  }
   process.stdout.write(`suite sha256: ${await suiteDigest()}\n`)
   if (caseIds) process.stdout.write(`cases: ${caseIds}\n`)
   process.stdout.write(`models: ${models.length}\n`)
@@ -36,13 +55,19 @@ async function dryRun() {
 }
 
 async function run() {
+  if (modelsFile === path.join(packageRoot, 'models.example.json')) {
+    throw new Error(
+      `no models.json found in ${workDir}; copy ${modelsFile} to ` +
+      `${path.join(workDir, 'models.json')} and edit the profiles, or pass --models <file>`,
+    )
+  }
   const models = await loadModels()
   const environment = await captureEnvironment()
   const suiteHash = await suiteDigest()
   const startedAt = new Date()
   const runId = startedAt.toISOString().replace(/[-:T]/g, '').slice(0, 14)
-  const summaryDir = path.join(root, 'results', runId)
-  const rawDir = path.join(root, 'results', 'runs', runId)
+  const summaryDir = path.join(workDir, 'results', runId)
+  const rawDir = path.join(workDir, 'results', 'runs', runId)
   await fs.mkdir(summaryDir, { recursive: true })
   await fs.mkdir(rawDir, { recursive: true })
 
@@ -103,7 +128,7 @@ async function run() {
       failedCases: summary.summary.failedCases,
       flakyCases: summary.summary.flakyCases ?? [],
       runId: summary.runId,
-      report: path.relative(root, summary.paths.reportHtml),
+      report: path.relative(workDir, summary.paths.reportHtml),
       cases: await readCaseRows(summary.paths.results),
       dshRegress,
       envKeys: Object.keys(model.env ?? {}),
@@ -127,7 +152,7 @@ async function run() {
     environment,
     startedAt: startedAt.toISOString(),
     finishedAt: new Date().toISOString(),
-    suite: path.relative(root, suite),
+    suite: path.relative(workDir, suite),
     suiteSha256: suiteHash,
     repeat: repeat ?? 1,
     caseIds: caseIds ?? null,
@@ -144,7 +169,12 @@ async function run() {
 }
 
 async function loadModels() {
-  const text = await fs.readFile(modelsFile, 'utf8')
+  let text
+  try {
+    text = await fs.readFile(modelsFile, 'utf8')
+  } catch (error) {
+    throw new Error(`cannot read models file ${modelsFile}: ${error.message}`)
+  }
   const models = JSON.parse(text)
   if (!Array.isArray(models) || models.length === 0) {
     throw new Error(`${modelsFile} must contain a non-empty JSON array`)
@@ -307,8 +337,29 @@ function truncate(value, max) {
   return value.length > max ? `${value.slice(0, max)}…` : value
 }
 
+function resolveSuite(input) {
+  const name = input ?? 'suite.yml'
+  const fromWorkDir = path.resolve(workDir, name)
+  if (existsSync(fromWorkDir)) return fromWorkDir
+  const fromPackage = path.resolve(packageRoot, name)
+  if (existsSync(fromPackage)) return fromPackage
+  throw new Error(`suite not found: tried ${fromWorkDir} and ${fromPackage}`)
+}
+
+function resolveModels(input, explicit) {
+  if (explicit) {
+    const fromWorkDir = path.resolve(workDir, input)
+    if (existsSync(fromWorkDir)) return fromWorkDir
+    const fromPackage = path.resolve(packageRoot, input)
+    if (existsSync(fromPackage)) return fromPackage
+    throw new Error(`models file not found: tried ${fromWorkDir} and ${fromPackage}`)
+  }
+  const local = path.join(workDir, 'models.json')
+  return existsSync(local) ? local : path.join(packageRoot, 'models.example.json')
+}
+
 function parseArgs(argv) {
-  const parsed = { suite: 'suite.yml', models: 'models.json', repeat: undefined, case: undefined, timeout: 45, dryRun: false, modelsExplicit: false }
+  const parsed = { suite: undefined, models: undefined, repeat: undefined, case: undefined, timeout: 45, dryRun: false, modelsExplicit: false, showVersion: false }
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index]
     if (arg === '--dry-run') parsed.dryRun = true
@@ -320,30 +371,33 @@ function parseArgs(argv) {
     else if (arg === '--repeat') parsed.repeat = Number(argv[++index])
     else if (arg === '--case') parsed.case = argv[++index]
     else if (arg === '--timeout') parsed.timeout = Number(argv[++index])
+    else if (arg === '--version' || arg === '-v') parsed.showVersion = true
     else if (arg === '--help' || arg === '-h') {
-      process.stdout.write(`dsh-benchmark runner
+      process.stdout.write(`dsh-benchmark · runner for the DSH Benchmark suites
 
 Usage:
-  node run.mjs [options]
+  dsh-benchmark [options]
 
 Options:
-  --suite <file>     Suite file (default suite.yml)
-  --models <file>    Model matrix (default models.json)
+  --suite <file>     Suite file (default: ./suite.yml, else the bundled suite.yml)
+  --models <file>    Model matrix (default: ./models.json, else models.example.json)
   --case <ids>       Comma-separated case ids (passed to dsh-regress)
   --repeat <n>       Repeat each case n times
   --timeout <min>    Per-model outer timeout in minutes (default 45)
   --dry-run          Validate inputs without running models
+  --version, -v      Print the version
+  --help, -h         Show this help
+
+Paths:
+  models.json and results/ live in the current directory.
+  Suites and fixtures ship with the package unless you pass your own --suite.
 
 Environment:
+  DSH_BIN            dsh executable (default: dsh)
   DSH_REGRESS_BIN    dsh-regress executable (default: dsh-regress)
 `)
       process.exit(0)
     }
-  }
-  if (!parsed.modelsExplicit) {
-    parsed.models = existsSync(path.join(process.cwd(), 'models.json'))
-      ? 'models.json'
-      : 'models.example.json'
   }
   if (parsed.repeat !== undefined && (!Number.isInteger(parsed.repeat) || parsed.repeat < 1)) {
     throw new Error('--repeat must be a positive integer')

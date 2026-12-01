@@ -4,7 +4,7 @@
 
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
-[![status](https://img.shields.io/badge/status-v0.2.1%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.3.0%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#状态)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
@@ -67,6 +67,14 @@ DSH Benchmark 测真实运行环境：
 npm install -g @deepseek-ai/dsh dsh-regress
 ```
 
+安装 benchmark（不想全局安装的话，用 `npx dsh-benchmark` 代替下文所有 `dsh-benchmark` 命令）：
+
+```sh
+npm install -g dsh-benchmark
+```
+
+在任意工作目录里运行：`models.json` 和 `results/` 读写当前目录，suite 和 fixtures 默认使用包里自带的。
+
 每个要比较的模型建一个 DSH profile。profile 固定 model、provider 和 harness 设置；`dsh-benchmark` 只透传 `--profile`。先验证 profile，再花 token：
 
 ```sh
@@ -74,7 +82,7 @@ dsh --profile headless --dump-config
 dsh --profile headless-kimi --dump-config
 ```
 
-复制 `models.example.json` 为 `models.json`，改名字和 profile：
+复制 `models.example.json` 为 `models.json`（直接 `dsh-benchmark --dry-run` 也会提示），改名字和 profile：
 
 ```json
 [
@@ -86,14 +94,16 @@ dsh --profile headless-kimi --dump-config
 然后：
 
 ```sh
-node run.mjs --dry-run        # 只校验输入，不启动模型
-node run.mjs                  # 跑矩阵
-node run.mjs --case fix-broken-tests  # 只跑指定 case（dsh-regress 0.1.11+）
-node run.mjs --repeat 3       # 检测 flaky
-node run.mjs --suite suite-long.yml  # 多文件长任务包
-node run.mjs --suite suite-hard.yml  # 更严格的契约任务包
-node run.mjs --case retry-client,deep-merge --repeat 5 --timeout 90  # focused flakiness
+dsh-benchmark --dry-run        # 只校验输入，不启动模型
+dsh-benchmark                  # 跑矩阵
+dsh-benchmark --case fix-broken-tests  # 只跑指定 case（dsh-regress 0.1.11+）
+dsh-benchmark --repeat 3       # 检测 flaky
+dsh-benchmark --suite suite-long.yml  # 多文件长任务包
+dsh-benchmark --suite suite-hard.yml  # 更严格的契约任务包
+dsh-benchmark --case retry-client,deep-merge --repeat 5 --timeout 90  # focused flakiness
 ```
+
+在仓库里开发时 `node run.mjs` 等价。`--suite` 先按当前目录找，找不到再用包内自带的；自定义 suite 的 `fixtures/` 相对 suite 文件解析。
 
 产物：
 
@@ -106,7 +116,7 @@ results/
     └── <model>/...
 ```
 
-`results.json` 记录 suite 的 SHA-256、DSH 版本、每个模型运行时的 dsh-regress 版本（中途变化时标记 `dshRegressChanged`）、Node 和平台，以及每个 case 的通过/耗时/token/超时；`--case` 运行记录 `caseIds`，结束时重新哈希 suite 并标记 `suiteChangedDuringRun`；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。两轮对比用 `npm run compare -- results/a/results.json results/b/results.json`（suite hash 不同会拒绝比较）。如果全局 `dsh-regress` 是 `npm link` 到工作区，运行期间不要改它，否则同一轮的两个模型可能用不同代码。字段说明见 [docs/results-format.md](docs/results-format.md)，运行守则见 [docs/operations.md](docs/operations.md)。
+`results.json` 记录 suite 的 SHA-256、DSH 版本、每个模型运行时的 dsh-regress 版本（中途变化时标记 `dshRegressChanged`）、Node 和平台，以及每个 case 的通过/耗时/token/超时；`--case` 运行记录 `caseIds`，结束时重新哈希 suite 并标记 `suiteChangedDuringRun`；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。两轮对比用 `npm run compare -- results/a/results.json results/b/results.json`（仅仓库内可用；suite hash 不同会拒绝比较）。如果全局 `dsh-regress` 是 `npm link` 到工作区，运行期间不要改它，否则同一轮的两个模型可能用不同代码。字段说明见 [docs/results-format.md](docs/results-format.md)，运行守则见 [docs/operations.md](docs/operations.md)。
 
 改任务或 fixture 后先跑：
 

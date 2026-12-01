@@ -4,7 +4,7 @@
 
 > **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
 
-[![status](https://img.shields.io/badge/status-v0.2.1%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.3.0%20%C2%B7%2014%20tasks%20%C2%B7%2057%20checks-d29922)](#status)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
@@ -68,6 +68,14 @@ Prerequisites:
 npm install -g @deepseek-ai/dsh dsh-regress
 ```
 
+Install the benchmark (or use `npx dsh-benchmark` instead of `dsh-benchmark` below):
+
+```sh
+npm install -g dsh-benchmark
+```
+
+Run it in any working directory: `models.json` and `results/` are read from and written to the current directory, while suites and fixtures default to the copies bundled in the package.
+
 Create one DSH profile per model you want to compare. The profile pins the model, provider, and any harness settings; `dsh-benchmark` only passes `--profile` through. Verify a profile before spending tokens:
 
 ```sh
@@ -75,7 +83,7 @@ dsh --profile headless --dump-config
 dsh --profile headless-kimi --dump-config
 ```
 
-Copy `models.example.json` to `models.json` and edit the names and profiles:
+Copy `models.example.json` to `models.json` (a bare `dsh-benchmark --dry-run` also reminds you) and edit the names and profiles:
 
 ```json
 [
@@ -87,14 +95,16 @@ Copy `models.example.json` to `models.json` and edit the names and profiles:
 Then:
 
 ```sh
-node run.mjs --dry-run        # validate inputs, start nothing
-node run.mjs                  # run the matrix
-node run.mjs --case fix-broken-tests  # run only selected cases (dsh-regress 0.1.11+)
-node run.mjs --repeat 3       # detect flakiness
-node run.mjs --suite suite-long.yml  # multi-file long-horizon pack
-node run.mjs --suite suite-hard.yml  # stricter contract pack
-node run.mjs --case retry-client,deep-merge --repeat 5 --timeout 90  # focused flakiness
+dsh-benchmark --dry-run        # validate inputs, start nothing
+dsh-benchmark                  # run the matrix
+dsh-benchmark --case fix-broken-tests  # run only selected cases (dsh-regress 0.1.11+)
+dsh-benchmark --repeat 3       # detect flakiness
+dsh-benchmark --suite suite-long.yml  # multi-file long-horizon pack
+dsh-benchmark --suite suite-hard.yml  # stricter contract pack
+dsh-benchmark --case retry-client,deep-merge --repeat 5 --timeout 90  # focused flakiness
 ```
+
+Inside a checkout, `node run.mjs` is equivalent. `--suite` is resolved against the current directory first and then the bundled suites; a custom suite's `fixtures/` resolve relative to the suite file.
 
 The runner writes:
 
@@ -107,7 +117,7 @@ results/
     └── <model>/...
 ```
 
-`results.json` records the suite SHA-256, the DSH version, the dsh-regress version captured for each model run (with `dshRegressChanged` if it changed mid-run), Node, the platform, and per-case pass/time/tokens/timeouts; a `--case` run also records `caseIds`, and the runner re-hashes the suite at the end to flag `suiteChangedDuringRun`; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition. Compare two runs with `npm run compare -- results/a/results.json results/b/results.json` (different suite hashes are refused). If the global `dsh-regress` is an `npm link` to a working tree, do not edit it during a run: the two models could otherwise execute different code. Field reference: [docs/results-format.md](docs/results-format.md); operations: [docs/operations.md](docs/operations.md).
+`results.json` records the suite SHA-256, the DSH version, the dsh-regress version captured for each model run (with `dshRegressChanged` if it changed mid-run), Node, the platform, and per-case pass/time/tokens/timeouts; a `--case` run also records `caseIds`, and the runner re-hashes the suite at the end to flag `suiteChangedDuringRun`; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition. Compare two runs with `npm run compare -- results/a/results.json results/b/results.json` (repo checkout only; different suite hashes are refused). If the global `dsh-regress` is an `npm link` to a working tree, do not edit it during a run: the two models could otherwise execute different code. Field reference: [docs/results-format.md](docs/results-format.md); operations: [docs/operations.md](docs/operations.md).
 
 After changing a task or a fixture, run:
 
