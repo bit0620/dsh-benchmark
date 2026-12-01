@@ -35,8 +35,9 @@ DSH Benchmark 测真实运行环境：
 - 严格契约包 `suite-hard.yml`：首跑双 3/3；repeat 3 两次均双 9/9、无 flaky；第二次 ds 1.24M tokens / 26m10s、nova 778k / 15m14s，`usage-rollup` 首跑 nova 94s vs ds 380s。通过率稳定，成本/耗时波动。
 - 严格契约包第 4 个任务 `mock-brain-settings`（2026-12-01）：4-task repeat 3 中 ds 4/4、12/12 attempts（30m23s / 1.42M tokens）；nova 3/4，`portfolio-rebalance` 2/3（一次 600s 超时），新任务本身双方 6/6 全过。
 - 严格契约包第 5 个任务 `plugin-mcp-bridge`（2026-12-01）：单 case smoke（`20261201174924`）双 1/1，ds 3m55s / 271,969 tokens，nova 9m14s / 35,445 tokens，0 超时。
+- 5-task hard pack 首次全量（`20261201180311`）：ds 5/5（11m43s / 1,332,316 tokens，0 超时）；nova 4/5（31m46s / 777,866 tokens，`plugin-mcp-bridge` 一次 600s 超时，超时后 workspace 的 9 项测试通过），strict gate fail。
 
-各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)（v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
+各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.3.1.md](docs/release-v0.3.1.md)（v0.3.0 见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)，v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
 
 | 模型 | 8-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |

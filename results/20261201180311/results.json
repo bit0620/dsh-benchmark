@@ -1,0 +1,161 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.3.1",
+  "runId": "20261201180311",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-12-01T18:03:11.058Z",
+  "finishedAt": "2026-12-01T18:46:40.737Z",
+  "suite": "suite-hard.yml",
+  "suiteSha256": "01bcca648340b7388a1056a79f0a720ffae1c3709a52f952a46a5b0c665952ac",
+  "repeat": 1,
+  "caseIds": null,
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 5,
+      "total": 5,
+      "tokens": 1332316,
+      "timeouts": 0,
+      "cost": 0.04958483599999999,
+      "durationMs": 702647,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261201180311-a2f7b3",
+      "report": "results\\runs\\20261201180311\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "usage-rollup",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 81352,
+          "tokens": 96319,
+          "timeouts": 0
+        },
+        {
+          "id": "portfolio-rebalance",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 175792,
+          "tokens": 255715,
+          "timeouts": 0
+        },
+        {
+          "id": "junit-escape",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 65669,
+          "tokens": 131446,
+          "timeouts": 0
+        },
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 52342,
+          "tokens": 91175,
+          "timeouts": 0
+        },
+        {
+          "id": "plugin-mcp-bridge",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 325779,
+          "tokens": 757661,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": false,
+      "passRate": 0.8,
+      "passed": 4,
+      "total": 5,
+      "tokens": 777866,
+      "timeouts": 1,
+      "cost": 0.025226319999999997,
+      "durationMs": 1906040,
+      "failedCases": [
+        "plugin-mcp-bridge"
+      ],
+      "flakyCases": [],
+      "runId": "20261201181454-6c392a",
+      "report": "results\\runs\\20261201180311\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "usage-rollup",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 414865,
+          "tokens": 119273,
+          "timeouts": 0
+        },
+        {
+          "id": "portfolio-rebalance",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 395637,
+          "tokens": 233984,
+          "timeouts": 0
+        },
+        {
+          "id": "junit-escape",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 266490,
+          "tokens": 79888,
+          "timeouts": 0
+        },
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 227660,
+          "tokens": 85974,
+          "timeouts": 0
+        },
+        {
+          "id": "plugin-mcp-bridge",
+          "ok": false,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 0,
+          "durationMs": 600345,
+          "tokens": 258747,
+          "timeouts": 1
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}

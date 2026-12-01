@@ -1,8 +1,17 @@
 # DSH Benchmark leaderboard
 
-Fourteen verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack 3-task run, two hard-pack 3-task repeat-3 runs, one hard-pack 4-task repeat-3 run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
+Fifteen verified full runs (six starter runs, one starter repeat-2 run, one starter repeat-3 run, two long-pack repeat-3 runs, one hard-pack 3-task run, two hard-pack 3-task repeat-3 runs, one hard-pack 4-task repeat-3 run, one hard-pack 5-task run); a focused repeat-5 run on four timeout-prone starter cases is recorded in [docs/flakiness.md](docs/flakiness.md). All used a local Magpie gateway, DSH `0.2.2-rc.5`, and `requireExitZero: false`. **The starter suite has since grown from 3 to 8 tasks and now includes `file_sha256` integrity checks; long-pack and hard-pack rows are separate and not comparable.**
 
 > 中文：以下均为真实运行，同一轮内按通过率、再按 token 数排序；starter 任务数从 3 扩到 8，跨轮数字不可直接比较。口径见 [README](README.md)，运行索引见 [docs/runs.md](docs/runs.md)，分析见 [docs/analysis.md](docs/analysis.md)，方法见 [docs/methodology.md](docs/methodology.md)。
+
+## 2026-12-01 hard-pack 5-task run (5 tasks, suite-hard SHA-256)
+
+| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | ds (group/ds) | pass | 5/5 (100%) | 0 | 1,332,316 | 11m 43s | $0.0496 |
+| 2 | nova (group/nova) | fail | 4/5 (80%) | 1 | 777,866 | 31m 46s | $0.0252 |
+
+Run summary: `results/20261201180311/results.json`; `suite-hard.yml` SHA-256 `01bcca648340b7388a1056a79f0a720ffae1c3709a52f952a46a5b0c665952ac`, `dsh-regress 0.1.12`. The pack gained a fifth case, `plugin-mcp-bridge`. ds passed all five cases (plugin 325.8s / 757,661 tokens). nova passed the first four, but `plugin-mcp-bridge` hit the 600s budget at 258,747 tokens; the workspace's `node --test` passed 9/9 after the timeout, so this is a finishing/verification failure rather than a correctness failure. nova's wall time includes the timeout.
 
 ## 2026-12-01 hard-pack repeat-3 run (4 tasks × 3, suite-hard SHA-256)
 
