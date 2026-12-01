@@ -51,13 +51,13 @@ DSH Benchmark 测真实运行环境：
 | `map-limit` | 编码 / 并发 | 实现并发上限、顺序保持、错误传播和 limit 校验 |
 | `idempotent-migration` | 编码 / 状态 | 实现幂等迁移：二次运行不重复、保留输出独有记录、生成 slug |
 
-另有 [suite-long.yml](suite-long.yml)：长任务包（`feature-cli-tags`、`token-budget-router`）；[suite-hard.yml](suite-hard.yml)：更严格的契约任务（`usage-rollup` 的字段校验/去重/稳定排序，`portfolio-rebalance` 的整数分再平衡，`junit-escape` 的精确 XML 序列化与非法控制字符处理，说明见 [docs/hard-suite.md](docs/hard-suite.md)）。两者都与 starter suite 分开运行、分别记录 suite SHA。
+另有 [suite-long.yml](suite-long.yml)：长任务包（`feature-cli-tags`、`token-budget-router`）；[suite-hard.yml](suite-hard.yml)：更严格的契约任务（`usage-rollup` 的字段校验/去重/稳定排序，`portfolio-rebalance` 的整数分再平衡，`junit-escape` 的精确 XML 序列化与非法控制字符处理，`mock-brain-settings` 的 mock BRAIN 设置校验与默认值，说明见 [docs/hard-suite.md](docs/hard-suite.md)）。两者都与 starter suite 分开运行、分别记录 suite SHA。
 
 | 任务包 | 文件 | 任务数 | 用途 |
 | --- | --- | ---: | --- |
 | starter | `suite.yml` | 8 | 基础回归；token / 耗时 / 超时对比 |
 | long | `suite-long.yml` | 2 | 多文件、长预算（每 case 10 分钟） |
-| hard | `suite-hard.yml` | 3 | 精确契约：AI infra 聚合、金融整数分、评测 XML 序列化 |
+| hard | `suite-hard.yml` | 4 | 精确契约：AI infra 聚合、金融整数分/设置校验、评测 XML 序列化 |
 
 ## 运行
 

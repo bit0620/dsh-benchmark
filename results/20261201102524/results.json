@@ -1,0 +1,79 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.2.1",
+  "runId": "20261201102524",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26200",
+    "dsh": "0.2.2-rc.5",
+    "dshRegress": "dsh-regress 0.1.12"
+  },
+  "startedAt": "2026-12-01T10:25:24.061Z",
+  "finishedAt": "2026-12-01T10:30:01.298Z",
+  "suite": "suite-hard.yml",
+  "suiteSha256": "de3fbb14b8ba3882c30290f91a6e7edabd7a5a886864c3a44f6aa680bb72c2a5",
+  "repeat": 1,
+  "caseIds": "mock-brain-settings",
+  "rows": [
+    {
+      "model": "ds (group/ds)",
+      "profile": "bench-ds",
+      "ok": true,
+      "passRate": 1,
+      "passed": 1,
+      "total": 1,
+      "tokens": 231729,
+      "timeouts": 0,
+      "cost": 0.008388772000000001,
+      "durationMs": 141914,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261201102524-d5bdf5",
+      "report": "results\\runs\\20261201102524\\ds-group-ds\\report.html",
+      "cases": [
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 141585,
+          "tokens": 231729,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    },
+    {
+      "model": "nova (group/nova)",
+      "profile": "bench-nova",
+      "ok": true,
+      "passRate": 1,
+      "passed": 1,
+      "total": 1,
+      "tokens": 82912,
+      "timeouts": 0,
+      "cost": 0.002317532,
+      "durationMs": 134230,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261201102747-d372b9",
+      "report": "results\\runs\\20261201102524\\nova-group-nova\\report.html",
+      "cases": [
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 133901,
+          "tokens": 82912,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.12",
+      "envKeys": []
+    }
+  ]
+}

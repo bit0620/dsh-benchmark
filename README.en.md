@@ -52,13 +52,13 @@ Runs with different task counts are not comparable. Results are in [LEADERBOARD.
 | `map-limit` | coding / concurrency | Implement a concurrency cap, order preservation, rejection propagation, and limit validation |
 | `idempotent-migration` | coding / state | Implement an idempotent migration: no duplicates, preserve output-only records, generate slugs |
 
-There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), and [suite-hard.yml](suite-hard.yml): stricter contract tasks (`usage-rollup` field validation/dedupe/stable ordering, `portfolio-rebalance` integer-cent allocation, `junit-escape` exact XML serialization and control-character handling; see [docs/hard-suite.md](docs/hard-suite.md)). Both run separately from the starter suite and are recorded under their own suite SHA.
+There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cli-tags`, `token-budget-router`), and [suite-hard.yml](suite-hard.yml): stricter contract tasks (`usage-rollup` field validation/dedupe/stable ordering, `portfolio-rebalance` integer-cent allocation, `junit-escape` exact XML serialization and control-character handling, `mock-brain-settings` mock BRAIN settings validation and defaults; see [docs/hard-suite.md](docs/hard-suite.md)). Both run separately from the starter suite and are recorded under their own suite SHA.
 
 | Pack | File | Tasks | Purpose |
 | --- | --- | ---: | --- |
 | starter | `suite.yml` | 8 | Baseline regression; token / time / timeout comparison |
 | long | `suite-long.yml` | 2 | Multi-file, long budget (10 minutes per case) |
-| hard | `suite-hard.yml` | 3 | Exact contracts: AI-infra aggregation, finance integer math, eval XML serialization |
+| hard | `suite-hard.yml` | 4 | Exact contracts: AI-infra aggregation, finance integer math/settings validation, eval XML serialization |
 
 ## Run it
 
