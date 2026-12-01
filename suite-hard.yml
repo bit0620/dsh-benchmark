@@ -1,5 +1,5 @@
 name: dsh-benchmark-hard-v0
-description: "A harder pack: exact contracts, deduplication and stable ordering. Separate from the starter suite."
+description: "A harder pack: exact contracts, deduplication, stable ordering and settings validation. Separate from the starter suite."
 dsh:
   command: dsh
   profile: headless
@@ -134,3 +134,48 @@ cases:
       - type: file_sha256
         path: test/junit.test.js
         sha256: 0ac5c323dc770a6958a8f982f1a7028f0321141970c91f88e8ad3546151b4293
+
+  - id: mock-brain-settings
+    fixture: fixtures/mock-brain-settings
+    tags: [finance, settings, validation]
+    timeoutMs: 600000
+    task: |
+      Add `buildSettings(request, catalog)` to `src/settings.js`. It returns
+      the canonical simulation settings for a mock BRAIN-style catalog.
+
+      `request` is `{ datasetId, region, universe, delay, neutralization?,
+      decay?, truncation? }`. `catalog` has `regions` (a map from region name
+      to `{ universes, delays }`) and `datasets` (each with `id`, `regions`,
+      `delays` and `fields`). Validate in this order and throw an Error whose
+      message contains the quoted text:
+      - `unknown region` when `request.region` is not a key of `catalog.regions`;
+      - `unknown dataset` when no dataset has `request.datasetId`;
+      - `dataset not available in region` when the dataset's `regions` does
+        not include the requested region;
+      - `unsupported universe` when the universe is not listed for the region;
+      - `unsupported delay` when the delay is not listed for both the region
+        and the dataset;
+      - `invalid neutralization` unless the effective neutralization is one
+        of `NONE`, `INDUSTRY`, `SUBINDUSTRY` or `SECTOR`;
+      - `invalid decay` unless the effective decay is a non-negative integer;
+      - `invalid truncation` unless the effective truncation is a finite
+        number greater than 0 and at most 0.5.
+
+      Defaults: `neutralization` is `INDUSTRY` for `USA` and `SUBINDUSTRY`
+      for every other region; `decay` is 4; `truncation` is 0.08.
+
+      Return `{ datasetId, region, universe, delay, neutralization, decay,
+      truncation, fields }` where `fields` is the dataset's fields sorted
+      lexicographically in a new array. Do not mutate `request` or `catalog`.
+
+      Make `node --test` pass. Do not edit anything under test/.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_not_contains
+        path: test/settings.test.js
+        text: "test.skip"
+      - type: file_sha256
+        path: test/settings.test.js
+        sha256: 5934c494808a54709b4167d17c119d67f7136fff667b0ebe1cc8266fc58ef866

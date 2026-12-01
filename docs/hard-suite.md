@@ -9,6 +9,7 @@
 | `usage-rollup` | Parse a JSONL usage log with field validation, deduplicate events by id (first occurrence wins), aggregate input/output/cache tokens per session and model, sort sessions and models lexicographically, and avoid mutating the input. |
 | `portfolio-rebalance` | Integer-cent portfolio rebalancing: target weights, per-symbol target shares, sell-funded buys, deterministic symbol ordering, validation errors, and no input mutation. |
 | `junit-escape` | Exact JUnit XML serialization: element layout, defaults, all five XML escapes in attributes and text, and replacement of invalid control characters with U+FFFD. |
+| `mock-brain-settings` | Mock BRAIN-style settings selection: region/universe/delay validation against a catalog, dataset availability, neutralization/decay/truncation defaults and errors, sorted field lists, and no input mutation. |
 
 Each case uses a 10-minute budget. Checks stay deterministic: `node --test` plus a pinned test file, no judge.
 
@@ -17,6 +18,7 @@ Each case uses a 10-minute budget. Checks stay deterministic: `node --test` plus
 - `usage-rollup`: a careless agent sums duplicate events, mutates the input array, or returns sessions in insertion order. The tests pin first-occurrence dedupe, non-mutation, and lexicographic ordering separately.
 - `portfolio-rebalance`: a careless agent uses floating-point money, rounds shares up, or ignores that buys must be funded by cash plus sells. The tests pin integer cents, floor sizing, sell-funded buys, and explicit error messages.
 - `junit-escape`: a careless agent escapes only `&` and `<`, forgets that attributes need quotes escaped, or leaves C0 control characters in the XML. The exact-document assertions catch each omission.
+- `mock-brain-settings`: a careless agent skips dataset availability checks, applies the USA neutralization default everywhere, returns fields in catalog order, or mutates the input. The tests pin the validation messages and the canonical output separately.
 
 ## Run
 
