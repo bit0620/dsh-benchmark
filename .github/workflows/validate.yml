@@ -14,6 +14,8 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: node --check run.mjs
+      - run: node --check index.js
+      - run: npm test
       - run: node scripts/validate-suite.mjs
       - run: node scripts/validate-suite.mjs --run
       - run: node scripts/validate-suite.mjs suite-long.yml --run

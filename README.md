@@ -4,7 +4,7 @@
 
 > **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
 
-[![status](https://img.shields.io/badge/status-v0.3.1%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.4.0%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#状态)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -23,7 +23,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.3.1 已发布到 npm（`npx dsh-benchmark`）。** 当前 15 个任务、62 项确定性检查：starter 8、long 2、hard 5。下面的 8-task 结果来自 starter suite 的干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
+**v0.4.0 已发布到 npm（`npx dsh-benchmark`）。** 0.4.0 加了 DSH 插件入口（`benchmark_run` 工具），benchmark 内容与 0.3.1 相同：15 个任务、62 项确定性检查：starter 8、long 2、hard 5。下面的 8-task 结果来自 starter suite 的干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
 
 复现性与稳定性：
 
@@ -37,7 +37,7 @@ DSH Benchmark 测真实运行环境：
 - 严格契约包第 5 个任务 `plugin-mcp-bridge`（2026-12-01）：单 case smoke（`20261201174924`）双 1/1，ds 3m55s / 271,969 tokens，nova 9m14s / 35,445 tokens，0 超时。
 - 5-task hard pack 首次全量（`20261201180311`）：ds 5/5（11m43s / 1,332,316 tokens，0 超时）；nova 4/5（31m46s / 777,866 tokens，`plugin-mcp-bridge` 一次 600s 超时，超时后 workspace 的 9 项测试通过），strict gate fail。
 
-各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.3.1.md](docs/release-v0.3.1.md)（v0.3.0 见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)，v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
+各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.4.0.md](docs/release-v0.4.0.md)（v0.3.1 见 [docs/release-v0.3.1.md](docs/release-v0.3.1.md)，v0.3.0 见 [docs/release-v0.3.0.md](docs/release-v0.3.0.md)，v0.2.0 见 [docs/release-v0.2.0.md](docs/release-v0.2.0.md)）。
 
 | 模型 | 8-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |
@@ -129,6 +129,16 @@ npm run validate
 ```
 
 它校验 suite 结构、每个 `file_sha256` 是否与 fixture 一致，并把每个 fixture 复制到临时目录跑 `node --test`，要求**未修复**的 fixture 必须失败。CI 跑同一套检查。
+
+### 在 DSH 里用
+
+`dsh-benchmark` 同时是一个 DSH 插件：`package.json` 声明 `dsh.bundle`，`index.js` 注册 `benchmark_run` 工具，跑的是同一个 runner。装进一个 profile：
+
+```sh
+dsh plugin --profile web add dsh-benchmark
+```
+
+之后 Agent 可以自己调用 `benchmark_run`（参数：`suite`、`models`、`repeat`、`caseIds`、`timeout`、`dryRun`、`outDir`、`cwd`）。CLI 和插件共用 [src/runner.mjs](src/runner.mjs)，两条路径的结果文件格式完全一致。
 
 ## 计分
 

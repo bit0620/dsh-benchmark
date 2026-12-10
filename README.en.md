@@ -4,7 +4,7 @@
 
 > **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
 
-[![status](https://img.shields.io/badge/status-v0.3.1%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.4.0%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#status)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -24,7 +24,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.3.1 is on npm (`npx dsh-benchmark`). The package now carries 15 tasks and 62 deterministic checks: starter 8, long 2, hard 5. The 8-task row below comes from the starter suite's clean run (dsh-regress 0.1.11, with `file_sha256` and `plugin-tool-wordcount`): nova 8/8 in 25m41s / 695,083 tokens and ds 8/8 in 20m58s / 1,137,375 tokens, with zero timeouts.** Both pass every task; nova uses 39% fewer tokens, ds finishes 4m43s faster; `plugin-tool-wordcount` dominates the token gap (ds 616k vs nova 120k).
+**v0.4.0 is on npm (`npx dsh-benchmark`). 0.4.0 adds a DSH plugin entry (`benchmark_run` tool); the benchmark itself is unchanged from 0.3.1: 15 tasks and 62 deterministic checks, starter 8, long 2, hard 5. The 8-task row below comes from the starter suite's clean run (dsh-regress 0.1.11, with `file_sha256` and `plugin-tool-wordcount`): nova 8/8 in 25m41s / 695,083 tokens and ds 8/8 in 20m58s / 1,137,375 tokens, with zero timeouts.** Both pass every task; nova uses 39% fewer tokens, ds finishes 4m43s faster; `plugin-tool-wordcount` dominates the token gap (ds 616k vs nova 120k).
 
 Reproducibility and stability:
 
@@ -38,7 +38,7 @@ Reproducibility and stability:
 - hard pack fifth case `plugin-mcp-bridge` (2026-12-01): a single-case smoke (`20261201174924`) passed 1/1 for both models, ds in 3m55s / 271,969 tokens and nova in 9m14s / 35,445 tokens, with no timeouts.
 - first full 5-task hard-pack run (`20261201180311`): ds passed 5/5 in 11m43s / 1,332,316 tokens with zero timeouts; nova passed 4/5 in 31m46s / 777,866 tokens, with `plugin-mcp-bridge` hitting the 600s budget (its workspace passed the 9 tests afterward), so nova fails the strict gate.
 
-Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.3.1.md](docs/release-v0.3.1.md) (v0.3.0: [docs/release-v0.3.0.md](docs/release-v0.3.0.md); v0.2.0: [docs/release-v0.2.0.md](docs/release-v0.2.0.md)).
+Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.4.0.md](docs/release-v0.4.0.md) (v0.3.1: [docs/release-v0.3.1.md](docs/release-v0.3.1.md); v0.3.0: [docs/release-v0.3.0.md](docs/release-v0.3.0.md); v0.2.0: [docs/release-v0.2.0.md](docs/release-v0.2.0.md)).
 
 | Model | 8-task cases | Timeouts | Tokens | Time |
 | --- | --- | --- | --- | --- |
@@ -130,6 +130,16 @@ npm run validate
 ```
 
 It checks the suite's structure and every `file_sha256` against its fixture, then copies each fixture to a temporary directory and runs `node --test`: an **unfixed** fixture must fail. CI runs the same checks.
+
+### Inside DSH
+
+`dsh-benchmark` is also a DSH plugin: `package.json` declares `dsh.bundle`, and `index.js` registers a `benchmark_run` tool over the same runner. Install it into a profile:
+
+```sh
+dsh plugin --profile web add dsh-benchmark
+```
+
+The agent can then call `benchmark_run` itself (`suite`, `models`, `repeat`, `caseIds`, `timeout`, `dryRun`, `outDir`, `cwd`). The CLI and the plugin share [src/runner.mjs](src/runner.mjs), so both produce identical result files.
 
 ## Scoring
 
