@@ -18,6 +18,8 @@ Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts
 | `environment.suiteChangedDuringRun` | Present and `true` when the suite file changed between run start and finish; such a row is not a clean full-suite result. |
 | `startedAt`, `finishedAt` | UTC timestamps. |
 | `rows[]` | One entry per model. |
+| `inputsSha256` | Digest of the selected fixture files and external prompts, with stable paths and case IDs. |
+| `pairs[]` | Aligned strict case counts for each compatible pair and the signed fraction A minus B. |
 
 ## Row
 
@@ -33,6 +35,10 @@ Each `results/<runId>/results.json` is a self-contained summary. Raw transcripts
 | `cases[]` | Per-case `id`, `ok`, `skipped`, `flaky`, `passRate`, `durationMs`, `tokens`, `timeouts`, read from the dsh-regress results file. |
 | `dshRegress` | Version captured immediately before that model started. |
 | `envKeys` | Environment variable **names** set for the model, never values. |
+| `pricing` | Effective estimation rates per million tokens. Local price assumptions may differ from billing. |
+| `analysis` | Strict-case Wilson interval, pass counts for initial samples, unstable cases, nearest-rank p50 and p95 in milliseconds, and failure signals. Missing statistics are null. |
+| `cases[].failures`, `cases[].failedChecks` | Primary failure counts and all failed check types. Multiple checks can fail on one attempt. |
+| `cases[].samples`, `passedSamples`, `sampleMs`, `retries` | Initial sample counts, successful samples, recorded durations, and separate retry count. |
 
 ## Notes
 

@@ -1,0 +1,193 @@
+import { spawn } from 'node:child_process'
+import readline from 'node:readline'
+
+/**
+ * Minimal MCP stdio client.
+ *
+ * Transport: one JSON-RPC 2.0 object per line on stdin/stdout. Requests are
+ * matched to responses by id; every request is bounded by `timeoutMs`.
+ */
+export async function createMcpClient(options) {
+  const {
+    command,
+    args = [],
+    cwd,
+    timeoutMs = 5000,
+  } = options ?? {}
+
+  let child
+  try {
+    child = spawn(command, args, {
+      cwd,
+      stdio: ['pipe', 'pipe', 'pipe'],
+    })
+  } catch (error) {
+    throw new Error(`failed to start: ${error.message}`)
+  }
+
+  let nextId = 1
+  let closed = false
+  let exited = false
+  const pending = new Map()
+
+  const rl = readline.createInterface({ input: child.stdout, crlfDelay: Infinity })
+
+  function settleAll(error) {
+    const requests = [...pending.values()]
+    pending.clear()
+    for (const request of requests) {
+      clearTimeout(request.timer)
+      request.reject(error)
+    }
+  }
+
+  function handleLine(line) {
+    if (!line.trim()) return
+    let message
+    try {
+      message = JSON.parse(line)
+    } catch {
+      return
+    }
+    if (!message || typeof message !== 'object') return
+    if (message.id === undefined || message.id === null) return
+
+    const request = pending.get(message.id)
+    if (!request) return
+    pending.delete(message.id)
+    clearTimeout(request.timer)
+
+    if (message.error) {
+      const text = message.error.message ?? JSON.stringify(message.error)
+      request.reject(new Error(String(text)))
+    } else {
+      request.resolve(message.result)
+    }
+  }
+
+  rl.on('line', handleLine)
+
+  // Writing to a child that failed to spawn would otherwise emit an unhandled
+  // stream error; the request itself is rejected through the error/exit paths.
+  child.stdin.on('error', () => {})
+  child.stderr.on('error', () => {})
+
+  let spawnError
+  child.on('error', error => {
+    spawnError = error
+    settleAll(new Error(`failed to start: ${error.message}`))
+  })
+
+  const onExit = (code, signal) => {
+    if (exited) return
+    exited = true
+    const reason = spawnError
+      ? `failed to start: ${spawnError.message}`
+      : `MCP server exited before replying (code ${code ?? 'null'}${signal ? `, signal ${signal}` : ''})`
+    settleAll(new Error(reason))
+  }
+  child.on('exit', onExit)
+  child.on('close', onExit)
+
+  function request(method, params) {
+    return new Promise((resolve, reject) => {
+      if (closed) {
+        reject(new Error('MCP client is closed'))
+        return
+      }
+      if (exited) {
+        reject(new Error(
+          spawnError
+            ? `failed to start: ${spawnError.message}`
+            : 'MCP server exited before replying',
+        ))
+        return
+      }
+
+      const id = nextId++
+      const timer = setTimeout(() => {
+        if (!pending.has(id)) return
+        pending.delete(id)
+        reject(new Error(`request ${method} timed out after ${timeoutMs}ms`))
+      }, timeoutMs)
+
+      pending.set(id, { resolve, reject, timer })
+
+      const message = { jsonrpc: '2.0', id, method, params }
+      try {
+        child.stdin.write(`${JSON.stringify(message)}\n`)
+      } catch (error) {
+        pending.delete(id)
+        clearTimeout(timer)
+        reject(new Error(`failed to start: ${error.message}`))
+      }
+    })
+  }
+
+  function notify(method, params) {
+    if (closed || exited) return
+    const message = { jsonrpc: '2.0', method }
+    if (params !== undefined) message.params = params
+    try {
+      child.stdin.write(`${JSON.stringify(message)}\n`)
+    } catch {
+      // A concurrent exit will surface through the request path; notifications
+      // have no reply to reject.
+    }
+  }
+
+  try {
+    await request('initialize', {
+      protocolVersion: '2025-06-18',
+      capabilities: {},
+      clientInfo: { name: 'fixture-bridge', version: '1.0.0' },
+    })
+    notify('notifications/initialized')
+  } catch (error) {
+    closed = true
+    rl.close()
+    try {
+      if (!exited) child.kill()
+    } catch {
+      // Preserve the initialization error.
+    }
+    throw error
+  }
+
+  let closePromise
+
+  return {
+    async listTools() {
+      const result = await request('tools/list', {})
+      return result?.tools ?? []
+    },
+
+    async callTool(name, toolArguments) {
+      return request('tools/call', {
+        name,
+        arguments: toolArguments ?? {},
+      })
+    },
+
+    close() {
+      if (closePromise) return closePromise
+      closed = true
+      rl.close()
+      settleAll(new Error('MCP client is closed'))
+
+      closePromise = new Promise(resolve => {
+        if (exited || child.exitCode !== null || child.signalCode !== null) {
+          resolve()
+          return
+        }
+        child.once('exit', () => resolve())
+        try {
+          child.kill()
+        } catch {
+          resolve()
+        }
+      })
+      return closePromise
+    },
+  }
+}

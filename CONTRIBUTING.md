@@ -15,14 +15,14 @@ npm run validate
 
 `npm run validate` 会：
 
-1. 校验 `suite.yml`、`suite-long.yml` 和 `suite-hard.yml` 的结构和每个 `file_sha256`；
+1. 校验 [六个题包](docs/benchmark-v0.5.md) 的结构、跨包 ID 唯一性和每个 `file_sha256`；
 2. 把每个 fixture 复制到 `.tmp-validate/`；
 3. 跑 `node --test`，要求**未修复**的 fixture 失败；
 4. 拒绝永远无法通过的 `file_contains` / `file_not_contains`（被固定的文件本身已含/不含该文本）。
 
 如果修改了 fixture，同步更新对应 `file_sha256`，否则 CI 会失败。文档改动后跑 `npm run check-links`，CI 也会检查相对链接。
 
-`npm run validate` checks the suite structure, every `file_sha256`, and requires each **unfixed** fixture to fail under `node --test`. It covers `suite.yml`, `suite-long.yml` and `suite-hard.yml`. Update the pins whenever a fixture changes. It also rejects `file_contains` / `file_not_contains` checks that can never pass against a pinned fixture file. After editing docs, run `npm run check-links`; CI checks relative links too.
+`npm run validate` checks the six packs, pins, and cross-pack IDs. The 48 fixtures with Node tests must fail before a fix. For 35 new cases the initial failure must include an assertion failure and all tests must pass after installing the reference fix. Use `npm run verify:controls` with dsh-regress for all 50 cases. Keep the reference files outside the fixtures and package. Update pins whenever a fixture changes. Run `npm run check-links` to verify relative links.
 
 ## 添加任务 / Add a task
 

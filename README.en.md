@@ -2,16 +2,34 @@
 
 [中文](README.md) | **English**
 
-> **An open, reproducible benchmark for DeepSeek Harness agents.** Not another chat leaderboard: the tasks are things DSH users actually do — repair code, scaffold a plugin bundle, and extract structured data.
+> **Automated testing and evaluation for DeepSeek Harness agents.** Compare model configurations, detect intermittent failures and check for regressions after changing a prompt or tool.
 
-[![status](https://img.shields.io/badge/status-v0.4.1%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.5.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#status)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![dsh](https://img.shields.io/badge/dsh-0.2.x%20%7C%200.3.0--rc.3%2B-1f6feb)](package.json)
 [![topic](https://img.shields.io/badge/topic-dsh--plugin-6f42c1)](https://github.com/topics/dsh-plugin)
 
-## Why another benchmark
+## One CLI for benchmarking and regression testing
+
+`dsh-benchmark` selects tasks, compares model configurations and analyzes failures. The installed [dsh-regress](https://github.com/bit0620/dsh-regress) engine isolates each attempt, checks outputs, compares baselines and writes HTML and JUnit reports.
+
+Run these commands from a checkout. After installation the checks work offline without credentials.
+
+```sh
+npm ci
+node run.mjs --suite all --models models.matrix.example.json --dry-run
+node run.mjs regress --version
+npm run verify:controls
+```
+
+- **Compare configurations** with `node run.mjs --suite all --models models.json` after configuring DSH and checking the budget.
+- **Test your own workflow** with `node run.mjs regress init demo`. Configure DSH, then run `node run.mjs regress run demo/eval.yml --junit junit.xml`. After installing this version, replace `node run.mjs` with `dsh-benchmark`.
+
+[Two-task pilot](https://github.com/bit0620/dsh-benchmark/blob/main/results/20261229050306060/pilot.md) · Three configurations passed 11 of 12 attempts. One patch dropped required fields on the first attempt and passed on the second. This pilot covers only two tasks.
+
+## What the benchmark measures
 
 Most agent benchmarks measure a model in a harness the community does not use. That number does not tell you whether **your** DSH setup will scaffold a valid plugin bundle, whether it will preserve a test file while fixing a bug, or whether it will produce the JSON shape you asked for.
 
@@ -25,7 +43,15 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**v0.4.0 is on npm (`npx dsh-benchmark`); the repository's 0.4.1 adds the DSH compatibility declaration and is not published to npm yet.** 0.4.1 lets the plugin install on DSH 0.3.0-rc.3+ (< 0.4.0). 0.4.0 adds a DSH plugin entry (`benchmark_run` tool); the benchmark itself is unchanged from 0.3.1: 15 tasks and 62 deterministic checks, starter 8, long 2, hard 5. The 8-task row below comes from the starter suite's clean run (dsh-regress 0.1.11, with `file_sha256` and `plugin-tool-wordcount`): nova 8/8 in 25m41s / 695,083 tokens and ds 8/8 in 20m58s / 1,137,375 tokens, with zero timeouts.** Both pass every task; nova uses 39% fewer tokens, ds finishes 4m43s faster; `plugin-tool-wordcount` dominates the token gap (ds 616k vs nova 120k).
+**Source v0.5.0 · 50 tasks, 167 deterministic checks across six packs.** This checkout adds 35 tasks, paired comparisons, failure categories and Wilson intervals. [Guide](docs/benchmark-v0.5.md) · [Task sources](docs/bugs.md)
+
+~~~sh
+node run.mjs --suite all --models models.matrix.example.json --repeat 3 --dry-run
+~~~
+
+### Historical starter results
+
+The following measurements use earlier versions and smaller packs. The original three suite files remain unchanged. The clean eight-task run used dsh-regress 0.1.11.
 
 Reproducibility and stability:
 
@@ -64,30 +90,30 @@ There is also [suite-long.yml](suite-long.yml): a long-horizon pack (`feature-cl
 | starter | `suite.yml` | 8 | Baseline regression; token / time / timeout comparison |
 | long | `suite-long.yml` | 2 | Multi-file, long budget (10 minutes per case) |
 | hard | `suite-hard.yml` | 5 | Exact contracts: AI-infra aggregation, finance integer math/settings validation, eval XML serialization, MCP stdio bridge |
+| bugs | [suite-bugs.yml](suite-bugs.yml) | 5 | Reduced GitHub bug reproductions |
+| data | [suite-data.yml](suite-data.yml) | 15 | Data quality, labeling and evaluation metrics |
+| tools | [suite-tools.yml](suite-tools.yml) | 15 | Agent tool behavior, retries and concurrency |
 
 ## Run it
 
-Prerequisites:
-
-Requires **DSH 0.2.x or 0.3.0-rc.3+ (< 0.4.0)**.
+Online runs require **DSH 0.2.x or 0.3.0-rc.3+ (< 0.4.0)**.
 
 ```sh
-npm install -g @deepseek-ai/dsh dsh-regress
+npm install -g @deepseek-ai/dsh
 ```
 
-Install the benchmark (or use `npx dsh-benchmark` instead of `dsh-benchmark` below):
+Optionally install this checkout globally from the repository root. Skip this step when using `node run.mjs`.
 
 ```sh
-npm install -g dsh-benchmark
+npm install -g .
 ```
 
 Run it in any working directory: `models.json` and `results/` are read from and written to the current directory, while suites and fixtures default to the copies bundled in the package.
 
-Create one DSH profile per model you want to compare. The profile pins the model, provider, and any harness settings; `dsh-benchmark` only passes `--profile` through. Verify a profile before spending tokens:
+Use one profile per model or supply a local patch per row. Check configured identifiers in the source checkout before running the matrix.
 
 ```sh
-dsh --profile headless --dump-config
-dsh --profile headless-kimi --dump-config
+npm run models:check -- models.json
 ```
 
 Copy `models.example.json` to `models.json` (a bare `dsh-benchmark --dry-run` also reminds you) and edit the names and profiles:
@@ -124,7 +150,7 @@ results/
     └── <model>/...
 ```
 
-`results.json` records the suite SHA-256, the DSH version, the dsh-regress version captured for each model run (with `dshRegressChanged` if it changed mid-run), Node, the platform, and per-case pass/time/tokens/timeouts; a `--case` run also records `caseIds`, and the runner re-hashes the suite at the end to flag `suiteChangedDuringRun`; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition. Compare two runs with `npm run compare -- results/a/results.json results/b/results.json` (repo checkout only; different suite hashes are refused). If the global `dsh-regress` is an `npm link` to a working tree, do not edit it during a run: the two models could otherwise execute different code. Field reference: [docs/results-format.md](docs/results-format.md); operations: [docs/operations.md](docs/operations.md).
+`results.json` records the suite SHA-256, the DSH version, the dsh-regress version captured for each model run (with `dshRegressChanged` if it changed mid-run), Node, the platform, and per-case pass/time/tokens/timeouts; a `--case` run also records `caseIds`, and the runner re-hashes the suite at the end to flag `suiteChangedDuringRun`; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition. Compare two runs with `npm run compare -- results/a/results.json results/b/results.json` (repo checkout only; different suite hashes are refused). Keep any engine selected with `DSH_REGRESS_BIN` unchanged during the run. Field reference: [docs/results-format.md](docs/results-format.md); operations: [docs/operations.md](docs/operations.md).
 
 After changing a task or a fixture, run:
 
@@ -146,7 +172,7 @@ The agent can then call `benchmark_run` itself (`suite`, `models`, `repeat`, `ca
 
 ## Scoring
 
-- **Pass@1** is the primary metric. A case passes when every deterministic check passes; a non-zero headless exit is reported but does not fail a case whose checks pass. Rationale: a sandbox or tool error can end the process after the task itself is complete; the checks are the contract. A suite that needs the exit code can set `requireExitZero: true`.
+- **Strict case pass rate** counts cases that pass on every repeat. The sample pass rate counts individual first attempts. The bundled packs allow non-zero agent exits when all checks pass. Timeouts and cancellations fail.
 - **Gate** is pass only when every case passes. A single failed task is a failed run.
 - **Tokens** and **wall time** are reported per model; they come from the real `dsh --json` stream.
 - **Cost** is estimated from the suite's `pricing` block, not billed.
@@ -183,7 +209,7 @@ See [TASKS.md](TASKS.md) for the current list and design notes, and [CONTRIBUTIN
 
 ## Roadmap
 
-- [ ] 30 tasks across coding, DSH plugin development, evaluations, finance workflows, and AI infrastructure
+- [x] 50 tasks across six packs
 - [ ] Nightly CI run on a pinned model set with published artifacts
 - [ ] A static leaderboard site generated from `results/`
 - [ ] Contamination review and private holdout

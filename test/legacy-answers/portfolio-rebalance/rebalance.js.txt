@@ -1,0 +1,122 @@
+/**
+ * Compute integer-share rebalancing orders.
+ *
+ * All money is integer cents. See the task prompt for the exact rules.
+ *
+ * @param {{cashCents: number, positions: Array<{symbol: string, shares: number}>}} portfolio
+ * @param {Array<{symbol: string, weight: number}>} targets
+ * @param {Record<string, number>} prices
+ * @returns {{orders: Array<{symbol: string, side: 'buy' | 'sell', shares: number, priceCents: number, amountCents: number}>, cashCents: number, totalCents: number}}
+ */
+export function rebalance(portfolio, targets, prices) {
+  const currentShares = new Map()
+  for (const position of portfolio.positions) {
+    currentShares.set(
+      position.symbol,
+      (currentShares.get(position.symbol) ?? 0) + position.shares,
+    )
+  }
+
+  const seenTargets = new Set()
+  let weightSum = 0
+  for (const target of targets) {
+    if (seenTargets.has(target.symbol)) {
+      throw new Error(`duplicate target: ${target.symbol}`)
+    }
+    seenTargets.add(target.symbol)
+
+    const { weight } = target
+    if (typeof weight !== 'number' || !Number.isFinite(weight) || weight < 0 || weight > 1) {
+      throw new Error('weights must be numbers between 0 and 1')
+    }
+    weightSum += weight
+  }
+
+  // Tolerate tiny floating-point error when checking a sum of decimal weights.
+  if (weightSum > 1 + 1e-9) {
+    throw new Error('weights must not sum to more than 1')
+  }
+
+  const priceFor = (symbol) => {
+    const price = prices[symbol]
+    if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) {
+      throw new Error(`missing price for ${symbol}`)
+    }
+    return price
+  }
+
+  // Validate every referenced symbol before using any prices.
+  for (const symbol of currentShares.keys()) {
+    priceFor(symbol)
+  }
+  for (const target of targets) {
+    priceFor(target.symbol)
+  }
+
+  let totalCents = portfolio.cashCents
+  for (const [symbol, shares] of currentShares) {
+    totalCents += shares * priceFor(symbol)
+  }
+
+  const targetShares = new Map()
+  for (const target of targets) {
+    const price = priceFor(target.symbol)
+    const targetCents = Math.round(totalCents * target.weight)
+    targetShares.set(target.symbol, Math.floor(targetCents / price))
+  }
+
+  const symbols = [...new Set([...currentShares.keys(), ...targetShares.keys()])]
+    .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
+
+  const orders = []
+  for (const symbol of symbols) {
+    const current = currentShares.get(symbol) ?? 0
+    const target = targetShares.get(symbol) ?? 0
+    if (target === current) {
+      continue
+    }
+
+    const priceCents = priceFor(symbol)
+    const shares = Math.abs(target - current)
+    orders.push({
+      symbol,
+      side: target > current ? 'buy' : 'sell',
+      shares,
+      priceCents,
+      amountCents: shares * priceCents,
+    })
+  }
+
+  // Independent cent rounding can make target values add up to slightly more
+  // than the portfolio. Sell proceeds fund buys; cap buys so cash stays >= 0.
+  let buyBudget = portfolio.cashCents
+  for (const order of orders) {
+    if (order.side === 'sell') {
+      buyBudget += order.amountCents
+    }
+  }
+
+  const fundedOrders = []
+  for (const order of orders) {
+    if (order.side === 'sell') {
+      fundedOrders.push(order)
+      continue
+    }
+
+    if (order.amountCents > buyBudget) {
+      order.shares = Math.floor(buyBudget / order.priceCents)
+      order.amountCents = order.shares * order.priceCents
+    }
+    buyBudget -= order.amountCents
+    if (order.shares > 0) {
+      fundedOrders.push(order)
+    }
+  }
+
+  let cashCents = portfolio.cashCents
+  for (const order of fundedOrders) {
+    cashCents += order.side === 'sell' ? order.amountCents : -order.amountCents
+  }
+
+  return { orders: fundedOrders, cashCents, totalCents }
+}

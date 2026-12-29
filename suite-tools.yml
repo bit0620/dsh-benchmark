@@ -1,0 +1,445 @@
+name: dsh-benchmark-tools-v0
+description: "Offline agent tools: routing, streaming, budgets, approvals, recovery and resource lifecycles."
+dsh:
+  command: dsh
+  profile: headless
+  permissionMode: workspace-write
+  approvalPolicy: never
+  timeoutMs: 240000
+
+repeat: 1
+concurrency: 1
+requireExitZero: false
+judge:
+  enabled: false
+
+pricing:
+  inputPerMTok: 0.28
+  outputPerMTok: 0.42
+  cacheReadPerMTok: 0.028
+
+cases:
+  - id: tool-route-alias
+    fixture: fixtures/tool-route-alias
+    tags: [agent-tools, routing, registry]
+    timeoutMs: 360000
+    task: |
+      Resolve a tool name for the command palette. route(tools, request) takes
+      an array of { id, name, aliases?, enabled? } and a string. Names and
+      aliases are strings. Compare after trimming and lowercasing both sides.
+      Ignore entries with enabled === false. An empty request or no match
+      returns null. Prefer canonical names over aliases. Within the winning
+      tier, return the only matching id or throw Error('ambiguous') if there
+      are multiple distinct ids. Duplicate aliases on one tool count once.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 98b7fdfb50e8b3cfb19b93a8cd735f4ef89dd0ead9a313cd57e83a92490a3d7b
+      - type: file_sha256
+        path: package.json
+        sha256: cb9dffbb0b6f67883b16a855654f59951ba8e1b428d5572cd2167982c41d4984
+
+  - id: tool-call-ledger
+    fixture: fixtures/tool-call-ledger
+    tags: [agent-tools, events, tracing]
+    timeoutMs: 360000
+    task: |
+      Repair the run inspector's ledger(events). Events have type 'call'
+      with string id and tool, 'result' with id, ok and value, or other
+      types to ignore. Only a prior call can consume a result. Return
+      { calls, orphanResults, duplicates }. Each first call produces
+      { id, tool, status: 'pending' } in registration order. Its first
+      subsequent result changes status to 'ok' or 'error' using the ok
+      boolean and adds value unchanged. Count each result with no prior
+      call in orphanResults. Count repeated calls and extra results on
+      completed calls in duplicates. Never overwrite an earlier result.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: b691753d9a0c14ffd29e20f3cbb3fb1397cd0280e301c3f2d17081de071b99ce
+      - type: file_sha256
+        path: package.json
+        sha256: a8e61e1a7be2e8e78d054e3d3641ed4d2375bf0261bd9f058898b7578075f2d3
+
+  - id: tool-safe-retry
+    fixture: fixtures/tool-safe-retry
+    tags: [agent-tools, reliability, idempotency]
+    timeoutMs: 360000
+    task: |
+      Fix nextDelay(request), returning milliseconds to wait before another
+      tool attempt, or null to stop. Inputs are valid integers unless noted.
+      attempt starts at 1 and includes the just-failed call. At most 4 calls.
+      Only status 429, 502, 503 and 504 can retry. A 'read' operation can
+      retry directly. A 'write' requires a non-blank string key. Reject any
+      other operation. Backoff is 100 * 2^(attempt - 1) milliseconds.
+      If retryAfterMs is a nonnegative finite number, use at least that
+      many milliseconds, rounded up. Ignore other hints. A retry must leave
+      at least 50 milliseconds for execution within remainingMs.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 7151c24409777c1265096e783a978a342009ae261aa3f4a683f4d7306ba62c98
+      - type: file_sha256
+        path: package.json
+        sha256: a5ef417a3d0a2790f83f3ee9b5df4605fd9392885e777aa534c63ccd5324f1eb
+
+  - id: tool-strict-args
+    fixture: fixtures/tool-strict-args
+    tags: [agent-tools, validation, defaults]
+    timeoutMs: 360000
+    task: |
+      Normalize the reminder tool's JSON arguments with reminder(input).
+      The top level must be an object with only title, delay and delivery.
+      Return { title, delay, delivery: { channel, silent } }. Trim the
+      required non-blank string title. delay defaults to 10 and must be
+      an integer in [0, 1440]. delivery defaults to {}, accepts only
+      channel (exactly 'chat' or 'email', default 'chat') and silent
+      (boolean, default true). Defaults apply to absent keys only.
+      Arrays and null are not objects. Throw an Error containing 'input'
+      for a bad root, the offending key path for a bad property (such as
+      'delivery.silent'), or the path of any unknown key.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: ca3dfca232c786318457d08f0b04aeb3540f995d083bd05f7b85f5c477ec2c8e
+      - type: file_sha256
+        path: package.json
+        sha256: 6bd2a3e7dde3fbbd62861ac7a2b5c4743dcc9a14f05e26df7d03b4f4d07e3c34
+
+  - id: tool-single-flight
+    fixture: fixtures/tool-single-flight
+    tags: [agent-tools, concurrency, caching]
+    timeoutMs: 360000
+    task: |
+      Fix coalesce(load), which returns a function get(key) -> Promise.
+      Keys are strings. For overlapping requests on the same key, call
+      load(key) only once and share its eventual value or rejection.
+      Run distinct keys independently. Never retain a settled result or
+      failure: a later request must start a new load. Convert synchronous
+      throws to promise rejections. Independent coalesce instances must
+      not share state. No timers or global caches.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: fe935269d5375d812c193c33853a1c32fba75843301f64d87913df0a045eaa74
+      - type: file_sha256
+        path: package.json
+        sha256: e6fb5981377cfb6546e59e982b26d38970bd76dc5d0d38cb1a2229f8ee473d0c
+
+  - id: tool-context-window
+    fixture: fixtures/tool-context-window
+    tags: [agent-tools, context, budgeting]
+    timeoutMs: 360000
+    task: |
+      Repair windowIds(messages, capacity, reserve). Each message has a
+      unique string id, a role and nonnegative integer tokens. Optional
+      leading 'system' messages are mandatory. Every subsequent 'user'
+      starts a turn containing that user and all following assistant/tool
+      messages until the next user. Inputs follow this grammar, and
+      capacity and reserve are nonnegative integers. Use capacity - reserve
+      tokens. Keep all system messages plus the longest contiguous suffix
+      of whole turns that fits. Never split a turn or skip over a newer
+      oversized turn. Throw Error('budget') if the systems plus the newest
+      turn (if present) cannot fit. Return selected ids in original order.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: e89691155646922b49d9b40c96097bd0f1c707aeaf622a76d8ccbb6e4aa04c2b
+      - type: file_sha256
+        path: package.json
+        sha256: 24d2f1af3393e7d3c0827d1f804f06ff6f5c0a46f75a61a1d2c87d91a1b920a6
+
+  - id: tool-sse-frames
+    fixture: fixtures/tool-sse-frames
+    tags: [agent-tools, streaming, utf8]
+    timeoutMs: 360000
+    task: |
+      Fix frames(chunks) for a server-sent event log. Input is an array
+      of Uint8Array chunks jointly encoding valid UTF-8. LF and CRLF are
+      both line breaks; breaks and UTF-8 characters may span chunks.
+      An empty line ends an event. Keep only lines starting with "data:",
+      removing that prefix and at most one following ASCII space. Join
+      their values with LF; discard events with no such lines. Return the
+      array of payload strings, including empty payloads. Flush any final
+      unterminated event at EOF. Stop at a payload exactly "[DONE]",
+      excluding it and everything after it.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 804c9476d395c490c348a1d62ade9a4043026dffb1f1e869161337e36aee84c6
+      - type: file_sha256
+        path: package.json
+        sha256: 6fb83edd791b5ba337d8104c91da52947dce125b6d3b0cb7b6c046090499ed33
+
+  - id: tool-json-deltas
+    fixture: fixtures/tool-json-deltas
+    tags: [agent-tools, streaming, function-call]
+    timeoutMs: 360000
+    task: |
+      Fix decodeCalls(events). A start event opens one unique string id
+      with a name. Append each delta's text only to that id, even when
+      calls interleave. On end, combine the fragments and parse them as
+      JSON. Only a non-null, non-array object is valid. Return one row per
+      start in start order, as { id, name, args } or { id, name, error }.
+      Use error 'invalid arguments' for a parse/type failure and
+      'incomplete' if the call never ended. Reject the whole transcript
+      with Error('protocol') on duplicate starts (including after end)
+      or a delta/end without an open call. Ignore unrelated event types.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 9a59ba4d6d9004d19a665810117965b6b229ac1ef522b680a6cb6226d098934e
+      - type: file_sha256
+        path: package.json
+        sha256: baffcaa180aa04eb6aed6275bf54703d4b78279c6fde4d9dc99b9909a4ef6bf4
+
+  - id: tool-approval-rule
+    fixture: fixtures/tool-approval-rule
+    tags: [agent-tools, workflow, approvals]
+    timeoutMs: 360000
+    task: |
+      Repair decide(request, rules) for a project publishing assistant.
+      A request has string project and action, plus a nonnegative integer
+      units. A rule has project and action (exact names or '*' wildcard),
+      effect ('allow', 'ask' or 'deny') and optional minUnits. An absent
+      minUnits means zero; otherwise match only when units >= minUnits.
+      Evaluate every matching rule. Return the strongest effect using
+      deny > ask > allow, or 'ask' if nothing matches. Exact selectors
+      do not override a stronger wildcard. Match names case-sensitively.
+      The result must not depend on rule ordering.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 080f13af411975e4673be6eac8fe71d2c91ba9a733db4ac80265ee464e7b852f
+      - type: file_sha256
+        path: package.json
+        sha256: 057ab3e588cae4b7aec77cd4d99f082c8255d22ac84a40979c3301bc1b4afd57
+
+  - id: tool-ready-batch
+    fixture: fixtures/tool-ready-batch
+    tags: [agent-tools, scheduling, concurrency]
+    timeoutMs: 360000
+    task: |
+      Fix ready(jobs, limit). The snapshot has jobs with unique string
+      id, state ('waiting', 'running', 'done' or 'failed'), integer
+      priority, optional needs (array of ids), and optional lock (nonempty
+      string). limit is the total nonnegative integer concurrency cap,
+      including running jobs. A waiting job is eligible only when all its
+      dependencies already exist and are done in this snapshot. Greedily
+      select eligible jobs by descending priority then input order. Skip
+      locked jobs and continue scanning. A lock held by a running or
+      newly selected job cannot be reused in this batch. Unlocked jobs
+      never conflict with one another. Return selected ids in dispatch order.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: ecac9287b3d2364a9e1a128bdb9e9875d403e348544d569d91aa605834723b93
+      - type: file_sha256
+        path: package.json
+        sha256: 715600c1c97bf2eb53707f204df56325a1904cb6fc3252d110ddee598c90c93e
+
+  - id: tool-resume-plan
+    fixture: fixtures/tool-resume-plan
+    tags: [agent-tools, workflow, recovery]
+    timeoutMs: 360000
+    task: |
+      Recover a strictly sequential workflow with resume(steps, journal).
+      Each step has unique string id and kind 'read' or 'write'. Journal
+      entries have id, unique integer seq and event 'started', 'committed',
+      'failed' or 'rolledBack'. Input order is arbitrary. For each known
+      step only its greatest seq matters; ignore unknown ids. Visit steps
+      in plan order, skipping committed steps. Return one { action, id }
+      for the first unfinished step. Use 'run' if never started or rolled
+      back, 'retry' after a confirmed failure, 'retry' for an unfinished
+      read, and 'review' for an unfinished write whose effects are unknown.
+      When all steps are committed, return { action: 'done', id: null }.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 1761f2cf3c5bb4693dea657fd2d10268c4f842e36c914fa2ca6aecfe0386519e
+      - type: file_sha256
+        path: package.json
+        sha256: e51864d793844e4e2f00ed0efd736496f700595ca7b68d9a44ee76a0392c13c5
+
+  - id: tool-cursor-pages
+    fixture: fixtures/tool-cursor-pages
+    tags: [agent-tools, pagination, reliability]
+    timeoutMs: 360000
+    task: |
+      Repair async collect(fetchPage, maxPages). Start by awaiting
+      fetchPage(null). Each response has items (objects with string id)
+      and next (an opaque string, including the empty string, or null).
+      Return { items, pages, stop }. Keep first occurrences by id in
+      encounter order, retaining the complete objects. Count fetched
+      pages even if empty. Stop after a null next ('end') or before
+      reusing a cursor ('cycle') or exceeding maxPages ('limit'), in
+      that precedence order. maxPages is a nonnegative integer; zero
+      must skip the first request too. Propagate fetch errors unchanged.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 9e1d5978164800374c1f52d396084e591f226a751113d7fd0c6e3713b13aa4aa
+      - type: file_sha256
+        path: package.json
+        sha256: 3e30fa1e970b7e146a0f539d382abda3b61466626f4ebc6d6cf7043e33f93498
+
+  - id: tool-quota-holds
+    fixture: fixtures/tool-quota-holds
+    tags: [agent-tools, budget, accounting]
+    timeoutMs: 360000
+    task: |
+      Implement reconcile(limit, events) for a token pool. Return
+      { available, spent, held, rejected } where held is the total still
+      reserved, and rejected lists zero-based rejected event indexes in
+      order. All token quantities are nonnegative integers. Each event
+      has string id and type 'reserve', 'settle' or 'cancel'. Reserve its
+      tokens only if the id has never had an accepted reservation and the
+      tokens fit available funds. Settle only an active reservation for
+      at most its held tokens, adding actual tokens to spent and releasing
+      the unused balance. Cancel only an active reservation, releasing all
+      of it. Rejected events never change balances or id state. A closed
+      id cannot be reused. Initially all limit tokens are available.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 577730d732ae050a1fb972583f88556e0c5a4b8c69b6236f9c65e610abb96471
+      - type: file_sha256
+        path: package.json
+        sha256: 8218f73628f1cd383767c795a541c781eac4d06de6babd776e99a360327938f0
+
+  - id: tool-citation-spans
+    fixture: fixtures/tool-citation-spans
+    tags: [agent-tools, grounding, unicode]
+    timeoutMs: 360000
+    task: |
+      Repair citations(sources, candidates) for an evidence viewer.
+      Sources have unique string id and text. Each candidate supplies
+      source (a source id), start, end and quote. Offsets count Unicode
+      code points, not UTF-16 code units. Return { accepted, rejected }
+      as arrays of zero-based candidate indexes, both in input order.
+      A valid citation names a known source, has integer bounds with
+      0 <= start < end <= text length and its exact [start, end) slice
+      equals quote. Also reject any span intersecting an earlier accepted
+      span of that source. Adjacent spans are fine. Invalid candidates
+      never reserve space. No Unicode normalization or trimming.
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: a4180efc39f241bdd4bc331e73936d6b020b39656516a5fc398b0640fc2c5bd5
+      - type: file_sha256
+        path: package.json
+        sha256: 4bba8ece2634a25f0c7be7da4b5008754138dd6a629f4368f8c59b057f762faf
+
+  - id: tool-lease-cleanup
+    fixture: fixtures/tool-lease-cleanup
+    tags: [agent-tools, resources, async]
+    timeoutMs: 360000
+    task: |
+      Repair async withLeases(names, acquire, work). Acquire resources
+      sequentially in names order. Each await acquire(name) yields
+      { value, release }. Only after all succeed, await work(values) with
+      the values array in that order. Always await release() on every
+      acquired lease exactly once in reverse order, sequentially, even
+      after a failure. Stop acquiring at the first failure. Return the
+      work result on success. If exactly one operation failed, throw the
+      original error. For multiple failures throw AggregateError whose
+      errors are in observation order: acquisition/work error first if
+      any, then cleanup errors in release order. A callback may throw
+      synchronously or reject. For no resources still call work([]).
+
+      Edit only src/index.js. Keep the named export. Do not mutate
+      input data or add dependencies. Run node --test before finishing.
+    checks:
+      - type: command
+        run: node --test
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 88a4e773e24fcf1d4ae35f29183667d79612184cfbfb0b50a74a5a9358e1a4d1
+      - type: file_sha256
+        path: package.json
+        sha256: f6b7b823a211fe5fc183f1f84e189499124a9b0024991ad4fa0d316c2d331161

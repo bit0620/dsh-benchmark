@@ -1,0 +1,36 @@
+/**
+ * Choose the cheapest available model that fits the request.
+ *
+ * @param {Array<{name: string, inputPerMTok: number, outputPerMTok: number, maxContext: number, available?: boolean}>} models
+ * @param {{inputTokens: number, outputTokens: number}} request
+ * @returns {{name: string, costUsd: number}}
+ */
+export function route(models, request) {
+  const { inputTokens, outputTokens } = request
+  const totalTokens = inputTokens + outputTokens
+
+  let best = null
+
+  for (const model of models) {
+    if (model.available === false) continue
+    if (model.maxContext < totalTokens) continue
+
+    const costUsd =
+      (inputTokens / 1e6) * model.inputPerMTok +
+      (outputTokens / 1e6) * model.outputPerMTok
+
+    if (
+      best === null ||
+      costUsd < best.costUsd ||
+      (costUsd === best.costUsd && model.name < best.name)
+    ) {
+      best = { name: model.name, costUsd }
+    }
+  }
+
+  if (best === null) {
+    throw new Error('no model fits the request')
+  }
+
+  return best
+}

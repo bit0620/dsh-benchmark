@@ -1,0 +1,145 @@
+/**
+ * Parse a JSONL usage log.
+ *
+ * Each non-blank line must be a JSON object with:
+ * - non-empty string `id`, `session` and `model`;
+ * - finite, non-negative `inputTokens` and `outputTokens`;
+ * - absent `cacheTokens`, or a finite, non-negative number.
+ *
+ * Lines that are blank are ignored. Lines that fail the rules above are
+ * counted in `skipped` and left out of `events`.
+ *
+ * @param {string} text
+ * @returns {{events: Array<{id: string, session: string, model: string, inputTokens: number, outputTokens: number, cacheTokens?: number}>, skipped: number}}
+ */
+export function parseUsageJsonl(text) {
+  const events = []
+  let skipped = 0
+
+  const lines = String(text).split(/\r?\n/)
+
+  for (const line of lines) {
+    if (line.trim() === '') continue
+
+    let value
+    try {
+      value = JSON.parse(line)
+    } catch {
+      skipped += 1
+      continue
+    }
+
+    if (!isValidEvent(value)) {
+      skipped += 1
+      continue
+    }
+
+    events.push(value)
+  }
+
+  return { events, skipped }
+}
+
+function isNonEmptyString(value) {
+  return typeof value === 'string' && value.length > 0
+}
+
+function isNonNegativeNumber(value) {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0
+}
+
+function isValidEvent(value) {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return false
+  }
+
+  if (
+    !isNonEmptyString(value.id) ||
+    !isNonEmptyString(value.session) ||
+    !isNonEmptyString(value.model)
+  ) {
+    return false
+  }
+
+  if (
+    !isNonNegativeNumber(value.inputTokens) ||
+    !isNonNegativeNumber(value.outputTokens)
+  ) {
+    return false
+  }
+
+  if (value.cacheTokens !== undefined && !isNonNegativeNumber(value.cacheTokens)) {
+    return false
+  }
+
+  return true
+}
+
+/**
+ * Aggregate usage events into a stable per-session report.
+ *
+ * Events are deduplicated by `id` (first occurrence wins). Each session is one
+ * entry; sessions and models are sorted lexicographically. A model entry sums
+ * input/output/cache tokens (absent `cacheTokens` counts as 0), reports the
+ * total, and counts the events that contributed to it. The returned report's
+ * `duplicates` field is the number of events whose id had already been seen.
+ *
+ * @param {Array<{id: string, session: string, model: string, inputTokens: number, outputTokens: number, cacheTokens?: number}>} events
+ * @returns {{sessions: Array<{session: string, models: Array<{model: string, inputTokens: number, outputTokens: number, cacheTokens: number, totalTokens: number, events: number}>}>, duplicates: number}}
+ */
+export function rollup(events) {
+  const seenIds = new Set()
+  let duplicates = 0
+
+  /** @type {Map<string, Map<string, {model: string, inputTokens: number, outputTokens: number, cacheTokens: number, totalTokens: number, events: number}>>} */
+  const sessions = new Map()
+
+  for (const event of events) {
+    if (seenIds.has(event.id)) {
+      duplicates += 1
+      continue
+    }
+    seenIds.add(event.id)
+
+    const cacheTokens = event.cacheTokens === undefined ? 0 : event.cacheTokens
+
+    let models = sessions.get(event.session)
+    if (models === undefined) {
+      models = new Map()
+      sessions.set(event.session, models)
+    }
+
+    let row = models.get(event.model)
+    if (row === undefined) {
+      row = {
+        model: event.model,
+        inputTokens: 0,
+        outputTokens: 0,
+        cacheTokens: 0,
+        totalTokens: 0,
+        events: 0,
+      }
+      models.set(event.model, row)
+    }
+
+    row.inputTokens += event.inputTokens
+    row.outputTokens += event.outputTokens
+    row.cacheTokens += cacheTokens
+    row.totalTokens += event.inputTokens + event.outputTokens + cacheTokens
+    row.events += 1
+  }
+
+  const report = [...sessions.keys()]
+    .sort()
+    .map(session => {
+      const models = sessions.get(session)
+      return {
+        session,
+        models: [...models.keys()]
+          .sort()
+          .map(model => ({ ...models.get(model) })),
+      }
+    })
+
+  return { sessions: report, duplicates }
+}

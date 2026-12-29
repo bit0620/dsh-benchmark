@@ -4,12 +4,35 @@
 import { createHash } from 'node:crypto'
 import { spawn } from 'cross-spawn'
 import { existsSync } from 'node:fs'
+import { createRequire } from 'node:module'
 import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { planSuite, prepareModel } from './suites.mjs'
+import { analysisMarkdown, caseRows, enrich } from './analysis.mjs'
+import { inspectTargets } from './profiles.mjs'
 
 export const PACKAGE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
+
+// dsh-regress exports its main module, but not its bin or package.json.
+// Resolve relative to this package, even when the dependency is hoisted.
+function engine(env) {
+  if (env.DSH_REGRESS_BIN) return env.DSH_REGRESS_BIN
+  const entry = createRequire(import.meta.url).resolve('dsh-regress')
+  return path.join(path.dirname(entry), 'bin', 'dsh-regress.js')
+}
+
+function launch(command, args, options) {
+  const js = /\.[cm]?js$/i.test(command)
+  return spawn(js ? process.execPath : command, js ? [command, ...args] : args, {
+    ...options, windowsHide: true,
+  })
+}
+
+export function startRegress(args, env = process.env) {
+  return launch(engine(env), args, { env, stdio: 'inherit' })
+}
 
 export async function readPackageVersion() {
   const text = await fs.readFile(path.join(PACKAGE_ROOT, 'package.json'), 'utf8')
@@ -18,6 +41,7 @@ export async function readPackageVersion() {
 
 /** Resolve a suite file: the working directory first, then the package. */
 export function resolveSuite(input, cwd = process.cwd()) {
+  if (input === 'all') return 'all'
   const name = input ?? 'suite.yml'
   const fromWorkDir = path.resolve(cwd, name)
   if (existsSync(fromWorkDir)) return fromWorkDir
@@ -73,15 +97,19 @@ export async function runBenchmark(input = {}) {
   const packageVersion = await readPackageVersion()
   const suite = resolveSuite(suiteInput, cwd)
   const modelsFile = resolveModels(modelsInput, cwd)
+  if (repeat != null && (!Number.isSafeInteger(repeat) || repeat < 1)) throw new Error('invalid repeat')
+  if (!Number.isFinite(timeout) || timeout <= 0 || timeout * 60000 > 2147483647) throw new Error('invalid timeout')
+  const example = ['models.example.json', 'models.matrix.example.json'].some(name => modelsFile === path.join(PACKAGE_ROOT, name))
+  if (!dryRun && example) throw new Error('no models.json found or example selected; copy the example to models.json and configure profiles')
+  const plan = await planSuite(suite, PACKAGE_ROOT, caseIds)
+  const models = await loadModels(modelsFile)
+  const repeats = repeat ?? plan.suite.repeat ?? 1
 
   if (dryRun) {
-    await fs.access(suite)
-    const models = await loadModels(modelsFile)
-    const suiteSha256 = await suiteDigest(suite)
     const notes = []
-    if (modelsFile === path.join(PACKAGE_ROOT, 'models.example.json')) {
+    if (example) {
       notes.push(
-        `note: using bundled models.example.json; copy it to ${path.join(cwd, 'models.json')} and edit the profiles`,
+        `note: using bundled ${path.basename(modelsFile)}; copy it to ${path.join(cwd, 'models.json')} and edit the profiles`,
       )
     }
     return {
@@ -89,43 +117,45 @@ export async function runBenchmark(input = {}) {
       suite,
       modelsFile,
       models,
-      suiteSha256,
+      suiteSha256: plan.hash,
+      inputsSha256: plan.inputsHash,
+      tasks: plan.selected.length,
+      checks: plan.selected.reduce((n, item) => n + item.checks.length, 0),
+      plannedAttempts: models.length * plan.selected.length * repeats,
       caseIds: caseIds ?? null,
       notes,
       packageVersion,
     }
   }
 
-  if (modelsFile === path.join(PACKAGE_ROOT, 'models.example.json')) {
-    throw new Error(
-      `no models.json found in ${cwd}; copy ${modelsFile} to ` +
-      `${path.join(cwd, 'models.json')} and edit the profiles, or pass --models <file>`,
-    )
-  }
-
-  const models = await loadModels(modelsFile)
-  const environment = await captureEnvironment(env)
-  const suiteHash = await suiteDigest(suite)
+  const executable = engine(env)
+  const environment = await captureEnvironment(env, executable)
+  const verified = await inspectTargets(models.filter(m => m.expectedModel || m.expectedProvider), env, runProcess)
+  if (verified.length) environment.configuredTargets = verified
+  const suiteHash = plan.hash
   const startedAt = new Date()
-  const runId = startedAt.toISOString().replace(/[-:T]/g, '').slice(0, 14)
+  const runId = startedAt.toISOString().replace(/[-:T.]/g, '').slice(0, 17)
   const summaryDir = outDir ? path.resolve(cwd, outDir) : path.join(cwd, 'results', runId)
   const rawDir = outDir
     ? path.join(summaryDir, 'runs', runId)
     : path.join(cwd, 'results', 'runs', runId)
   await fs.mkdir(summaryDir, { recursive: true })
-  await fs.mkdir(rawDir, { recursive: true })
+  await fs.mkdir(path.dirname(rawDir), { recursive: true })
+  await fs.mkdir(rawDir)
 
   const rows = []
   for (const model of models) {
     if (signal?.aborted) throw new Error('benchmark run aborted')
     const slug = slugify(model.name)
     const modelOutDir = path.join(rawDir, slug)
-    const dshRegress = await captureVersion(env.DSH_REGRESS_BIN ?? 'dsh-regress', env)
+    await fs.mkdir(modelOutDir)
+    const effective = await prepareModel(plan, suite, model, modelOutDir, { ...env, ...model.env })
+    const dshRegress = await captureVersion(executable, env)
     log(`\n▶ ${model.name} (${model.profile ?? 'headless'})`)
 
     const cliArgs = [
       'run',
-      suite,
+      effective,
       '--profile',
       model.profile ?? 'headless',
       '--json',
@@ -138,28 +168,37 @@ export async function runBenchmark(input = {}) {
     ]
 
     const result = await runProcess(
-      env.DSH_REGRESS_BIN ?? 'dsh-regress',
+      executable,
       cliArgs,
       { ...env, ...(model.env ?? {}) },
       timeout * 60 * 1000,
       signal,
     )
+    if (signal?.aborted) throw new Error('benchmark run aborted')
 
     let summary = null
     if (result.exitCode === 0 || result.stdout.trim() !== '') {
       summary = parseJsonSummary(result.stdout)
     }
-    if (!summary) {
+    if (!summary?.gate || !summary?.summary || !summary?.paths?.results || result.timedOut || result.aborted) {
       rows.push({
         model: model.name,
         profile: model.profile ?? 'headless',
         ok: false,
-        error: `dsh-regress failed (exit ${result.exitCode ?? 'null'}): ${truncate(result.stderr, 600)}`,
+        error: result.timedOut ? 'runner-timeout' : result.aborted ? 'cancelled' : 'runner-error',
+        exitCode: result.exitCode,
       })
       log('  ✖ no result')
       continue
     }
 
+    const cases = await readCaseRows(path.join(modelOutDir, 'results.json'))
+    if (cases.length !== plan.selected.length || cases.some((c, i) => c.id !== plan.selected[i].id) ||
+        cases.length !== summary.summary.total || cases.filter(c => c.ok).length !== summary.summary.passed) {
+      rows.push({ model: model.name, profile: model.profile ?? 'headless', ok: false, error: 'invalid-results' })
+      log('  ✖ missing or inconsistent case results')
+      continue
+    }
     rows.push({
       model: model.name,
       profile: model.profile ?? 'headless',
@@ -170,12 +209,13 @@ export async function runBenchmark(input = {}) {
       tokens: summary.summary.usage.totalTokens,
       timeouts: summary.summary.timeouts ?? 0,
       cost: summary.summary.estimatedCostUsd,
+      pricing: model.pricing ?? plan.suite.pricing ?? null,
       durationMs: summary.durationMs,
       failedCases: summary.summary.failedCases,
       flakyCases: summary.summary.flakyCases ?? [],
       runId: summary.runId,
-      report: path.relative(cwd, summary.paths.reportHtml),
-      cases: await readCaseRows(summary.paths.results),
+      report: path.relative(cwd, path.join(modelOutDir, 'report.html')),
+      cases,
       dshRegress,
       envKeys: Object.keys(model.env ?? {}),
     })
@@ -188,8 +228,8 @@ export async function runBenchmark(input = {}) {
   const versions = new Set(rows.map(row => row.dshRegress).filter(value => value && value !== 'unknown'))
   if (versions.size > 1) environment.dshRegressChanged = true
 
-  const suiteHashAfter = await suiteDigest(suite)
-  if (suiteHashAfter !== suiteHash) environment.suiteChangedDuringRun = true
+  const after = await planSuite(suite, PACKAGE_ROOT, caseIds)
+  if (after.hash !== suiteHash || after.inputsHash !== plan.inputsHash) environment.suiteChangedDuringRun = true
 
   const report = {
     benchmark: 'dsh-benchmark',
@@ -198,12 +238,14 @@ export async function runBenchmark(input = {}) {
     environment,
     startedAt: startedAt.toISOString(),
     finishedAt: new Date().toISOString(),
-    suite: path.relative(cwd, suite),
+    suite: plan.all ? 'all' : path.relative(cwd, suite),
     suiteSha256: suiteHash,
-    repeat: repeat ?? 1,
+    inputsSha256: plan.inputsHash,
+    repeat: repeats,
     caseIds: caseIds ?? null,
     rows,
   }
+  enrich(report)
   const resultsPath = path.join(summaryDir, 'results.json')
   await fs.writeFile(resultsPath, `${JSON.stringify(report, null, 2)}\n`)
   const leaderboard = renderLeaderboard(report)
@@ -226,18 +268,42 @@ export async function loadModels(modelsFile) {
   if (!Array.isArray(models) || models.length === 0) {
     throw new Error(`${modelsFile} must contain a non-empty JSON array`)
   }
-  return models.map((model, index) => {
-    if (!model || typeof model !== 'object' || typeof model.name !== 'string') {
+  const slugs = new Set()
+  return Promise.all(models.map(async (model, index) => {
+    if (!model || typeof model !== 'object' || typeof model.name !== 'string' || !model.name.trim() || /[|\r\n]/.test(model.name)) {
       throw new Error(`${modelsFile}[${index}] needs a string name`)
     }
+    const slug = slugify(model.name)
+    if (slugs.has(slug)) throw new Error('duplicate model name or output directory: ' + slug)
+    slugs.add(slug)
+    if (model.profile !== undefined && (typeof model.profile !== 'string' || !model.profile.trim())) throw new Error('invalid profile')
+    for (const key of ['expectedProvider', 'expectedModel']) {
+      if (model[key] !== undefined && (typeof model[key] !== 'string' || !model[key].trim())) throw new Error('invalid ' + key)
+    }
+    if (model.args !== undefined && (!Array.isArray(model.args) || model.args.some(arg => typeof arg !== 'string' ||
+      /^--(case|out|repeat|profile|replay|allow-fail|retry-timeouts|cwd|json|junit)(=|$)/.test(arg)))) throw new Error('invalid or conflicting model arguments')
+    if (model.env !== undefined && (!model.env || typeof model.env !== 'object' || Array.isArray(model.env))) throw new Error('invalid model env')
+    if (model.pricing !== undefined) {
+      const keys = ['inputPerMTok', 'outputPerMTok', 'cacheReadPerMTok']
+      if (!model.pricing || !keys.slice(0, 2).every(k => Object.hasOwn(model.pricing, k)) ||
+          Object.entries(model.pricing).some(([k, v]) => !keys.includes(k) || !Number.isFinite(v) || v < 0)) {
+        throw new Error('invalid model pricing: specify non-negative inputPerMTok and outputPerMTok')
+      }
+    }
+    delete model.patchPath
+    if (model.patch !== undefined) {
+      if (typeof model.patch !== 'string' || !model.patch) throw new Error('invalid DSH patch')
+      model.patchPath = path.resolve(path.dirname(modelsFile), model.patch)
+      await fs.access(model.patchPath)
+    }
     return model
-  })
+  }))
 }
 
-async function captureEnvironment(env) {
+async function captureEnvironment(env, executable) {
   const [dsh, dshRegress] = await Promise.all([
     captureVersion(env.DSH_BIN ?? 'dsh', env),
-    captureVersion(env.DSH_REGRESS_BIN ?? 'dsh-regress', env),
+    captureVersion(executable, env),
   ])
   return {
     node: process.version,
@@ -249,16 +315,15 @@ async function captureEnvironment(env) {
 
 async function captureVersion(command, env) {
   const result = await runProcess(command, ['--version'], env, 30_000)
-  return (result.stdout || result.stderr).trim() || 'unknown'
+  return result.exitCode === 0 ? result.stdout.trim().split(/\r?\n/)[0] || 'unknown' : 'unknown'
 }
 
 export function runProcess(command, args, env, timeoutMs, signal) {
   return new Promise(resolve => {
     let child
     try {
-      child = spawn(command, args, {
+      child = launch(command, args, {
         env,
-        windowsHide: true,
         stdio: ['ignore', 'pipe', 'pipe'],
       })
     } catch (error) {
@@ -269,8 +334,11 @@ export function runProcess(command, args, env, timeoutMs, signal) {
     let stdout = ''
     let stderr = ''
     let settled = false
-    const timer = setTimeout(() => killTree(child), timeoutMs)
-    const onAbort = () => killTree(child)
+    let timedOut = false
+    let aborted = false
+    const timer = setTimeout(() => { timedOut = true; killTree(child) }, timeoutMs)
+    const onAbort = () => { aborted = true; killTree(child) }
+    if (signal?.aborted) onAbort()
     signal?.addEventListener('abort', onAbort, { once: true })
 
     child.stdout.on('data', chunk => {
@@ -287,7 +355,7 @@ export function runProcess(command, args, env, timeoutMs, signal) {
       settled = true
       clearTimeout(timer)
       signal?.removeEventListener('abort', onAbort)
-      resolve({ exitCode, stdout, stderr: stderr + (error ? `\n${error}` : '') })
+      resolve({ exitCode, stdout, timedOut, aborted, stderr: stderr + (error ? `\n${error}` : '') })
     }
 
     function killTree(target) {
@@ -335,34 +403,29 @@ export function renderLeaderboard(report) {
     '| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |',
     '| --- | --- | --- | --- | --- | --- | --- | --- |',
   ]
-  rows.forEach((row, index) => {
+  let rank = 0
+  rows.forEach(row => {
     if (!row.passRate && row.passRate !== 0) {
       lines.push(`| — | ${row.model} | error | — | — | — | — | — |`)
       return
     }
+    const exclude = row.analysis?.complete === false || report.environment?.suiteChangedDuringRun || report.environment?.dshRegressChanged
     lines.push(
-      `| ${index + 1} | ${row.model} | ${row.ok ? 'pass' : 'fail'} | ${row.passed}/${row.total} (${(row.passRate * 100).toFixed(0)}%) | ` +
+      `| ${exclude ? '—' : ++rank} | ${row.model} | ${exclude ? 'excluded' : row.ok ? 'pass' : 'fail'} | ${row.passed}/${row.total} (${(row.passRate * 100).toFixed(1).replace(/\.0$/, '')}%) | ` +
       `${row.timeouts ?? 0} | ${row.tokens ?? '—'} | ${formatDuration(row.durationMs)} | ${row.cost === null || row.cost === undefined ? '—' : `$${row.cost.toFixed(4)}`} |`,
     )
   })
   lines.push('')
-  lines.push('Raw transcripts live under `results/runs/` (gitignored). Commit only this summary and the report path.')
+  if (report.environment?.suiteChangedDuringRun || report.environment?.dshRegressChanged) lines.push('**Inputs or runner changed during the run. Do not compare these rows.**', '')
+  lines.push(analysisMarkdown(report), '')
+  lines.push('Estimated costs use configured prices, not invoices. Keep raw transcripts local under `results/runs/`.')
   return lines.join('\n')
 }
 
 async function readCaseRows(resultsPath) {
   try {
     const detail = JSON.parse(await fs.readFile(resultsPath, 'utf8'))
-    return (detail.cases ?? []).map(item => ({
-      id: item.id,
-      ok: item.ok,
-      skipped: item.skipped,
-      flaky: item.flaky,
-      passRate: item.passRate,
-      durationMs: (item.attempts ?? []).reduce((total, attempt) => total + (attempt.durationMs ?? 0), 0),
-      tokens: (item.attempts ?? []).reduce((total, attempt) => total + (attempt.usage?.totalTokens ?? 0), 0),
-      timeouts: (item.attempts ?? []).filter(attempt => attempt.timedOut).length,
-    }))
+    return caseRows(detail)
   } catch {
     return []
   }
@@ -380,9 +443,6 @@ export function formatDuration(ms) {
 }
 
 function slugify(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'model'
-}
-
-function truncate(value, max) {
-  return value.length > max ? `${value.slice(0, max)}…` : value
+  return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') ||
+    'model-' + createHash('sha256').update(value).digest('hex').slice(0, 10)
 }

@@ -1,0 +1,475 @@
+name: dsh-benchmark-data-v1
+description: "Data engineering and model evaluation. Fifteen isolated, offline repair tasks."
+dsh:
+  command: dsh
+  profile: headless
+  permissionMode: workspace-write
+  approvalPolicy: never
+  timeoutMs: 240000
+
+repeat: 1
+concurrency: 1
+requireExitZero: false
+judge:
+  enabled: false
+
+pricing:
+  inputPerMTok: 0.28
+  outputPerMTok: 0.42
+  cacheReadPerMTok: 0.028
+
+cases:
+  - id: data-event-window
+    fixture: fixtures/data-event-window
+    tags: [data, deduplication, time]
+    timeoutMs: 240000
+    task: |
+      Fix keepEvents(rows, windowMs) in src/index.js.
+
+      An analytics importer receives unsorted rows { id, user, action, ms }.
+      IDs are unique strings. Users and actions are arbitrary strings. Times and
+      windowMs are non-negative integers in milliseconds. Return the IDs to keep
+      in chronological order, using input order to break a tie in time.
+      Keep the first event for each (user, action). Drop subsequent events
+      strictly less than windowMs after the last KEPT event of that pair.
+      A dropped event does not extend the window. A zero window disables drops.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: fc10a7d8559324d5bb846ec6f2e06b8d6738f942b0daa858985122d59f984b81
+      - type: file_sha256
+        path: package.json
+        sha256: 7bdbe0d0e5a4128b5fa5efb9c5ff63764a3b47276c33578ac696cc61b56f3c77
+
+  - id: data-asof-join
+    fixture: fixtures/data-asof-join
+    tags: [data, time, alignment]
+    timeoutMs: 240000
+    task: |
+      Fix lookup(requests, updates, maxAge) in src/index.js.
+
+      Reconstruct the model configuration visible at each request. Requests
+      are { key, at }; updates are { key, at, value }. Keys are strings, values
+      are strings, booleans or numbers, and times and maxAge are non-negative
+      integer seconds. Neither array is sorted. For each request, return the
+      value of the latest update of that key at or before the request, breaking
+      ties in favor of the last update in INPUT order. A value is still valid
+      at age maxAge. Use null for missing or expired values. Return an array in
+      request order, including one entry per duplicate request.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: db247bcdee73adcab442d2a50842ef449014f9a5fdda983f7d76cbabdb412789
+      - type: file_sha256
+        path: package.json
+        sha256: 1e0c3f7ca99306f790c92df97df502da9c47592e2b3ea3fb61efe23db8eded92
+
+  - id: data-sensor-gaps
+    fixture: fixtures/data-sensor-gaps
+    tags: [data, interpolation, missing-values]
+    timeoutMs: 240000
+    task: |
+      Fix fillGaps(rows, maxSpan) in src/index.js.
+
+      A monitoring export contains rows { t, value } in strictly increasing
+      integer seconds. Values are finite numbers or null. Return a new array
+      of values in the same order. For a null run between two ORIGINAL numeric
+      samples (a, x) and (b, y), fill each missing t by linear interpolation
+      x + (y - x) * (t - a) / (b - a) only when b - a <= maxSpan. Otherwise
+      keep the nulls. Never extrapolate. maxSpan is a non-negative integer.
+      Do not round interpolated values.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 4e3d18a496f8184fbeb9b7090372ece015a15eae36802df18c39b273ec633213
+      - type: file_sha256
+        path: package.json
+        sha256: e500587b545b52a529379ec3e85475110b5d02eedc90b801985583bb11f9663c
+
+  - id: data-adjudication
+    fixture: fixtures/data-adjudication
+    tags: [data, annotation, quality]
+    timeoutMs: 240000
+    task: |
+      Fix adjudicate(rows, quorum) in src/index.js.
+
+      Resolve annotations in chronological input order. Each row is
+      { item, rater, label }. IDs and labels are non-empty strings, except
+      null means that rater withdrew their vote. For each item and rater only
+      their last row counts. quorum is a positive integer. Return one object
+      { item, votes, label } per item in order of first appearance, including
+      items with zero remaining votes. votes counts non-withdrawn raters.
+      Use a label only if votes >= quorum AND that label has more than half of
+      those votes. Return null as label otherwise.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 9ae5c2322cd89575ea4e270f52890acaadef1c8732199b66744b9e22793c0abc
+      - type: file_sha256
+        path: package.json
+        sha256: f3d585704b61e18166fa5b4fb4a04cace323f8ba12c3962a8b608673da49b18c
+
+  - id: data-intent-f1
+    fixture: fixtures/data-intent-f1
+    tags: [data, evaluation, classification]
+    timeoutMs: 240000
+    task: |
+      Fix intentF1(labels, examples) in src/index.js.
+
+      Measure a single-label intent classifier. labels is a non-empty array
+      of distinct non-empty strings in reporting order. Examples are
+      { gold, predicted }. gold must be in labels. predicted must be in labels
+      or null for abstention. Throw RangeError for any other value.
+      For each label, TP counts correct predictions of it, FP counts incorrect
+      predictions of it and FN counts its missed gold examples, including
+      abstentions. F1 = 2*TP / (2*TP + FP + FN), or 0 for a zero denominator.
+      Return { perLabel, macro, micro }. perLabel is an array of F1 numbers
+      in reporting order. macro averages ALL these numbers. micro applies the
+      formula once to counts summed over labels. Do not round.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 0538b4708d6267233a3f5329dc0bc383f65707e0e685ebc135e82c014df2fa75
+      - type: file_sha256
+        path: package.json
+        sha256: f9320a706dd8e37d09c22c5d29b1a9a34724688256f12b548843c3f0c553fb33
+
+  - id: data-retrieval-at-k
+    fixture: fixtures/data-retrieval-at-k
+    tags: [data, retrieval, ranking]
+    timeoutMs: 240000
+    task: |
+      Fix retrieval(queries, k) in src/index.js.
+
+      Score retrieval for a RAG system. Each query has { relevant, ranked },
+      arrays of document ID strings. Treat relevant as a set. Exclude queries
+      with no relevant documents and count them in skipped. Inspect the first
+      k ranked slots (k is a positive integer); duplicates occupy slots but a
+      document can contribute to recall only once.
+      Per query, hit is 1 if any relevant document occurs in the prefix, else
+      0. Reciprocal rank is 1 divided by the one-based rank of the first hit
+      or 0 if absent. Recall is distinct relevant hits / distinct relevant IDs.
+      Return { evaluated, skipped, hitRate, mrr, recall }. Average each metric
+      over evaluated queries, weighting them equally. Use zero means when no
+      query is evaluated. Do not round.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 7f87f6bec2673a3b487ba85bea116743a589940e4e36d8be82ebcafaf280f747
+      - type: file_sha256
+        path: package.json
+        sha256: ea0626e56848c3a0d666201b4b3ce2fbbd763d1b46c761716b8685854f155dc2
+
+  - id: data-confidence-bins
+    fixture: fixtures/data-confidence-bins
+    tags: [data, evaluation, calibration]
+    timeoutMs: 240000
+    task: |
+      Fix calibrate(rows, count) in src/index.js.
+
+      Compute calibration of a model's top prediction. Every row is
+      { confidence, correct }. count is a positive integer. Reject non-finite
+      or non-number confidence, confidence outside [0, 1], and non-boolean
+      correct with TypeError. Assign each valid row to bucket
+      min(count - 1, floor(confidence * count)).
+      Return { bins, ece }. bins contains count objects in bucket order:
+      { size, mean, accuracy }, where mean is mean confidence, and accuracy
+      is the proportion correct. Empty bins use null for mean and accuracy.
+      ece sums size * abs(mean - accuracy) over nonempty buckets and divides
+      by the total sample size, or is 0 for no rows. Do not round.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: b0652738cad209b273cf6c648f2f56cf436ccd1d25cdb4afb05fd00ad8fe33ce
+      - type: file_sha256
+        path: package.json
+        sha256: 7b0f17915cb8da5a354965a8cc24e48c137a0ff3c90870f5d881cc455e342130
+
+  - id: data-pass-at-k
+    fixture: fixtures/data-pass-at-k
+    tags: [data, evaluation, sampling]
+    timeoutMs: 240000
+    task: |
+      Fix passAtK(problems, k) in src/index.js.
+
+      A code generation benchmark has one { n, c } record per problem:
+      n completions and c correct ones. Compute the probability that at least
+      one of k completions drawn WITHOUT replacement is correct, then average
+      these probabilities with equal problem weights. Return that number, or
+      null for an empty problem list when k is valid.
+      The exact per-problem formula is 1 - C(n-c,k)/C(n,k), with C(a,k) = 0
+      when a < k. Avoid overflowing factorials. k must be a positive integer
+      even for empty input. Every n and c must be integers with k <= n and
+      0 <= c <= n. Throw RangeError for violations. Valid n is at most 100000.
+      Absolute error tolerance is 1e-10.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 6214a67ca5f6851cca891a58c3858ab032ca91e1cf57699d4f81057c5950e870
+      - type: file_sha256
+        path: package.json
+        sha256: 605e82681d2f06dda71f4a573575dd754c5710cc2a596043d3b9fb2f2ea79731
+
+  - id: data-split-leakage
+    fixture: fixtures/data-split-leakage
+    tags: [data, quality, graph]
+    timeoutMs: 240000
+    task: |
+      Fix findLeaks(rows) in src/index.js.
+
+      Audit a corpus split. Rows contain { id, split, source, fingerprint }.
+      IDs are unique strings; split is "train" or "eval"; source and fingerprint
+      are either nonempty strings or null. Two records are linked when their
+      non-null sources match OR their non-null fingerprints match. A source
+      must never match a fingerprint. Links are transitive, even through many
+      records from just one split.
+      Return only connected groups containing BOTH splits, as arrays of IDs.
+      Within a group preserve input order. Order groups by their first member
+      in the input. Avoid all-pairs comparisons; expect up to 50000 rows.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 12b6ac8e6d4ee2b6d5aed4f63c25f58719e31eb45b0b050aa16e1a41b29f736f
+      - type: file_sha256
+        path: package.json
+        sha256: eb957bd18d31f586822223871a341bbfe07c7c4b29a97288a1acd6ee115ecdb4
+
+  - id: data-annotation-csv
+    fixture: fixtures/data-annotation-csv
+    tags: [data, serialization, parsing]
+    timeoutMs: 240000
+    task: |
+      Fix parseAnnotations(text) in src/index.js.
+
+      An annotation vendor exports comma-separated text. Return an array of
+      rows, each an array of strings. Retain whitespace, empty cells, empty
+      lines (one empty cell), and arbitrary row widths. Accept LF and CRLF row
+      separators. Empty input means no rows. A final separator closes a row
+      without creating an extra one. Strip a single initial U+FEFF if present.
+      A field starting with a double quote is quoted. Keep commas and newlines
+      inside it verbatim, including embedded CRLF. Two consecutive double
+      quotes inside encode one literal quote. Throw SyntaxError for an unclosed
+      quote, a quote in an unquoted field, a bare CR outside quotes, or anything
+      except a comma, row separator or end of input after the closing quote.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 08957474395bc861e766f8927f97a6981b440487f003c94d7bfd0143c80ca3f9
+      - type: file_sha256
+        path: package.json
+        sha256: 0ce105a3473464b310665ef8f63e1e79335ec898423b8cf39cddd52955fb6af5
+
+  - id: data-utf8-spans
+    fixture: fixtures/data-utf8-spans
+    tags: [data, unicode, annotation]
+    timeoutMs: 240000
+    task: |
+      Fix decodeSpans(text, ranges) in src/index.js.
+
+      A labeling service returns half-open UTF-8 BYTE ranges [start, end)
+      as two-element arrays. text is well-formed Unicode. Convert each to
+      { start, end, text } with half-open JavaScript UTF-16 code unit offsets
+      and the exact original substring. No normalization or grapheme grouping.
+      Preserve order, overlapping and repeated ranges. Empty spans are valid.
+      Return null in that slot when either endpoint is not an integer, is
+      out of range, falls inside a Unicode code point, or start > end.
+      Build the index once. Do not encode or scan the whole input per span.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 7061cd0b50e2b8aa2bc8290a0aa6ddd46574aae03c67def15e53eff2b776dd47
+      - type: file_sha256
+        path: package.json
+        sha256: 71c7056cfe7f38dd0f6d13e3619725af4364e26b8a6e2a0d06fabec7d9d5cdc8
+
+  - id: data-latency-slo
+    fixture: fixtures/data-latency-slo
+    tags: [data, observability, percentiles]
+    timeoutMs: 240000
+    task: |
+      Fix latencyReport(rows, budgetMs) in src/index.js.
+
+      Produce a latency report from attempts { model, status, ms }. Models
+      are non-empty strings and status is "ok", "error" or "timeout".
+      Successful attempts must have finite nonnegative numeric ms; throw a
+      TypeError otherwise. Ignore ms for unsuccessful attempts.
+      Return one { model, requests, successes, p50, p95, withinBudget } per
+      model in first-seen order. Count all attempts in requests. Use only
+      successful latencies for percentiles. For p50 and p95 take the value at
+      ONE-based rank ceil(p*n/100) among the n successful times in ascending
+      order, using null when n is zero. withinBudget is the fraction of ALL
+      attempts for the model that succeeded in at most budgetMs. budgetMs is
+      a nonnegative number. Do not round.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: cc3c960442c094fff2469ff02e605296f17c779bea15c469d14f0df7141c7583
+      - type: file_sha256
+        path: package.json
+        sha256: d34dd421cf64a7aba21b5a5620c57b74cbe76205bd844c9f8dcc8d097c579535
+
+  - id: data-sft-mask
+    fixture: fixtures/data-sft-mask
+    tags: [data, sft, preprocessing]
+    timeoutMs: 240000
+    task: |
+      Fix encodeChat(messages, width, eos, pad) in src/index.js.
+
+      Prepare a fixed-width causal training example from messages
+      { role, tokens }. Roles are system, user, assistant or tool. tokens is
+      an array of nonnegative integer IDs. width is a positive integer and
+      eos and pad are nonnegative integer IDs. Pad IDs may also occur in real
+      tokens. After EACH message append exactly one eos, even for empty
+      messages and even if the final token already equals eos.
+      Concatenate messages, keep the last width positions, then pad on the
+      right to width. Return { inputIds, labels, attentionMask }. Use the
+      actual ID as label only for retained assistant positions (including
+      their appended eos), and -100 elsewhere. Do not shift labels. The mask
+      is 1 for retained positions and 0 for padding.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 45491bc8c9efd1bd51937aea48fb0d16ebc12838943d3eda8e05b31f9128fff9
+      - type: file_sha256
+        path: package.json
+        sha256: 18a549c5df5d8ade95b8f975bcd81b8eab397d2b3131417447d3adb3e7f509d6
+
+  - id: data-field-audit
+    fixture: fixtures/data-field-audit
+    tags: [data, quality, schema]
+    timeoutMs: 240000
+    task: |
+      Fix audit(rows, path, expected) in src/index.js.
+
+      Audit a JSON column. rows is an array of JSON values. path is an array
+      of segments. A string segment selects a literal own key of a non-null
+      JSON object (not an array), including keys containing periods. A
+      nonnegative integer segment selects an array element. An absent key,
+      out-of-bounds index or nonmatching container means "missing". Do not
+      coerce strings into indices. An empty path selects the row itself.
+      Return { missing, nulls, wrongType, valid } as counts. Only a selected
+      final null counts as nulls. Otherwise count a selected value as valid
+      when it matches expected ("array", "object", "number", "string" or
+      "boolean"), and as wrongType when it does not. Arrays are not objects.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 140bf967dc1807161aeb31a2a92c24b3cf710bbf1b218170c676ec7af37cd561
+      - type: file_sha256
+        path: package.json
+        sha256: bb7cc7816f2cbc9a9e4dc216a6653eedf4a056b49254ce13405a4cd7aaa7ff0f
+
+  - id: data-rouge-l
+    fixture: fixtures/data-rouge-l
+    tags: [data, evaluation, sequence]
+    timeoutMs: 240000
+    task: |
+      Fix bestRougeL(candidate, references) in src/index.js.
+
+      Score a summarizer against multiple human references. The inputs are
+      pre-tokenized arrays of strings. candidate is a single token sequence;
+      references is an array of token sequences. Match tokens literally.
+      For each reference let L be the length of the longest common subsequence
+      with candidate. Matches must keep order on both sides but can skip tokens
+      and cannot reuse positions. Score = 2*L/(candidate.length + ref.length).
+      If both are empty, define the score as 0. Return { index, score } for the
+      best reference using its zero-based index, taking the earliest index on
+      ties. When no references are given return { index: null, score: 0 }.
+      Do not round. Each sequence has at most 1000 tokens.
+
+      Do not mutate the inputs. Only edit src/index.js. Use Node built-ins
+      only and make node --test pass.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 376ada0d8ef71585b1c83ee8dd99cf1db72aa624e5372a397ddac5102154442e
+      - type: file_sha256
+        path: package.json
+        sha256: fddd7a90a3e2aee4e40961ca2df90ea277d944cfed46e949888f5f739ab7b022

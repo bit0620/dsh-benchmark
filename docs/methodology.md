@@ -1,5 +1,7 @@
 # Methodology and limitations / 方法与局限
 
+The [0.5.0 protocol](benchmark-v0.5.md) covers six packs, offline controls, comparison requirements and limits of the case-level Wilson intervals. Historical results below refer only to the named packs.
+
 ## What is measured
 
 Each case runs a real `dsh --profile <profile> --json` process in a fresh workspace copied from a fixture. Deterministic checks then decide pass/fail: commands, files, JSON values, regexes, and SHA-256 pins. There is no judge in v0.1.

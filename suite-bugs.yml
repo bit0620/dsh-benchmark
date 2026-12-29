@@ -1,0 +1,170 @@
+name: dsh-benchmark-bugs-v0
+description: "Independent Node.js reproductions of five historical GitHub bugs. See docs/bugs.md for provenance and scope."
+dsh:
+  command: dsh
+  profile: headless
+  permissionMode: workspace-write
+  approvalPolicy: never
+  timeoutMs: 240000
+
+repeat: 1
+concurrency: 1
+requireExitZero: false
+judge:
+  enabled: false
+
+pricing:
+  inputPerMTok: 0.28
+  outputPerMTok: 0.42
+  cacheReadPerMTok: 0.028
+
+cases:
+  - id: bug-ray-batcher
+    fixture: fixtures/bug-ray-batcher
+    tags: [github-bug, batching, validation]
+    timeoutMs: 360000
+    task: |
+      The data pipeline silently drops rows when a caller asks for zero
+      or negative batch sizes. Fix the two constructors in src/index.js.
+      Reject invalid batchSize before checking the shuffle buffer or reading
+      rows. Expect a positive safe integer with no coercion and throw
+      RangeError("batchSize must be a positive safe integer") otherwise.
+      A missing or null size must retain its old meaning: null in Batcher,
+      TypeError("shuffle needs batchSize") in ShufflingBatcher.
+      Keep split() behavior for valid inputs (including an empty block and
+      a short final batch). Keep the buffer validation and rounding rules.
+
+      Run node --test. Change only src/index.js. Keep the public API.
+      Do not change the tests or package.json or add dependencies.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: f2a4c6c4a224d4301d7c42f1c5c990b31c42d785d597845441ff820078ab70ca
+      - type: file_sha256
+        path: package.json
+        sha256: 8417fa5328bc974415a3ff797e395a44796dcbec178fb3409ce42b4ffd575854
+
+  - id: bug-opik-objective
+    fixture: fixtures/bug-opik-objective
+    tags: [github-bug, evaluation, ranking]
+    timeoutMs: 360000
+    task: |
+      A completion wins because of a diagnostic score. Fix choose() and
+      chooseWithEvaluator() in src/index.js. Each candidate has an id (string
+      or null) and scores (a finite number or an array of { name, value }
+      with finite numeric values). Use a scalar directly. For a list use
+      the first exact match to metricName, or 0 when missing. Keep negative
+      scores. Return { id, score } for the highest objective, first in input
+      order on ties, or null for no candidates.
+      The async path must await evaluate(id) once per non-null ID row in
+      order and use its scores instead of cached ones. Null IDs use the
+      cache. Propagate evaluator errors immediately without retry or fallback.
+      Both paths must use identical ranking and leave inputs unchanged.
+
+      Run node --test. Change only src/index.js. Keep the public API.
+      Do not change the tests or package.json or add dependencies.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: 65cdc3991ba3a69b570f6f3b644a7776c6f07eb40acba9b3ebbf23c51fe3448b
+      - type: file_sha256
+        path: package.json
+        sha256: d502b55ea5c70be18367f8233c63df2ec5b6b8aad2fe89ae0cf32e7654159372
+
+  - id: bug-opik-verdict
+    fixture: fixtures/bug-opik-verdict
+    tags: [github-bug, evaluation, parsing]
+    timeoutMs: 360000
+    task: |
+      We receive free-form judge replies. Unreadable replies currently inflate
+      the score. Fix readVote(value) and summarizeVotes(values) in src/index.js.
+      readVote returns lowercase yes or no only for a leading verdict word,
+      ignoring case. Non-strings return null. Skip a prefix consisting only
+      of whitespace, asterisks, underscores, backticks, ASCII single or double
+      quotes and curly quotes (“ ” ‘ ’). The next word must be yes or no.
+      Require exactly as many underscores immediately after the word as
+      in the skipped prefix. The next character must not be a Unicode letter,
+      number or underscore. Ignore any remaining explanation. Otherwise
+      return null.
+      summarizeVotes returns { yes, readable, share, ignored }. Count only
+      readable votes, divide yes by readable, and return the first 20 ignored
+      positions (1-based) in order. Never include raw messages. If none
+      are readable, throw Error("no readable verdicts"). Keep inputs intact.
+
+      Run node --test. Change only src/index.js. Keep the public API.
+      Do not change the tests or package.json or add dependencies.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: d3ae7f4a14becac49b17e4e3825aff40a89c34cddb5e4c8d43421bd8489d9c05
+      - type: file_sha256
+        path: package.json
+        sha256: 94b48f8fa843b2ac10a065bed9b3813e9c512e136788f2d6a8e0eb461d89681d
+
+  - id: bug-opik-stream
+    fixture: fixtures/bug-opik-stream
+    tags: [github-bug, streaming, observability]
+    timeoutMs: 360000
+    task: |
+      Our telemetry loses model information if the first streaming chunk
+      contains only an annotation. Fix summarizeStream(chunks) in src/index.js.
+      Take the first valid id, model, created and system_fingerprint independently.
+      String fields must be non-blank strings (retain the original spelling).
+      created must be a positive safe integer. Missing values remain null.
+      Concatenate choices[0].delta.content strings in arrival order, ignoring
+      absent or null content and other choices. Keep totalTokens as the last
+      non-null usage.total_tokens (zero is valid), not a sum. Retain the exact
+      output shape, do not modify any input, and support empty streams.
+
+      Run node --test. Change only src/index.js. Keep the public API.
+      Do not change the tests or package.json or add dependencies.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: cc4da3d25485cbeee760df781bc8f8300b539dde858030fa5395f75f29a7eed6
+      - type: file_sha256
+        path: package.json
+        sha256: 76c989e39b44d2ec677745081638ae694b03c34a7a0d1b2f29fa24da01e5509b
+
+  - id: bug-inbox-schema
+    fixture: fixtures/bug-inbox-schema
+    tags: [github-bug, tooling, schemas]
+    timeoutMs: 360000
+    task: |
+      The tool host rejects valid responses after our storage upgrade.
+      Update only the outputs object and its schema helpers in src/index.js.
+      All objects must stay closed (additionalProperties: false). Keep all
+      existing fields and their types. Use standard type/properties/required
+      and array items. Exactly these additional fields are allowed:
+      - reading_import: feedsImported and rulesImported, required integers.
+      - reading_stats: activity and readActivity, required arrays of closed
+        objects with required date (string) and count (integer).
+      - reading_feeds: each feed may additionally include unread (integer)
+        and addedAt (string). Each is optional so old feed rows still work.
+      All top-level fields must be required. Do not add tools or relax the
+      existing constraints.
+
+      Run node --test. Change only src/index.js. Keep the public API.
+      Do not change the tests or package.json or add dependencies.
+    checks:
+      - type: command
+        run: node --test test/index.test.js
+        expectExit: 0
+      - type: file_sha256
+        path: test/index.test.js
+        sha256: cc6c77991190ddea8a3b4636c6a62bd1206b42aef5b90e7dca408f6f38f42756
+      - type: file_sha256
+        path: package.json
+        sha256: 774ed85d279dff86f0fe44f1eff6b2b93393676ab1b8f6421d3dc0a8df235fef

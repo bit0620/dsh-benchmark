@@ -1,0 +1,38 @@
+import fs from 'node:fs/promises'
+
+export class TaskStore {
+  constructor(file) {
+    this.file = file
+  }
+
+  async list() {
+    try {
+      const value = JSON.parse(await fs.readFile(this.file, 'utf8'))
+      return Array.isArray(value) ? value : []
+    } catch {
+      return []
+    }
+  }
+
+  async save(tasks) {
+    await fs.writeFile(this.file, `${JSON.stringify(tasks, null, 2)}\n`, 'utf8')
+  }
+
+  async add(text, tags = []) {
+    const tasks = await this.list()
+    const nextId = tasks.length === 0 ? 1 : Math.max(...tasks.map(task => task.id)) + 1
+    const task = { id: nextId, text, done: false, tags }
+    tasks.push(task)
+    await this.save(tasks)
+    return task
+  }
+
+  async done(id) {
+    const tasks = await this.list()
+    const task = tasks.find(task => Number(task.id) === id)
+    if (!task) return null
+    task.done = true
+    await this.save(tasks)
+    return task
+  }
+}

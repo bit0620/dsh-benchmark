@@ -1,0 +1,31 @@
+/** DSH plugin that registers the `word_count` tool. */
+export const name = 'word-count-plugin'
+
+/**
+ * Register the `word_count` tool with the host tool registry.
+ * @param ctx - context providing the tool registry.
+ */
+export function apply(ctx) {
+  ctx.tools.register({
+    name: 'word_count',
+    description: 'Count whitespace-separated words and total characters in a string.',
+    parameters: {
+      type: 'object',
+      properties: {
+        text: {
+          type: 'string',
+          description: 'Text to count.',
+        },
+      },
+      required: ['text'],
+    },
+    execute(args) {
+      const text = args.text
+      const trimmed = text.trim()
+      return {
+        words: trimmed === '' ? 0 : trimmed.split(/\s+/).length,
+        characters: text.length,
+      }
+    },
+  })
+}

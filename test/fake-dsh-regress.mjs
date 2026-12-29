@@ -16,6 +16,7 @@ const outDir = outIndex >= 0 ? args[outIndex + 1] : process.cwd()
 fs.mkdirSync(outDir, { recursive: true })
 
 const failCase = process.env.FAKE_REGRESS_FAIL === '1'
+const runId = 'fake-' + path.basename(outDir)
 const resultsPath = path.join(outDir, 'results.json')
 const reportPath = path.join(outDir, 'report.html')
 
@@ -23,19 +24,22 @@ fs.writeFileSync(reportPath, '<html></html>\n')
 fs.writeFileSync(
   resultsPath,
   `${JSON.stringify({
+    runId,
+    summary: { usage: { totalTokens: 300 } },
+    gate: { ok: !failCase },
     cases: [
       {
         id: 'hello',
         ok: !failCase,
         passRate: failCase ? 0 : 1,
-        attempts: [{ durationMs: 1200, usage: { totalTokens: 300 }, timedOut: false }],
+        attempts: [{ ok: !failCase, checks: [{ type: 'command', ok: !failCase }], durationMs: 1200, usage: { totalTokens: 300 }, timedOut: false }],
       },
     ],
   }, null, 2)}\n`,
 )
 
 process.stdout.write(`${JSON.stringify({
-  runId: 'fake-run',
+  runId,
   gate: { ok: !failCase, reasons: failCase ? ['hello failed'] : [] },
   summary: {
     total: 1,

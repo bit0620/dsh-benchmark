@@ -11,7 +11,7 @@ export function apply(ctx) {
   ctx.tools.register({
     name: 'benchmark_run',
     description:
-      'Run the DSH Benchmark suites (starter, long, hard) against a model matrix of DSH profiles ' +
+      'Run the DSH Benchmark suites (starter, long, hard, bugs, data, tools) against a model matrix of DSH profiles ' +
       'through dsh-regress, using real `dsh --profile headless` sessions and deterministic checks. ' +
       'Writes results.json and leaderboard.md under results/<runId>/. Returns per-model pass counts, ' +
       'tokens, timeouts, failed cases and the report paths.',
@@ -25,7 +25,7 @@ export function apply(ctx) {
         },
         suite: {
           type: 'string',
-          description: 'Suite file: suite.yml (8 tasks), suite-long.yml (2), suite-hard.yml (5), or a path.',
+          description: 'Suite file, e.g. suite-bugs.yml (5), suite-data.yml (15), suite-tools.yml (15), or all for 50 tasks.',
         },
         models: {
           type: 'string',
@@ -65,6 +65,9 @@ export function apply(ctx) {
           suiteSha256: { type: 'string' },
           resultsPath: { type: 'string' },
           leaderboardPath: { type: 'string' },
+          tasks: { type: 'integer' },
+          checks: { type: 'integer' },
+          plannedAttempts: { type: 'integer' },
           models: {
             type: 'array',
             items: {
@@ -128,6 +131,9 @@ export function apply(ctx) {
           dryRun: true,
           suite: result.suite,
           suiteSha256: result.suiteSha256,
+          tasks: result.tasks,
+          checks: result.checks,
+          plannedAttempts: result.plannedAttempts,
           models: result.models.map(model => ({
             model: model.name,
             profile: model.profile ?? 'headless',
@@ -155,6 +161,7 @@ export function apply(ctx) {
           failedCases: row.failedCases ?? [],
           flakyCases: row.flakyCases ?? [],
           report: row.report,
+          analysis: row.analysis,
           error: row.error,
         })),
       }
@@ -165,7 +172,7 @@ export function apply(ctx) {
 function renderSummary(value) {
   const lines = [`dsh-benchmark: ${value.suite}`]
   if (value.dryRun) {
-    lines.push(`dry run · ${value.models.length} model(s) · suite sha256 ${value.suiteSha256 ?? 'unknown'}`)
+    lines.push(`dry run · ${value.models.length} model(s) · ${value.tasks} tasks · ${value.plannedAttempts} planned attempts · suite sha256 ${value.suiteSha256 ?? 'unknown'}`)
     for (const model of value.models) lines.push(`- ${model.model} (${model.profile})`)
     return lines.join('\n')
   }
@@ -180,6 +187,8 @@ function renderSummary(value) {
     )
     if (row.failedCases?.length) lines.push(`  failed: ${row.failedCases.join(', ')}`)
     if (row.flakyCases?.length) lines.push(`  flaky: ${row.flakyCases.join(', ')}`)
+    if (row.analysis?.samples) lines.push(`  samples: ${row.analysis.passedSamples}/${row.analysis.samples}`)
+    for (const [reason, n] of Object.entries(row.analysis?.failures ?? {})) lines.push('  ' + reason + ': ' + n)
   }
   lines.push(`results: ${value.resultsPath}`)
   lines.push(`leaderboard: ${value.leaderboardPath}`)

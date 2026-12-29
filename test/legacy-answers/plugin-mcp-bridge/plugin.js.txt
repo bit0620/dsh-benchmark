@@ -1,0 +1,29 @@
+import { createMcpClient } from './bridge.js'
+
+/**
+ * Register the fixture plugin tool.
+ */
+export function apply(ctx, options) {
+  ctx.tools.register({
+    name: 'mcp_echo',
+    description: 'Echo text through a local MCP server',
+    parameters: {
+      type: 'object',
+      properties: {
+        text: { type: 'string' },
+      },
+      required: ['text'],
+    },
+    async execute({ text }) {
+      const client = await createMcpClient(options)
+      try {
+        const result = await client.callTool('echo_text', { text })
+        const content = Array.isArray(result?.content) ? result.content : []
+        const textItem = content.find(item => item?.type === 'text')
+        return textItem ? textItem.text : ''
+      } finally {
+        await client.close()
+      }
+    },
+  })
+}

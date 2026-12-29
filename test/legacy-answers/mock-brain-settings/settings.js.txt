@@ -1,0 +1,64 @@
+/**
+ * Build canonical BRAIN-style simulation settings from a mock catalog.
+ *
+ * Validation happens in a fixed order so callers get the most specific
+ * error first. Requested values are never mutated; defaults are resolved
+ * into local variables.
+ *
+ * @param {{datasetId: string, region: string, universe: string, delay: number, neutralization?: string, decay?: number, truncation?: number}} request
+ * @param {{regions: Record<string, {universes: string[], delays: number[]}>, datasets: Array<{id: string, regions: string[], delays: number[], fields: string[]}>}} catalog
+ * @returns {{datasetId: string, region: string, universe: string, delay: number, neutralization: string, decay: number, truncation: number, fields: string[]}}
+ */
+export function buildSettings(request, catalog) {
+  const { datasetId, region, universe, delay } = request
+
+  const regionConfig = catalog.regions[region]
+  if (!regionConfig) {
+    throw new Error(`unknown region: ${region}`)
+  }
+
+  const dataset = catalog.datasets.find((candidate) => candidate.id === datasetId)
+  if (!dataset) {
+    throw new Error(`unknown dataset: ${datasetId}`)
+  }
+
+  if (!dataset.regions.includes(region)) {
+    throw new Error(`dataset not available in region: ${datasetId} in ${region}`)
+  }
+
+  if (!regionConfig.universes.includes(universe)) {
+    throw new Error(`unsupported universe: ${universe} in ${region}`)
+  }
+
+  if (!regionConfig.delays.includes(delay) || !dataset.delays.includes(delay)) {
+    throw new Error(`unsupported delay: ${delay}`)
+  }
+
+  const neutralization = request.neutralization ?? (region === 'USA' ? 'INDUSTRY' : 'SUBINDUSTRY')
+  const decay = request.decay ?? 4
+  const truncation = request.truncation ?? 0.08
+
+  const allowedNeutralizations = ['NONE', 'INDUSTRY', 'SUBINDUSTRY', 'SECTOR']
+  if (!allowedNeutralizations.includes(neutralization)) {
+    throw new Error(`invalid neutralization: ${neutralization}`)
+  }
+
+  if (!Number.isInteger(decay) || decay < 0) {
+    throw new Error(`invalid decay: ${decay}`)
+  }
+
+  if (typeof truncation !== 'number' || !Number.isFinite(truncation) || truncation <= 0 || truncation > 0.5) {
+    throw new Error(`invalid truncation: ${truncation}`)
+  }
+
+  return {
+    datasetId,
+    region,
+    universe,
+    delay,
+    neutralization,
+    decay,
+    truncation,
+    fields: [...dataset.fields].sort(),
+  }
+}

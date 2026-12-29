@@ -1,0 +1,5 @@
+{
+  "name": "data-latency-slo",
+  "private": true,
+  "type": "module"
+}

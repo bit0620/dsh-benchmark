@@ -1,0 +1,5 @@
+{
+  "name": "tool-strict-args",
+  "private": true,
+  "type": "module"
+}

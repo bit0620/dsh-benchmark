@@ -1,32 +1,21 @@
 #!/usr/bin/env node
 /**
- * Validate suite.yml against the fixtures it points at.
- *
- * Default mode:
- * - every case id is unique and every declared fixture exists;
- * - every check has the fields dsh-regress requires;
- * - every pinned `file_sha256` matches the fixture file (CRLF is normalized
- *   to LF unless `raw: true`, matching dsh-regress 0.1.6).
- *
- * `--run` also copies each fixture to `.tmp-validate/`, runs `node --test`,
- * and requires the untouched fixture to fail. A task whose tests already pass
- * cannot discriminate between a correct and a lazy attempt.
+ * Static checks run without invoking any fixture code. --run executes local
+ * Node tests in fresh copies. --solutions additionally replaces src/index.js
+ * in a second copy with the matching repository-only reference implementation.
  */
-import { spawn } from 'node:child_process'
+import { execFile } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { existsSync, readFileSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
 import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import { parse as parseYaml } from 'yaml'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
-const args = process.argv.slice(2)
-const runFixtures = args.includes('--run')
-const keep = args.includes('--keep')
-const suiteArg = args.find(arg => !arg.startsWith('--')) ?? 'suite.yml'
-const suitePath = path.resolve(root, suiteArg)
+const exec = promisify(execFile)
 const tempRoot = path.join(root, '.tmp-validate')
 
 const CHECK_TYPES = new Set([
@@ -41,22 +30,18 @@ const CHECK_TYPES = new Set([
   'judge',
 ])
 
-const errors = []
-const warnings = []
-
 function fail(message) {
-  errors.push(message)
+  throw new Error(message)
 }
 
 function warn(message) {
-  warnings.push(message)
+  process.stdout.write(`warn: ${message}\n`)
 }
 
 function resolveInside(base, relative, label) {
   const target = path.resolve(base, relative)
   if (target !== base && !target.startsWith(base + path.sep)) {
     fail(`${label}: path escapes the fixture directory: ${relative}`)
-    return null
   }
   return target
 }
@@ -68,248 +53,201 @@ function digest(content, raw) {
   return createHash('sha256').update(bytes).digest('hex')
 }
 
-async function loadSuite() {
-  if (!existsSync(suitePath)) {
-    fail(`suite not found: ${suitePath}`)
-    return null
-  }
-  const text = await fs.readFile(suitePath, 'utf8')
-  try {
-    return parseYaml(text)
-  } catch (error) {
-    fail(`suite is not valid YAML: ${error.message}`)
-    return null
+function checkHash(fixtureDir, check, label) {
+  const file = resolveInside(fixtureDir, check.path, label)
+  if (!existsSync(file)) fail(`${label}: pinned file does not exist in fixture: ${check.path}`)
+  const actual = digest(readFileSync(file), check.raw)
+  if (actual !== check.sha256) {
+    fail(`${label}: sha256 mismatch for ${check.path}: expected ${check.sha256}, actual ${actual}`)
   }
 }
 
-function validateCase(testCase, index, fixtureCache) {
+function validateCase(testCase, index, solutions) {
   const label = `case[${index}]${testCase?.id ? ` (${testCase.id})` : ''}`
-  if (!testCase || typeof testCase !== 'object') {
-    fail(`${label}: not an object`)
-    return
+  if (!testCase || typeof testCase !== 'object') fail(`${label}: not an object`)
+  const { id, task, fixture, timeoutMs, tags, checks } = testCase
+  if (typeof id !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(id)) {
+    fail(`${label}: invalid case id`)
   }
-  if (typeof testCase.id !== 'string' || testCase.id.trim() === '') {
-    fail(`${label}: missing string id`)
-  }
-  if (typeof testCase.task !== 'string' || testCase.task.trim() === '') {
-    fail(`${label}: missing task prompt`)
-  }
-  if (testCase.timeoutMs !== undefined && (!Number.isInteger(testCase.timeoutMs) || testCase.timeoutMs <= 0)) {
+  if (typeof task !== 'string' || !task.trim()) fail(`${label}: missing task prompt`)
+  if (timeoutMs !== undefined && (!Number.isInteger(timeoutMs) || timeoutMs <= 0)) {
     warn(`${label}: timeoutMs should be a positive integer`)
   }
-  if (testCase.tags !== undefined && (!Array.isArray(testCase.tags) || testCase.tags.some(tag => typeof tag !== 'string'))) {
+  if (tags !== undefined && (!Array.isArray(tags) || tags.some(tag => typeof tag !== 'string'))) {
     warn(`${label}: tags should be an array of strings`)
   }
-  if (!Array.isArray(testCase.checks) || testCase.checks.length === 0) {
-    fail(`${label}: checks must be a non-empty array`)
-    return
-  }
+  if (!Array.isArray(checks) || !checks.length) fail(`${label}: checks must be a non-empty array`)
 
-  let fixtureDir = null
-  if (testCase.fixture !== undefined) {
-    if (typeof testCase.fixture !== 'string' || testCase.fixture.trim() === '') {
-      fail(`${label}: fixture must be a non-empty string`)
-    } else {
-      fixtureDir = resolveInside(root, testCase.fixture, label)
-      if (fixtureDir && !existsSync(fixtureDir)) {
-        fail(`${label}: fixture directory does not exist: ${testCase.fixture}`)
-        fixtureDir = null
-      } else if (fixtureDir) {
-        fixtureCache.set(testCase.id, fixtureDir)
+  let fixtureDir
+  if (fixture !== undefined) {
+    if (typeof fixture !== 'string' || !fixture.trim()) fail(`${label}: fixture must be a non-empty string`)
+    fixtureDir = resolveInside(root, fixture, label)
+    if (fixtureDir === root || !statSync(fixtureDir, { throwIfNoEntry: false })?.isDirectory()) {
+      fail(`${label}: fixture directory does not exist or is the project root: ${fixture}`)
+    }
+  }
+  const pins = checks.filter(check => check?.type === 'file_sha256')
+  const pinnedPaths = new Set(pins.map(pin => pin.path))
+  let testArgs
+  for (const [i, check] of checks.entries()) {
+    const where = `${label} check[${i}]`
+    if (!CHECK_TYPES.has(check?.type)) fail(`${where}: unknown check type ${check?.type}`)
+    if (check.type === 'command') {
+      if (typeof check.run !== 'string' || !check.run.trim()) fail(`${where}: command check needs a run string`)
+      // Only run Node's test runner. Never forward arbitrary suite commands to a shell.
+      const parts = check.run.trim().split(/\s+/)
+      if (parts[0] === 'node' && parts[1] === '--test') {
+        testArgs = parts.slice(2)
+        if (testArgs.some(file => !/^test\/[A-Za-z0-9_-][A-Za-z0-9_.-]*$/.test(file))) {
+          if (solutions) fail(`${where}: only plain test/<filename> arguments are supported`)
+          // Preserve the legacy node --test discovery for custom commands.
+          testArgs = []
+        }
+        if (solutions && (check.expectExit ?? 0) !== 0) fail(`${where}: tests must expect exit 0`)
       }
     }
-  }
-
-  const pinnedPaths = new Set(
-    testCase.checks
-      .filter(check => check?.type === 'file_sha256' && typeof check.path === 'string')
-      .map(check => check.path),
-  )
-
-  testCase.checks.forEach((check, checkIndex) => {
-    const checkLabel = `${label} check[${checkIndex}]`
-    if (!check || typeof check !== 'object' || !CHECK_TYPES.has(check.type)) {
-      fail(`${checkLabel}: unknown check type ${check?.type}`)
-      return
-    }
-    if (check.type === 'command' && (typeof check.run !== 'string' || check.run.trim() === '')) {
-      fail(`${checkLabel}: command check needs a run string`)
+    if (check.type.startsWith('file_') || check.type === 'json') {
+      if (typeof check.path !== 'string' || !check.path.trim()) fail(`${where}: ${check.type} needs a path`)
+      if (fixtureDir) resolveInside(fixtureDir, check.path, where)
     }
     if (check.type === 'file_sha256') {
-      if (typeof check.path !== 'string' || check.path.trim() === '') {
-        fail(`${checkLabel}: file_sha256 needs a path`)
-      }
       if (typeof check.sha256 !== 'string' || !/^[0-9a-f]{64}$/.test(check.sha256)) {
-        fail(`${checkLabel}: sha256 must be 64 lowercase hex characters`)
+        fail(`${where}: sha256 must be 64 lowercase hex characters`)
       }
-      if (!fixtureDir) return
-      const filePath = resolveInside(fixtureDir, check.path, checkLabel)
-      if (!filePath) return
-      if (!existsSync(filePath)) {
-        fail(`${checkLabel}: pinned file does not exist in fixture: ${check.path}`)
-        return
-      }
-      const content = checkContent(filePath, checkLabel)
-      if (!content) return
-      const actual = digest(content, check.raw)
-      if (actual !== check.sha256) {
-        fail(`${checkLabel}: sha256 mismatch for ${check.path}: expected ${check.sha256}, actual ${actual}`)
-      }
+      if (fixtureDir) checkHash(fixtureDir, check, where)
     }
-    if (['file_exists', 'file_contains', 'file_not_contains', 'file_matches'].includes(check.type)) {
-      if (typeof check.path !== 'string' || check.path.trim() === '') {
-        fail(`${checkLabel}: ${check.type} needs a path`)
-        return
-      }
-      if (!fixtureDir) return
-      // The agent may create this file, so only check that the path stays
-      // inside the fixture. `file_sha256` is the pin that must already exist.
-      resolveInside(fixtureDir, check.path, checkLabel)
-    }
-    if (check.type === 'file_contains' && typeof check.text !== 'string') {
-      fail(`${checkLabel}: file_contains needs text`)
-    }
-    if (
-      check.type === 'file_contains' &&
-      typeof check.text === 'string' &&
-      fixtureDir &&
-      pinnedPaths.has(check.path)
-    ) {
-      const target = resolveInside(fixtureDir, check.path, checkLabel)
-      if (target && existsSync(target)) {
-        const content = checkContent(target, checkLabel)
-        if (content && !content.toString('utf8').includes(check.text)) {
-          fail(`${checkLabel}: file_contains text is missing from the pinned fixture file; the check can never pass`)
+    if (check.type === 'file_contains' || check.type === 'file_not_contains') {
+      if (typeof check.text !== 'string') fail(`${where}: ${check.type} needs text`)
+      if (fixtureDir && pinnedPaths.has(check.path) && !check.regex) {
+        const text = readFileSync(resolveInside(fixtureDir, check.path, where), 'utf8')
+        if (text.includes(check.text) !== (check.type === 'file_contains')) {
+          fail(`${where}: ${check.type} conflicts with the pinned fixture file`)
         }
       }
     }
-    if (check.type === 'file_not_contains' && typeof check.text !== 'string') {
-      fail(`${checkLabel}: file_not_contains needs text`)
+    if ((check.type === 'file_matches' || check.type === 'regex') && typeof check.pattern !== 'string') {
+      fail(`${where}: ${check.type} needs pattern`)
     }
-    if (
-      check.type === 'file_not_contains' &&
-      typeof check.text === 'string' &&
-      fixtureDir &&
-      pinnedPaths.has(check.path)
-    ) {
-      const target = resolveInside(fixtureDir, check.path, checkLabel)
-      if (target && existsSync(target)) {
-        const content = checkContent(target, checkLabel)
-        if (content && content.toString('utf8').includes(check.text)) {
-          fail(`${checkLabel}: file_not_contains text already appears in the pinned fixture file; the check can never pass`)
-        }
-      }
+    if (check.type === 'json' && typeof check.pathExpr !== 'string') fail(`${where}: json needs pathExpr`)
+  }
+
+  if (solutions) {
+    if (!fixtureDir || !existsSync(path.join(fixtureDir, 'src/index.js')) || !testArgs) {
+      fail(`${label}: reference checks require src/index.js and a node --test command`)
     }
-    if (check.type === 'file_matches' && typeof check.pattern !== 'string') {
-      fail(`${checkLabel}: file_matches needs pattern`)
+    const tests = testArgs.length ? testArgs : ['test/index.test.js']
+    for (const file of tests) {
+      if (!pinnedPaths.has(file)) fail(`${label}: missing file_sha256 for ${file}`)
     }
-    if (check.type === 'json') {
-      if (typeof check.path !== 'string') fail(`${checkLabel}: json needs a path`)
-      if (typeof check.pathExpr !== 'string') fail(`${checkLabel}: json needs pathExpr`)
-    }
-    if (check.type === 'regex' && typeof check.pattern !== 'string') {
-      fail(`${checkLabel}: regex needs pattern`)
-    }
-  })
+  }
+  return { id, fixtureDir, testArgs, pins, solutions }
 }
 
-function checkContent(filePath, label) {
-  try {
-    return readFileSync(filePath)
-  } catch (error) {
-    fail(`${label}: cannot read ${filePath}: ${error.message}`)
-    return null
-  }
-}
-
-async function main() {
-  const suite = await loadSuite()
-  if (!suite) {
-    for (const warning of warnings) process.stdout.write(`warn: ${warning}\n`)
-    for (const error of errors) process.stderr.write(`error: ${error}\n`)
-    process.exitCode = 1
-    return
-  }
-  if (!Array.isArray(suite.cases) || suite.cases.length === 0) {
-    fail('suite.cases must be a non-empty array')
-    return
-  }
-  if (suite.dsh && suite.dsh.timeoutMs !== undefined && (!Number.isInteger(suite.dsh.timeoutMs) || suite.dsh.timeoutMs <= 0)) {
+export function inspectSuite(name, { solutions = false } = {}) {
+  const suitePath = path.resolve(root, name)
+  if (!existsSync(suitePath)) fail(`suite not found: ${suitePath}`)
+  const suite = parseYaml(readFileSync(suitePath, 'utf8'))
+  if (!Array.isArray(suite?.cases) || !suite.cases.length) fail('suite.cases must be a non-empty array')
+  const timeout = suite.dsh?.timeoutMs
+  if (timeout !== undefined && (!Number.isInteger(timeout) || timeout <= 0)) {
     warn('suite.dsh.timeoutMs should be a positive integer')
   }
-
   const seen = new Set()
-  const fixtureCache = new Map()
-  suite.cases.forEach((testCase, index) => {
-    if (testCase?.id) {
-      if (seen.has(testCase.id)) fail(`duplicate case id: ${testCase.id}`)
-      seen.add(testCase.id)
-    }
-    validateCase(testCase, index, fixtureCache)
+  const cases = suite.cases.map((item, index) => {
+    const result = validateCase(item, index, solutions)
+    if (seen.has(item.id)) fail(`duplicate case id: ${item.id}`)
+    seen.add(item.id)
+    return result
   })
+  return { name, cases, checks: suite.cases.reduce((n, item) => n + item.checks.length, 0) }
+}
 
-  if (runFixtures && errors.length === 0) {
-    await fs.rm(tempRoot, { recursive: true, force: true })
-    for (const [caseId, fixtureDir] of fixtureCache) {
-      const testCase = suite.cases.find(item => item.id === caseId)
-      const hasTestCheck = testCase.checks.some(check =>
-        check.type === 'command' && typeof check.run === 'string' && check.run.includes('node --test'))
-      if (!hasTestCheck) continue
-      const target = path.join(tempRoot, caseId)
-      await fs.cp(fixtureDir, target, { recursive: true })
-      const result = await runNodeTest(target)
-      if (result.exitCode === 0) {
-        fail(`${caseId}: fixture tests already pass; the task cannot discriminate`)
-      } else if (result.timedOut) {
-        fail(`${caseId}: fixture test run timed out`)
-      } else {
-        process.stdout.write(`ok ${caseId}: fixture fails as expected (exit ${result.exitCode})\n`)
-      }
-    }
-    if (!keep) await fs.rm(tempRoot, { recursive: true, force: true })
+async function runNodeTest(cwd, args) {
+  let stdout, code = 0
+  // The validator may itself be invoked by node:test. Treat each fixture
+  // as an independent test run so that it produces its own TAP summary.
+  const env = { ...process.env }
+  delete env.NODE_TEST_CONTEXT
+  try {
+    const child = await exec(process.execPath, ['--test', '--test-reporter=tap', ...args], {
+      cwd, env, timeout: 120_000, windowsHide: true, killSignal: 'SIGKILL',
+    })
+    stdout = child.stdout
+  } catch (error) {
+    // Spawn errors, signals, timeouts and output overflow are never valid failures.
+    if (error.killed || error.signal || error.code !== 1) throw error
+    stdout = error.stdout
+    code = 1
+  }
+  const count = field => Number(stdout.match(new RegExp(`^# ${field} (\\d+)`, 'm'))?.[1])
+  const tests = count('tests')
+  if (!tests) fail('no TAP tests were reported')
+  const assertion = /^\s+code: ['"]?ERR_ASSERTION['"]?\s*$/m.test(stdout)
+  return { code, tests, passed: count('pass'), failed: count('fail'), assertion, detail: stdout.slice(0, 900) }
+}
+
+async function runFixture(item, dir) {
+  const { id, fixtureDir, pins, testArgs, solutions } = item
+  async function attempt(stage, solution) {
+    const cwd = path.join(dir, stage)
+    await fs.cp(fixtureDir, cwd, { recursive: true })
+    if (solution) await fs.copyFile(solution, path.join(cwd, 'src/index.js'))
+    const result = await runNodeTest(cwd, testArgs)
+    for (const pin of pins) checkHash(cwd, pin, stage)
+    return result
   }
 
-  for (const warning of warnings) process.stdout.write(`warn: ${warning}\n`)
-  if (errors.length > 0) {
-    for (const error of errors) process.stderr.write(`error: ${error}\n`)
+  const original = await attempt('original')
+  if (!original.code) fail('fixture tests already pass; the task cannot discriminate')
+  if (!original.failed || (solutions && !original.assertion)) {
+    fail(`expected failing tests${solutions ? ' with ERR_ASSERTION' : ''}\n${original.detail}`)
+  }
+  if (!solutions) {
+    process.stdout.write(`ok ${id}: fixture fails as expected (exit 1)\n`)
+    return 0
+  }
+  const reference = await attempt('reference', path.join(root, 'test/solutions', id + '.js'))
+  if (reference.code || reference.passed !== reference.tests || reference.tests !== original.tests) {
+    fail(`reference must pass all ${original.tests} tests\n${reference.detail}`)
+  }
+  process.stdout.write(`ok ${id}: original failed ${original.failed}/${original.tests}, reference passed ${reference.passed}/${reference.tests}\n`)
+  return reference.passed
+}
+
+export async function checkFixtures(cases, { keep = false } = {}) {
+  const fixtures = cases.filter(item => item.fixtureDir && item.testArgs)
+  for (const item of fixtures) {
+    if (item.solutions && !existsSync(path.join(root, 'test/solutions', item.id + '.js'))) {
+      fail(`missing test/solutions/${item.id}.js. Reference solutions are excluded from the npm package. Run this check from a source checkout.`)
+    }
+  }
+  await fs.mkdir(tempRoot, { recursive: true })
+  const work = await fs.mkdtemp(path.join(tempRoot, 'run-'))
+  let passed = 0
+  try {
+    for (const [index, item] of fixtures.entries()) {
+      try {
+        passed += await runFixture(item, path.join(work, String(index)))
+      } catch (error) {
+        fail(`${item.id}: ${error.message}`)
+      }
+    }
+  } finally {
+    if (keep) process.stdout.write(`kept temporary fixtures at ${work}\n`)
+    else await fs.rm(work, { recursive: true, force: true, maxRetries: 3 })
+  }
+  return { fixtures: fixtures.length, references: fixtures.filter(item => item.solutions).length, passed }
+}
+
+if (process.argv[1] && existsSync(process.argv[1]) && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const args = process.argv.slice(2)
+    const name = args.find(arg => !arg.startsWith('--')) ?? 'suite.yml'
+    const { cases, checks } = inspectSuite(name, { solutions: args.includes('--solutions') })
+    if (args.includes('--run')) await checkFixtures(cases, { keep: args.includes('--keep') })
+    process.stdout.write(`ok ${cases.length} cases, ${checks} checks\n`)
+  } catch (error) {
+    process.stderr.write(`error: ${error.message}\n`)
     process.exitCode = 1
-    return
   }
-  process.stdout.write(`ok ${suite.cases.length} cases, ${suite.cases.reduce((sum, item) => sum + item.checks.length, 0)} checks\n`)
 }
-
-function runNodeTest(cwd) {
-  return new Promise(resolve => {
-    const child = spawn(process.execPath, ['--test'], {
-      cwd,
-      stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true,
-    })
-    let stdout = ''
-    let stderr = ''
-    let settled = false
-    const timer = setTimeout(() => {
-      if (!settled) {
-        child.kill('SIGKILL')
-        settled = true
-        resolve({ exitCode: null, timedOut: true, stdout, stderr })
-      }
-    }, 120_000)
-    child.stdout.on('data', chunk => { stdout += chunk.toString('utf8') })
-    child.stderr.on('data', chunk => { stderr += chunk.toString('utf8') })
-    child.on('error', error => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      resolve({ exitCode: null, timedOut: false, stdout, stderr: stderr + error.message })
-    })
-    child.on('close', code => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      resolve({ exitCode: code, timedOut: false, stdout, stderr })
-    })
-  })
-}
-
-await main()

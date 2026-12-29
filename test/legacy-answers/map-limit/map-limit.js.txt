@@ -1,0 +1,47 @@
+/**
+ * Map an async worker over items with a maximum concurrency.
+ *
+ * Results must preserve input order. The first rejection rejects the returned
+ * promise. `limit` must be a positive integer.
+ */
+export async function mapLimit(items, limit, worker) {
+  if (!Number.isInteger(limit) || limit < 1) {
+    throw new Error('limit must be a positive integer')
+  }
+
+  const results = new Array(items.length)
+  if (items.length === 0) {
+    return results
+  }
+
+  let nextIndex = 0
+  let completed = 0
+  let rejected = false
+
+  return new Promise((resolve, reject) => {
+    const runNext = () => {
+      if (rejected) return
+      if (nextIndex < items.length) {
+        const index = nextIndex++
+        Promise.resolve()
+          .then(() => worker(items[index], index))
+          .then(value => {
+            results[index] = value
+            completed += 1
+            runNext()
+          })
+          .catch(error => {
+            rejected = true
+            reject(error)
+          })
+      } else if (completed === items.length) {
+        resolve(results)
+      }
+    }
+
+    const initial = Math.min(limit, items.length)
+    for (let i = 0; i < initial; i += 1) {
+      runNext()
+    }
+  })
+}

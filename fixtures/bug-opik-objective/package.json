@@ -1,0 +1,8 @@
+{
+  "name": "bug-opik-objective-fixture",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

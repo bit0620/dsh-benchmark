@@ -2,15 +2,33 @@
 
 **中文** | [English](README.en.md)
 
-> **面向 DeepSeek Harness Agent 的开放、可复现基准。** 不是又一个聊天排行榜：任务就是 DSH 用户真正在做的事 —— 修代码、搭插件 bundle、抽取结构化数据。
+> **大模型 Agent 自动化测试与评测平台**。用同一套检查比较模型配置，找出偶发失败，并在修改提示词或工具后复查原来能通过的任务。
 
-[![status](https://img.shields.io/badge/status-v0.4.1%20%C2%B7%2015%20tasks%20%C2%B7%2062%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.5.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#状态)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![dsh](https://img.shields.io/badge/dsh-0.2.x%20%7C%200.3.0--rc.3%2B-1f6feb)](package.json)
 
-## 为什么还要一个 benchmark
+## 一个入口，两种用法
+
+`dsh-benchmark` 负责选题、多模型对比和失败分析。随包安装的 [dsh-regress](https://github.com/bit0620/dsh-regress) 负责隔离执行、自动判分、基线比较和 HTML、JUnit 报告。两个命令使用同一个执行引擎。
+
+克隆仓库后，在根目录运行以下命令。安装完成后这几步都可以离线执行，无需模型密钥。
+
+```sh
+npm ci
+node run.mjs --suite all --models models.matrix.example.json --dry-run
+node run.mjs regress --version
+npm run verify:controls
+```
+
+- **比较不同模型配置**用 `node run.mjs --suite all --models models.json`。请先配置 DSH 和模型，并确认调用预算。
+- **检查自己的工作流**用 `node run.mjs regress init demo` 创建示例，配置 DSH 后用 `node run.mjs regress run demo/eval.yml --junit junit.xml` 执行。安装本版本后可用 `dsh-benchmark` 代替 `node run.mjs`。
+
+**[实测复盘](https://github.com/bit0620/dsh-benchmark/blob/main/results/20261229050306060/pilot.md)** · 三组配置各做两道题，每题两次，12 次通过 11 次。一次修改错误地去掉了必填字段，第二次执行却通过了。该试跑仅覆盖两道题。
+
+## 评测内容
 
 大多数 Agent benchmark 测的是社区并不使用的 harness。那个分数不能告诉你：**你自己的** DSH 配置能不能搭出合法插件、能不能在修 bug 时保住测试文件、能不能输出你要求的 JSON 形状。
 
@@ -24,7 +42,17 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**v0.4.0 已发布到 npm（`npx dsh-benchmark`）；仓库中的 0.4.1 补充 DSH 版本兼容声明，尚未发布 npm。** 0.4.1 让插件可以安装在 DSH 0.3.0-rc.3+（< 0.4.0）上；0.4.0 加了 DSH 插件入口（`benchmark_run` 工具），benchmark 内容与 0.3.1 相同：15 个任务、62 项确定性检查：starter 8、long 2、hard 5。下面的 8-task 结果来自 starter suite 的干净运行（dsh-regress 0.1.11，含 `file_sha256` 和 `plugin-tool-wordcount`）：nova 8/8（25m41s，695,083 tokens）、ds 8/8（20m58s，1,137,375 tokens），0 超时；nova token 少 39%，ds 快 4m43s，`plugin-tool-wordcount` 是 token 差距的主要来源（ds 616k vs nova 120k）。
+**源码 v0.5.0 共 6 个题包、50 道题、167 项确定性检查。** 新增历史缺陷、数据评测与工具工程 35 题，支持自动归类失败、统计波动和同题对比。[运行与复核指南](docs/benchmark-v0.5.md) · [历史缺陷来源](docs/bugs.md)
+
+用源码试算三个模型各跑三次的执行量。此命令不调用在线模型。
+
+~~~sh
+node run.mjs --suite all --models models.matrix.example.json --repeat 3 --dry-run
+~~~
+
+### 早期题包的实测记录
+
+下列数字来自早期版本和较小的题包。原来的三个题包没有改动。单轮 8 题实验使用 dsh-regress 0.1.11，不能用这组成绩代表扩展后的 50 题。
 
 复现性与稳定性：
 
@@ -63,30 +91,30 @@ DSH Benchmark 测真实运行环境：
 | starter | `suite.yml` | 8 | 基础回归；token / 耗时 / 超时对比 |
 | long | `suite-long.yml` | 2 | 多文件、长预算（每 case 10 分钟） |
 | hard | `suite-hard.yml` | 5 | 精确契约：AI infra 聚合、金融整数分/设置校验、评测 XML 序列化、MCP stdio 桥接 |
+| bugs | [suite-bugs.yml](suite-bugs.yml) | 5 | Ray、Opik、阅读箱历史缺陷的简化复现 |
+| data | [suite-data.yml](suite-data.yml) | 15 | 数据质量、标注、评测指标 |
+| tools | [suite-tools.yml](suite-tools.yml) | 15 | 工具调用、重试、并发、流式解析 |
 
 ## 运行
 
-前置：
-
-要求 **DSH 0.2.x 或 0.3.0-rc.3+（< 0.4.0）**。
+在线运行需要 **DSH 0.2.x 或 0.3.0-rc.3+（< 0.4.0）**。
 
 ```sh
-npm install -g @deepseek-ai/dsh dsh-regress
+npm install -g @deepseek-ai/dsh
 ```
 
-安装 benchmark（不想全局安装的话，用 `npx dsh-benchmark` 代替下文所有 `dsh-benchmark` 命令）：
+在仓库根目录执行以下命令，全局安装当前源码版本。运行 `node run.mjs` 时可跳过全局安装。
 
 ```sh
-npm install -g dsh-benchmark
+npm install -g .
 ```
 
 在任意工作目录里运行：`models.json` 和 `results/` 读写当前目录，suite 和 fixtures 默认使用包里自带的。
 
-每个要比较的模型建一个 DSH profile。profile 固定 model、provider 和 harness 设置；`dsh-benchmark` 只透传 `--profile`。先验证 profile，再花 token：
+每个模型可以选择一个独立的 profile，也可在矩阵中指定本地 patch。配置好 models.json 后，在源码仓库中核对模型标识。
 
 ```sh
-dsh --profile headless --dump-config
-dsh --profile headless-kimi --dump-config
+npm run models:check -- models.json
 ```
 
 复制 `models.example.json` 为 `models.json`（直接 `dsh-benchmark --dry-run` 也会提示），改名字和 profile：
@@ -123,7 +151,7 @@ results/
     └── <model>/...
 ```
 
-`results.json` 记录 suite 的 SHA-256、DSH 版本、每个模型运行时的 dsh-regress 版本（中途变化时标记 `dshRegressChanged`）、Node 和平台，以及每个 case 的通过/耗时/token/超时；`--case` 运行记录 `caseIds`，结束时重新哈希 suite 并标记 `suiteChangedDuringRun`；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。两轮对比用 `npm run compare -- results/a/results.json results/b/results.json`（仅仓库内可用；suite hash 不同会拒绝比较）。如果全局 `dsh-regress` 是 `npm link` 到工作区，运行期间不要改它，否则同一轮的两个模型可能用不同代码。字段说明见 [docs/results-format.md](docs/results-format.md)，运行守则见 [docs/operations.md](docs/operations.md)。
+`results.json` 记录 suite 的 SHA-256、DSH 版本、每个模型运行时的 dsh-regress 版本（中途变化时标记 `dshRegressChanged`）、Node 和平台，以及每个 case 的通过/耗时/token/超时；`--case` 运行记录 `caseIds`，结束时重新哈希 suite 并标记 `suiteChangedDuringRun`；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。两轮对比用 `npm run compare -- results/a/results.json results/b/results.json`（仅仓库内可用；suite hash 不同会拒绝比较）。使用 `DSH_REGRESS_BIN` 指定其他执行引擎时，保持该版本不变。字段说明见 [docs/results-format.md](docs/results-format.md)，运行守则见 [docs/operations.md](docs/operations.md)。
 
 改任务或 fixture 后先跑：
 
@@ -145,7 +173,7 @@ dsh plugin --profile web add dsh-benchmark
 
 ## 计分
 
-- **Pass@1** 是主指标。一个 case 在全部确定性检查通过时算通过；headless 非零退出码会记录，但不会让检查已通过的 case 失败。原因：任务已经完成时，沙箱或工具错误仍可能让进程异常退出；检查才是契约。需要退出码的 suite 可以设置 `requireExitZero: true`。
+- **严格任务通过率**按所有重复均通过的题数计算。单次通过率另列。内置题包允许检查全部通过时进程返回非零，超时和中断仍计失败。
 - **Gate** 只有在全部 case 通过时才 pass。一个任务失败就是整轮失败。
 - **Tokens** 和 **耗时** 每个模型单独报告，来自真实 `dsh --json` 流。
 - **成本** 由 suite 的 `pricing` 估算，不是账单。
@@ -182,7 +210,7 @@ dsh plugin --profile web add dsh-benchmark
 
 ## 路线图
 
-- [ ] 30 个任务，覆盖编码、DSH 插件开发、评测、金融工作流、AI infra
+- [x] 50 道题覆盖六个题包
 - [ ] 每晚 CI 跑固定模型集并发布产物
 - [ ] 从 `results/` 生成静态排行榜站点
 - [ ] 污染审查和私有 holdout

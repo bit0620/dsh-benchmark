@@ -1,6 +1,10 @@
 # Task design notes
 
-## Current tasks (v0.1)
+## Task catalogue
+
+The six packs contain 50 tasks. See [historical bug reproductions](docs/bugs.md), [data and evaluation](docs/data-tasks.md), [tool engineering](docs/tool-tasks.md), and the [validation guide](docs/benchmark-v0.5.md). The original 15 tasks keep their suite files and historical results.
+
+## Starter tasks
 
 The notes below cover the eight starter tasks. The long pack is documented in [docs/long-suite.md](docs/long-suite.md) and the hard pack in [docs/hard-suite.md](docs/hard-suite.md).
 

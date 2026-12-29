@@ -1,0 +1,48 @@
+/**
+ * Render a deterministic JUnit XML report.
+ *
+ * @param {{name: string, cases: Array<{name: string, ok: boolean, message?: string, detail?: string}>}} report
+ * @returns {string}
+ */
+const INVALID_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g
+
+const XML_ESCAPES = {
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&apos;',
+}
+
+function escapeXml(value) {
+  return String(value)
+    .replace(INVALID_XML_CHARS, '\uFFFD')
+    .replace(/[&<>"']/g, (char) => XML_ESCAPES[char])
+}
+
+export function renderJUnit(report) {
+  const name = report.name
+  const cases = report.cases ?? []
+  const failures = cases.filter((testCase) => !testCase.ok).length
+
+  const lines = [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    `<testsuite name="${escapeXml(name)}" tests="${cases.length}" failures="${failures}">`,
+  ]
+
+  for (const testCase of cases) {
+    if (testCase.ok) {
+      lines.push(`  <testcase name="${escapeXml(testCase.name)}" classname="${escapeXml(name)}"/>`)
+      continue
+    }
+
+    const message = testCase.message ?? 'failed'
+    const detail = testCase.detail ?? ''
+    lines.push(`  <testcase name="${escapeXml(testCase.name)}" classname="${escapeXml(name)}">`)
+    lines.push(`    <failure message="${escapeXml(message)}">${escapeXml(detail)}</failure>`)
+    lines.push('  </testcase>')
+  }
+
+  lines.push('</testsuite>')
+  return `${lines.join('\n')}\n`
+}

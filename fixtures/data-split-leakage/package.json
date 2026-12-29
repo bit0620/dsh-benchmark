@@ -1,0 +1,5 @@
+{
+  "name": "data-split-leakage",
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,41 @@
+/**
+ * Merge an override into a config object.
+ *
+ * Rules:
+ * - plain objects are merged recursively
+ * - arrays and primitives replace the base value
+ * - an `undefined` override leaves the base value intact
+ */
+function isPlainObject(value) {
+  if (value === null || typeof value !== 'object') return false
+  const proto = Object.getPrototypeOf(value)
+  return proto === Object.prototype || proto === null
+}
+
+export function mergeConfig(base, override) {
+  // An `undefined` override leaves the base value intact.
+  if (override === undefined) return base
+
+  // Arrays and primitives replace the base value; only merge when both sides
+  // are plain objects.
+  if (!isPlainObject(base) || !isPlainObject(override)) return override
+
+  const result = {}
+
+  // Seed the result with the base keys, then apply the override on top so
+  // that the base object is never mutated.
+  for (const key of Object.keys(base)) {
+    result[key] = base[key]
+  }
+
+  for (const key of Object.keys(override)) {
+    const merged = mergeConfig(base[key], override[key])
+    // Keep an explicit `undefined` base value intact, but do not introduce a
+    // key that exists neither in base nor with a defined override value.
+    if (merged !== undefined || key in base) {
+      result[key] = merged
+    }
+  }
+
+  return result
+}

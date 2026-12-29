@@ -1,7 +1,7 @@
 {
   "name": "dsh-benchmark",
-  "version": "0.4.1",
-  "description": "面向 DeepSeek Harness Agent 的开放、可复现 benchmark（中文优先）：修代码、搭插件 bundle、抽取结构化数据。",
+  "version": "0.5.0",
+  "description": "DeepSeek Harness Agent 自动化测试与评测平台，支持模型对比、回归测试和失败分析。",
   "type": "module",
   "main": "./index.js",
   "exports": {
@@ -24,10 +24,14 @@
     "suite.yml",
     "suite-long.yml",
     "suite-hard.yml",
+    "suite-bugs.yml",
+    "suite-data.yml",
+    "suite-tools.yml",
     "fixtures",
     "scripts",
     "docs",
     "models.example.json",
+    "models.matrix.example.json",
     "README.md",
     "README.en.md",
     "LICENSE"
@@ -35,9 +39,12 @@
   "scripts": {
     "bench": "node run.mjs",
     "bench:check": "node run.mjs --dry-run",
+    "models:check": "node scripts/check-models.mjs",
     "test": "node --test test/*.test.js",
-    "validate": "node scripts/validate-suite.mjs --run && node scripts/validate-suite.mjs suite-long.yml --run && node scripts/validate-suite.mjs suite-hard.yml --run",
-    "validate:hashes": "node scripts/validate-suite.mjs",
+    "validate": "node scripts/validate-all.mjs --run",
+    "validate:hashes": "node scripts/validate-all.mjs",
+    "analyze": "node scripts/analyze-run.mjs",
+    "verify:controls": "node test/controls.mjs",
     "compare": "node scripts/compare-runs.mjs",
     "check-links": "node scripts/check-links.mjs"
   },
@@ -63,10 +70,9 @@
     "access": "public",
     "registry": "https://registry.npmjs.org/"
   },
-  "devDependencies": {
-    "yaml": "^2.9.1"
-  },
   "dependencies": {
-    "cross-spawn": "^8.0.0"
+    "cross-spawn": "^7.1.2",
+    "dsh-regress": "0.1.14",
+    "yaml": "^2.9.1"
   }
 }

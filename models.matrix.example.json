@@ -1,0 +1,5 @@
+[
+  { "name": "Model A", "profile": "bench-a" },
+  { "name": "Model B", "profile": "bench-b" },
+  { "name": "Model C", "profile": "bench-c" }
+]

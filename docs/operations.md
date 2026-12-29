@@ -4,6 +4,9 @@ This page is for people producing results, not for first-time users. See the REA
 
 ## Choosing a pack
 
+- [Six-pack protocol](benchmark-v0.5.md) — check model identities with `npm run models:check` and estimate work with `node run.mjs --suite all --dry-run`.
+- `suite-bugs.yml`, `suite-data.yml`, `suite-tools.yml` — reduced real-world failures, data quality and tool implementation tasks.
+
 - `suite.yml` — the 8-task starter pack for a general regression.
 - `suite-long.yml` — multi-file work with a 10-minute per-case budget.
 - `suite-hard.yml` — exact contracts where one edge case fails the case.
@@ -13,12 +16,12 @@ This page is for people producing results, not for first-time users. See the REA
 1. `npm run validate` — hashes and fixture failure modes.
 2. `node run.mjs --dry-run` — suite path, SHA, models and profiles.
 3. Freeze the inputs: do not edit the suite file, `fixtures/`, or the `dsh-regress` code during the run.
-4. If global `dsh-regress` is `npm link`ed to a working tree, check `dsh-regress --version`; the runner records it per row and sets `dshRegressChanged` if it changes.
+4. Check `node run.mjs regress --version`. Both modes use the installed dependency unless you set `DSH_REGRESS_BIN`. The runner records the version per row and sets `dshRegressChanged` if it changes.
 
 ## During a run
 
 - The runner writes raw transcripts under `results/runs/<runId>/` (gitignored) and summaries under `results/<runId>/`.
-- If a model produces no summary, the row records the dsh-regress stderr rather than pretending the model scored zero.
+- If a model produces no summary, the row records an error and exit code. Inspect the local run directory for evidence.
 - A timeout is a failed attempt; checks do not run and `timeouts` increments.
 - The per-model outer timeout is 45 minutes by default; a full repeat-3 8-task run can approach it, so raise it with `--timeout 60` (focused repeats may need 90).
 - The runner re-hashes the suite when it finishes; editing the suite mid-run sets `environment.suiteChangedDuringRun` and the row should not be published as a clean run.

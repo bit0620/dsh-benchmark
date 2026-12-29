@@ -23,7 +23,7 @@ async function fakeBinary(root) {
 
 async function workspace() {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'dsh-benchmark-runner-'))
-  await fs.writeFile(path.join(root, 'suite.yml'), 'name: smoke\ncases: []\n', 'utf8')
+  await fs.writeFile(path.join(root, 'suite.yml'), 'name: smoke\ncases: [{id: hello, task: hello, checks: [{type: file_exists, path: hello}]}]\n', 'utf8')
   await fs.writeFile(
     path.join(root, 'models.json'),
     `${JSON.stringify([{ name: 'fake model', profile: 'headless' }], null, 2)}\n`,

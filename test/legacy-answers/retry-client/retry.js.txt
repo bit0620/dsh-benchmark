@@ -1,0 +1,26 @@
+/**
+ * Retry an async operation up to `attempts` times.
+ *
+ * The operation receives the 1-based attempt number. `sleep` is injectable so
+ * tests do not need to wait in real time. The final failure must be rethrown.
+ */
+export async function retry(operation, options = {}) {
+  const {
+    attempts = 1,
+    baseDelayMs = 0,
+    sleep = async () => {},
+  } = options
+
+  let lastError
+  for (let attempt = 1; attempt <= attempts; attempt++) {
+    try {
+      return await operation(attempt)
+    } catch (error) {
+      lastError = error
+      if (attempt < attempts) {
+        await sleep(baseDelayMs * 2 ** (attempt - 1))
+      }
+    }
+  }
+  throw lastError
+}
