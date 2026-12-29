@@ -5,3 +5,4 @@ models.json
 .tmp-verify/
 .DS_Store
 .tmp-validate/
+holdout/
