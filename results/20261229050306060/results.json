@@ -1,0 +1,151 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.5.0",
+  "runId": "20261229050306060",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26300",
+    "dsh": "0.3.0-rc.4",
+    "dshRegress": "dsh-regress 0.1.14"
+  },
+  "startedAt": "2026-12-29T05:03:06.060Z",
+  "finishedAt": "2026-12-29T05:27:57.232Z",
+  "suite": "suite-bugs.yml",
+  "suiteSha256": "bc9426004c0bf6994976fabf30d566d57c602010f8a16fedffce0969663958a8",
+  "inputsSha256": "7a81b345cbfcaa0ac530fb4ba3e0e6920672af02014f54c45240b841aeb627b9",
+  "repeat": 2,
+  "caseIds": "bug-ray-batcher,bug-inbox-schema",
+  "rows": [
+    {
+      "model": "SenseNova 6.8 Flash Lite",
+      "profile": "headless",
+      "ok": true,
+      "passRate": 1,
+      "passed": 2,
+      "total": 2,
+      "tokens": 554979,
+      "timeouts": 0,
+      "cost": 0.024307836,
+      "durationMs": 598454,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261229050306-d5022f",
+      "report": "results\\runs\\20261229050306060\\sensenova-6-8-flash-lite\\report.html",
+      "cases": [
+        {
+          "id": "bug-ray-batcher",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 258796,
+          "tokens": 245242,
+          "timeouts": 0
+        },
+        {
+          "id": "bug-inbox-schema",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 339524,
+          "tokens": 309737,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.14",
+      "envKeys": []
+    },
+    {
+      "model": "DeepSeek V4.1 Flash (WorkBuddy)",
+      "profile": "headless",
+      "ok": false,
+      "passRate": 0.5,
+      "passed": 1,
+      "total": 2,
+      "tokens": 307463,
+      "timeouts": 0,
+      "cost": 0.009482339999999999,
+      "durationMs": 107705,
+      "failedCases": [
+        "bug-inbox-schema"
+      ],
+      "flakyCases": [
+        "bug-inbox-schema"
+      ],
+      "runId": "20261229051305-b485d4",
+      "report": "results\\runs\\20261229050306060\\deepseek-v4-1-flash-workbuddy\\report.html",
+      "cases": [
+        {
+          "id": "bug-ray-batcher",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 51047,
+          "tokens": 141905,
+          "timeouts": 0
+        },
+        {
+          "id": "bug-inbox-schema",
+          "ok": false,
+          "skipped": false,
+          "flaky": true,
+          "passRate": 0.5,
+          "durationMs": 56465,
+          "tokens": 165558,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.14",
+      "envKeys": []
+    },
+    {
+      "model": "DeepSeek V4.1 Flash Max (Trae)",
+      "profile": "headless",
+      "ok": true,
+      "passRate": 1,
+      "passed": 2,
+      "total": 2,
+      "tokens": 562686,
+      "timeouts": 0,
+      "cost": 0.16494702,
+      "durationMs": 552325,
+      "failedCases": [],
+      "flakyCases": [],
+      "runId": "20261229051454-2f5299",
+      "report": "results\\runs\\20261229050306060\\deepseek-v4-1-flash-max-trae\\report.html",
+      "cases": [
+        {
+          "id": "bug-ray-batcher",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 305006,
+          "tokens": 296876,
+          "timeouts": 0
+        },
+        {
+          "id": "bug-inbox-schema",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 247137,
+          "tokens": 265810,
+          "timeouts": 0
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.14",
+      "envKeys": []
+    },
+    {
+      "model": "GLM 5.3 Flash Trial",
+      "profile": "headless",
+      "ok": false,
+      "error": "runner-error",
+      "exitCode": 1
+    }
+  ]
+}
