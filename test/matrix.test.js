@@ -36,6 +36,18 @@ test('one CLI runs the installed regression engine without a global executable',
   assert.equal(run('--version').stdout.trim(), '0.1.12')
 })
 
+test('packaged checkpoint dry run and gate are available outside the repository', async t => {
+  const cwd = await workspace(t)
+  const invoke = (...args) => spawnSync(process.execPath, [cli, ...args], { cwd, encoding: 'utf8', windowsHide: true })
+  const plan = invoke('checkpoint', '--models', 'models.matrix.example.json', '--dir', 'new', '--dry-run')
+  assert.equal(plan.status, 0, plan.stderr)
+  assert.match(plan.stdout, /150 attempts/)
+  assert.equal(invoke('gate').status, 2)
+  assert.match(invoke('holdout').stderr, /usage:/)
+  assert.match(invoke('dashboard').stderr, /usage:/)
+  assert.deepEqual(await fs.readdir(cwd), [])
+})
+
 test('all is a stable 50-task plan and estimates attempts before starting', async t => {
   const cwd = await workspace(t)
   const input = { suite: 'all', cwd, dryRun: true, repeat: 3, models: examples }
@@ -76,6 +88,41 @@ test('composed suite resolves fixture, patch and rates without modifying origina
   assert.deepEqual(suite.pricing, price)
   assert.equal(plan.suite.dsh.args, undefined)
   assert.equal(suite.cases.find(c => c.id === 'bug-ray-batcher').fixture, path.join(PACKAGE_ROOT, 'fixtures/bug-ray-batcher'))
+})
+
+test('verified model runs reject uninspected overrides only on selected tasks', async t => {
+  const cwd = await workspace(t)
+  const models = path.join(cwd, 'models.json')
+  const file = path.join(cwd, 'suite.yml')
+  const item = { id: 'one', task: 'hello', checks: [{ type: 'file_exists', path: 'out' }] }
+  const cases = [item, { ...item, id: 'two', env: { TARGET: 'other' } }]
+  const run = caseIds => runBenchmark({ cwd, caseIds, dryRun: true })
+  await fs.writeFile(models, JSON.stringify([{ name: 'verified', expectedModel: 'test' }]))
+  for (const dsh of [{ command: 'other' }, { args: ['--patch', 'other.yml'] }, { env: { TARGET: 'other' } }]) {
+    await fs.writeFile(file, JSON.stringify({ dsh, cases }))
+    await assert.rejects(run('one'), /model verification/)
+  }
+  await fs.writeFile(file, JSON.stringify({ dsh: { command: 'dsh', args: [], env: {} }, cases }))
+  assert.equal((await run('one')).tasks, 1)
+  await assert.rejects(run('two'), /model verification/)
+  await fs.writeFile(models, JSON.stringify([{ name: 'ordinary' }]))
+  assert.equal((await run()).tasks, 2)
+})
+
+test('verified rows record the DSH version used by their own environment', async t => {
+  const cwd = await workspace(t)
+  const binary = path.join(cwd, 'custom-dsh.mjs')
+  await fs.writeFile(binary, [
+    "if (process.argv.includes('--version')) console.log('custom-version')",
+    "else console.log('- id: agent-default-model\\n  config: {model: test, provider: local}')",
+  ].join('\n'))
+  await fs.writeFile(path.join(cwd, 'suite.yml'), 'name: smoke\ncases: [{id: hello, task: hi, checks: [{type: file_exists, path: hello}]}]\n')
+  await fs.writeFile(path.join(cwd, 'models.json'), JSON.stringify([
+    { name: 'verified', expectedModel: 'test', env: { DSH_BIN: binary } },
+  ]))
+  const { report } = await runBenchmark({ cwd, env: { ...process.env, DSH_BIN: fake, DSH_REGRESS_BIN: fake } })
+  assert.equal(report.environment.dsh, '0.1.12')
+  assert.equal(report.rows[0].dsh, 'custom-version')
 })
 
 test('profile preflight only exposes literal identifiers and refuses mismatches', async () => {

@@ -1,6 +1,6 @@
 {
   "name": "dsh-benchmark",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "DeepSeek Harness Agent 自动化测试与评测平台，支持模型对比、回归测试和失败分析。",
   "type": "module",
   "main": "./index.js",
@@ -44,8 +44,14 @@
     "validate": "node scripts/validate-all.mjs --run",
     "validate:hashes": "node scripts/validate-all.mjs",
     "analyze": "node scripts/analyze-run.mjs",
+    "checkpoint": "node scripts/checkpoint.mjs",
+    "dashboard": "node scripts/dashboard.mjs",
+    "holdout": "node scripts/holdout.mjs",
     "verify:controls": "node test/controls.mjs",
+    "verify:mutations": "node test/mutations.mjs",
+    "verify:holdout": "node scripts/holdout.mjs --verify",
     "compare": "node scripts/compare-runs.mjs",
+    "gate": "node scripts/compare-runs.mjs --gate",
     "check-links": "node scripts/check-links.mjs"
   },
   "engines": {

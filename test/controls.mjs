@@ -17,6 +17,12 @@ const [negative, positive] = report.rows
 for (const row of report.rows) {
   assert.ok(!row.error, row.error + ' — check DSH_REGRESS_BIN')
   assert.equal(row.total, 50)
+  assert.equal(Object.keys(row.submissionSha256).length, 50)
+  for (const c of row.cases) {
+    const [digest] = row.submissionSha256[c.id]
+    if (c.ok) assert.match(digest, /^[0-9a-f]{64}$/)
+    else assert.equal(digest, null)
+  }
   const result = JSON.parse(await readFile(path.join(rawDir, row.model, 'results.json'), 'utf8'))
   const attempts = result.cases.flatMap(c => c.attempts)
   assert.equal(attempts.length, 50)

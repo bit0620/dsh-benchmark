@@ -1,12 +1,22 @@
 #!/usr/bin/env node
 import { once } from 'node:events'
+import { spawn } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { readPackageVersion, runBenchmark, startRegress } from './src/runner.mjs'
 
 const packageVersion = await readPackageVersion()
+const commands = new Map([
+  ['checkpoint', 'checkpoint.mjs'], ['dashboard', 'dashboard.mjs'],
+  ['holdout', 'holdout.mjs'], ['gate', 'compare-runs.mjs'],
+])
 
 try {
-  if (process.argv[2] === 'regress') {
-    const child = startRegress(process.argv.slice(3))
+  const [command, ...args] = process.argv.slice(2)
+  if (command === 'regress' || commands.has(command)) {
+    const child = command === 'regress' ? startRegress(args) : spawn(process.execPath, [
+      fileURLToPath(new URL('./scripts/' + commands.get(command), import.meta.url)),
+      ...(command === 'gate' ? ['--gate'] : []), ...args,
+    ], { stdio: 'inherit', windowsHide: true })
     const interrupt = () => child.kill('SIGINT')
     const terminate = () => child.kill('SIGTERM')
     process.once('SIGINT', interrupt)
@@ -108,6 +118,10 @@ Usage:
   dsh-benchmark regress init <directory>
   dsh-benchmark regress run <suite.yml> [--baseline <results.json>] [--junit <file>]
   dsh-benchmark regress --help
+  dsh-benchmark checkpoint --models <file> --dir <new-directory> [--resume] [--dry-run]
+  dsh-benchmark holdout <results.json> [private-test-directory] [--diagnose-timeouts]
+  dsh-benchmark dashboard <results.json> [holdout.json]
+  dsh-benchmark gate <baseline.json> <candidate.json>
 
 Options:
   --suite <file>     Suite file or all (all six bundled packs). Default: suite.yml

@@ -2,7 +2,7 @@
 /**
  * Compare two benchmark results.json files case by case.
  *
- * Usage: node scripts/compare-runs.mjs <baseline.json> <candidate.json>
+ * Usage: node scripts/compare-runs.mjs [--gate] <baseline.json> <candidate.json>
  *
  * Refuses to compare different suite hashes or task counts.
  */
@@ -11,98 +11,137 @@ import path from 'node:path'
 import process from 'node:process'
 import { summarizeRow } from '../src/analysis.mjs'
 
-const [baselinePath, candidatePath] = process.argv.slice(2)
-if (!baselinePath || !candidatePath) {
-  console.error('usage: node scripts/compare-runs.mjs <baseline.json> <candidate.json>')
+const args = process.argv.slice(2)
+const gate = args[0] === '--gate'
+if (gate) args.shift()
+const [baselinePath, candidatePath] = args
+if (!baselinePath || !candidatePath || args.length !== 2) {
+  console.error('usage: node scripts/compare-runs.mjs [--gate] <baseline.json> <candidate.json>')
   process.exit(2)
 }
 
-const baseline = JSON.parse(await fs.readFile(path.resolve(baselinePath), 'utf8'))
-const candidate = JSON.parse(await fs.readFile(path.resolve(candidatePath), 'utf8'))
-
-if (!baseline.suiteSha256 || baseline.suiteSha256 !== candidate.suiteSha256) {
-  throw new Error(`suite hashes differ: ${baseline.suiteSha256} vs ${candidate.suiteSha256}`)
-}
-if (baseline.inputsSha256 !== candidate.inputsSha256) throw new Error('fixture hashes differ or are unavailable on one side')
-if ((baseline.repeat ?? 1) !== (candidate.repeat ?? 1)) throw new Error('repeat settings differ')
-for (const report of [baseline, candidate]) {
-  if (report.environment?.suiteChangedDuringRun || report.environment?.dshRegressChanged) throw new Error('input drift during run')
-}
-for (const key of ['dsh', 'dshRegress']) {
-  if (baseline.environment?.[key] !== candidate.environment?.[key]) throw new Error(key + ' versions differ')
-}
-
-const byModel = model => {
-  const rows = Array.isArray(model) ? model : [model]
-  return new Map(rows.map(row => [row.model, row]))
-}
-
-const baseRows = byModel(baseline.rows)
-const nextRows = byModel(candidate.rows)
-if (baseRows.size !== baseline.rows.length || nextRows.size !== candidate.rows.length) throw new Error('duplicate model name')
-const target = (report, name) => {
-  const entry = report.environment?.configuredTargets?.find(t => t.name === name)
-  return entry ? JSON.stringify([entry.provider, entry.model]) : null
-}
-
-for (const [name, next] of nextRows) {
-  const base = baseRows.get(name)
-  console.log(`\n${name}`)
-  if (!base) {
-    console.log('  new model; no baseline row')
-    continue
+// An invalid comparison must never look like a model regression in CI.
+const regressions = []
+try {
+  await compare()
+  if (gate) {
+    console.log('Regressions: ' + regressions.length)
+    if (regressions.length) process.exitCode = 1
   }
-  if (base.error || next.error) throw new Error('cannot compare failed runner for ' + name)
-  if (target(baseline, name) !== target(candidate, name)) throw new Error('configured targets differ for ' + name)
-  if ((base.dshRegress ?? baseline.environment?.dshRegress) !== (next.dshRegress ?? candidate.environment?.dshRegress)) {
-    throw new Error('runner versions differ for ' + name)
-  }
-  if (!summarizeRow(base, baseline.repeat).complete || !summarizeRow(next, candidate.repeat).complete) {
-    throw new Error('incomplete or invalid samples for ' + name)
-  }
-  const ids = row => (row.cases ?? []).map(item => item.id).sort()
-  if (!Array.isArray(base.cases) || !Array.isArray(next.cases) ||
-    base.total !== next.total || base.cases.length !== base.total || next.cases.length !== next.total ||
-    JSON.stringify(ids(base)) !== JSON.stringify(ids(next))) throw new Error('case selections differ for ' + name)
-  if (base.profile !== next.profile) throw new Error('profiles differ for ' + name)
-  console.log(
-    `  gate ${base.ok ? 'pass' : 'fail'} -> ${next.ok ? 'pass' : 'fail'} · ` +
-    `cases ${base.passed}/${base.total} -> ${next.passed}/${next.total} · ` +
-    `tokens ${base.tokens} -> ${next.tokens} · time ${formatDuration(base.durationMs)} -> ${formatDuration(next.durationMs)}`,
-  )
+} catch (error) {
+  console.error('compare: ' + error.message)
+  process.exitCode = 2
+}
 
-  const flakySet = row => new Set(
-    Array.isArray(row.flakyCases) && row.flakyCases.length > 0
-      ? row.flakyCases
-      : (row.cases ?? []).filter(item => item.flaky).map(item => item.id),
-  )
-  const baseFlaky = flakySet(base)
-  const nextFlaky = flakySet(next)
-  for (const id of nextFlaky) if (!baseFlaky.has(id)) console.log(`  ! ${id}: new flaky case`)
-  for (const id of baseFlaky) if (!nextFlaky.has(id)) console.log(`  ! ${id}: no longer flaky`)
+async function compare() {
+  const baseline = JSON.parse(await fs.readFile(path.resolve(baselinePath), 'utf8'))
+  const candidate = JSON.parse(await fs.readFile(path.resolve(candidatePath), 'utf8'))
 
-  const baseCases = new Map(base.cases.map(item => [item.id, item]))
-  const nextCases = new Map(next.cases.map(item => [item.id, item]))
-  for (const [id, nextCase] of nextCases) {
-    const baseCase = baseCases.get(id)
-    if (!baseCase) {
-      console.log(`  + ${id}: new case`)
+  if (!baseline.suiteSha256 || baseline.suiteSha256 !== candidate.suiteSha256) {
+    throw new Error(`suite hashes differ: ${baseline.suiteSha256} vs ${candidate.suiteSha256}`)
+  }
+  if (baseline.inputsSha256 !== candidate.inputsSha256) throw new Error('fixture hashes differ or are unavailable on one side')
+  if ((baseline.repeat ?? 1) !== (candidate.repeat ?? 1)) throw new Error('repeat settings differ')
+  for (const report of [baseline, candidate]) {
+    if (report.environment?.suiteChangedDuringRun || report.environment?.dshRegressChanged) throw new Error('input drift during run')
+  }
+  if (baseline.environment?.dshRegress !== candidate.environment?.dshRegress) throw new Error('dshRegress versions differ')
+  // Earlier reports did not capture per-model DSH versions. The global version
+  // is only usable when the row did not override the executable or its search path.
+  const version = (report, row) => row.dsh ??
+    (row.envKeys?.some(key => /^(DSH_BIN|PATH)$/i.test(key)) ? null : report.environment?.dsh)
+
+  const byModel = model => {
+    const rows = Array.isArray(model) ? model : [model]
+    return new Map(rows.map(row => [row.model, row]))
+  }
+
+  const baseRows = byModel(baseline.rows)
+  const nextRows = byModel(candidate.rows)
+  if (baseRows.size !== baseline.rows.length || nextRows.size !== candidate.rows.length) throw new Error('duplicate model name')
+  if (gate && (!baseRows.size || baseRows.size !== nextRows.size || [...baseRows.keys()].some(k => !nextRows.has(k)))) {
+    throw new Error('a gate requires the same non-empty model set')
+  }
+  const target = (report, name) => {
+    const entry = report.environment?.configuredTargets?.find(t => t.name === name)
+    return entry ? JSON.stringify([entry.provider, entry.model]) : null
+  }
+
+  for (const [name, next] of nextRows) {
+    const base = baseRows.get(name)
+    console.log(`\n${name}`)
+    if (!base) {
+      console.log('  new model; no baseline row')
       continue
     }
-    if (baseCase.ok !== nextCase.ok) {
-      console.log(`  ! ${id}: ${baseCase.ok ? 'pass' : 'fail'} -> ${nextCase.ok ? 'pass' : 'fail'}`)
+    if (base.error || next.error) throw new Error('cannot compare failed runner for ' + name)
+    if (version(baseline, base) !== version(candidate, next)) throw new Error('dsh versions differ for ' + name)
+    if (gate) {
+      for (const [report, row] of [[baseline, base], [candidate, next]]) {
+        const list = report.environment?.configuredTargets?.filter(t => t.name === name)
+        if (!report.inputsSha256 || list?.length !== 1 || !list[0].model || !list[0].provider ||
+            [version(report, row), report.environment?.dshRegress, row.dshRegress ?? report.environment?.dshRegress]
+              .some(ver => !ver || ver === 'unknown')) {
+          throw new Error('gate requires verified versions, inputs and model identity for ' + name)
+        }
+      }
+      for (const row of [base, next]) {
+        if (row.cases?.some(c => !Number.isInteger(c.samples) || c.retries ||
+            c.ok !== (c.samples === c.passedSamples))) throw new Error('ambiguous sample history for ' + name)
+      }
     }
-    if (baseCase.timeouts !== nextCase.timeouts) {
-      console.log(`  ! ${id}: timeouts ${baseCase.timeouts} -> ${nextCase.timeouts}`)
+    if (target(baseline, name) !== target(candidate, name)) throw new Error('configured targets differ for ' + name)
+    if ((base.dshRegress ?? baseline.environment?.dshRegress) !== (next.dshRegress ?? candidate.environment?.dshRegress)) {
+      throw new Error('runner versions differ for ' + name)
     }
-  }
-  for (const id of baseCases.keys()) {
-    if (!nextCases.has(id)) console.log(`  - ${id}: missing from candidate`)
-  }
-}
+    if (!summarizeRow(base, baseline.repeat).complete || !summarizeRow(next, candidate.repeat).complete) {
+      throw new Error('incomplete or invalid samples for ' + name)
+    }
+    const ids = row => (row.cases ?? []).map(item => item.id).sort()
+    if (!Array.isArray(base.cases) || !Array.isArray(next.cases) ||
+      base.total !== next.total || base.cases.length !== base.total || next.cases.length !== next.total ||
+      JSON.stringify(ids(base)) !== JSON.stringify(ids(next))) throw new Error('case selections differ for ' + name)
+    if (base.profile !== next.profile) throw new Error('profiles differ for ' + name)
+    console.log(
+      `  gate ${base.ok ? 'pass' : 'fail'} -> ${next.ok ? 'pass' : 'fail'} · ` +
+      `cases ${base.passed}/${base.total} -> ${next.passed}/${next.total} · ` +
+      `tokens ${base.tokens} -> ${next.tokens} · time ${formatDuration(base.durationMs)} -> ${formatDuration(next.durationMs)}`,
+    )
 
-for (const name of baseRows.keys()) {
-  if (!nextRows.has(name)) console.log(`\n${name}: missing from candidate`)
+    const flakySet = row => new Set(
+      Array.isArray(row.flakyCases) && row.flakyCases.length > 0
+        ? row.flakyCases
+        : (row.cases ?? []).filter(item => item.flaky).map(item => item.id),
+    )
+    const baseFlaky = flakySet(base)
+    const nextFlaky = flakySet(next)
+    for (const id of nextFlaky) if (!baseFlaky.has(id)) console.log(`  ! ${id}: new flaky case`)
+    for (const id of baseFlaky) if (!nextFlaky.has(id)) console.log(`  ! ${id}: no longer flaky`)
+
+    const baseCases = new Map(base.cases.map(item => [item.id, item]))
+    const nextCases = new Map(next.cases.map(item => [item.id, item]))
+    for (const [id, nextCase] of nextCases) {
+      const baseCase = baseCases.get(id)
+      if (!baseCase) {
+        console.log(`  + ${id}: new case`)
+        continue
+      }
+      if (baseCase.ok !== nextCase.ok) {
+        if (baseCase.ok && !nextCase.ok) regressions.push({ model: name, id })
+        console.log(`  ! ${id}: ${baseCase.ok ? 'pass' : 'fail'} -> ${nextCase.ok ? 'pass' : 'fail'}`)
+      }
+      if (baseCase.timeouts !== nextCase.timeouts) {
+        console.log(`  ! ${id}: timeouts ${baseCase.timeouts} -> ${nextCase.timeouts}`)
+      }
+    }
+    for (const id of baseCases.keys()) {
+      if (!nextCases.has(id)) console.log(`  - ${id}: missing from candidate`)
+    }
+  }
+
+  for (const name of baseRows.keys()) {
+    if (!nextRows.has(name)) console.log(`\n${name}: missing from candidate`)
+  }
 }
 
 function formatDuration(ms) {

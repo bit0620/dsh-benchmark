@@ -96,7 +96,7 @@ cases:
         expectExit: 0
       - type: file_sha256
         path: test/index.test.js
-        sha256: 7151c24409777c1265096e783a978a342009ae261aa3f4a683f4d7306ba62c98
+        sha256: 55e4b47ec7ad2bb437440acded194a8dbb125cefd00e15c64d21e26672b1b0a4
       - type: file_sha256
         path: package.json
         sha256: a5ef417a3d0a2790f83f3ee9b5df4605fd9392885e777aa534c63ccd5324f1eb

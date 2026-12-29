@@ -39,10 +39,11 @@ test('the import handler returns both counters, including zero', () => {
     validate('reading_import', copy, false)
   }
   validate('reading_import', { ...result, path: 1 }, false)
-  validate('reading_import', { ...result, imported: null }, false)
-  validate('reading_import', { ...result, skipped: true }, false)
-  validate('reading_import', { ...result, feedsImported: '0' }, false)
-  validate('reading_import', { ...result, rulesImported: 0.5 }, false)
+  for (const field of ['imported', 'skipped', 'feedsImported', 'rulesImported']) {
+    for (const value of [null, true, '0', 1.5]) {
+      validate('reading_import', { ...result, [field]: value }, false)
+    }
+  }
   validate('reading_import', { ...result, other: 2 }, false)
 })
 
@@ -51,6 +52,7 @@ test('each stats series accepts dated integer counts or no events', () => {
   const result = { ok: true, all: 1, activity: [], readActivity: [] }
   validate('reading_stats', result, true)
   validate('reading_stats', { ...result, all: '1' }, false)
+  validate('reading_stats', { ...result, all: 1.5 }, false)
   for (const key of ['activity', 'readActivity']) {
     validate('reading_stats', { ...result, [key]: [event] }, true)
     for (const invalid of [null, [1], [{ date: 7, count: 0 }], [{ date: 'x' }],
@@ -66,7 +68,7 @@ test('feed items allow both legacy and current rows, even when only one extra fi
   const result = feeds => ({ ok: true, feeds })
   validate('reading_feeds', result([]), true)
   validate('reading_feeds', result([old, feed, { ...old, unread: 1 }, { ...old, addedAt: 'yesterday' }]), true)
-  for (const invalid of [{ ...feed, unread: '1' }, { ...feed, addedAt: 5 }, { ...feed, count: 1.1 },
+  for (const invalid of [{ ...feed, unread: '1' }, { ...feed, unread: 1.5 }, { ...feed, addedAt: 5 }, { ...feed, count: 1.1 },
     { ...feed, extra: true }, { ...feed, id: 3 }, { ...feed, title: null }]) {
     validate('reading_feeds', result([old, invalid]), false)
   }

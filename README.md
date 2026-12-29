@@ -4,7 +4,7 @@
 
 > **大模型 Agent 自动化测试与评测平台**。用同一套检查比较模型配置，找出偶发失败，并在修改提示词或工具后复查原来能通过的任务。
 
-[![status](https://img.shields.io/badge/status-v0.5.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.6.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#状态)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -21,12 +21,19 @@ npm ci
 node run.mjs --suite all --models models.matrix.example.json --dry-run
 node run.mjs regress --version
 npm run verify:controls
+npm run verify:mutations
 ```
 
 - **比较不同模型配置**用 `node run.mjs --suite all --models models.json`。请先配置 DSH 和模型，并确认调用预算。
 - **检查自己的工作流**用 `node run.mjs regress init demo` 创建示例，配置 DSH 后用 `node run.mjs regress run demo/eval.yml --junit junit.xml` 执行。安装本版本后可用 `dsh-benchmark` 代替 `node run.mjs`。
 
-**[实测复盘](https://github.com/bit0620/dsh-benchmark/blob/main/results/20261229050306060/pilot.md)** · 三组配置各做两道题，每题两次，12 次通过 11 次。一次修改错误地去掉了必填字段，第二次执行却通过了。该试跑仅覆盖两道题。
+**[50 题实测复盘](docs/full-suite-review.md)** · SenseNova 6.8 Flash Lite 每题做一次，公开检查通过 48 题，事后复核通过 46 题。两处漏判已补进新版公开测试。此前的[两题重复试跑](https://github.com/bit0620/dsh-benchmark/blob/main/results/20261229050306060/pilot.md)记录了三组配置的 12 次作答。
+
+## 怎么知道判分准不准
+
+曾有一个实现允许导入 1.5 个订阅，原来的公开测试仍会通过。现在会逐个验证相关整数字段，并用 52 个刻意改错的答案检查公开测试能否识别这些问题。交卷后，还可把提交文件放到独立目录中运行自己的隐藏测试。
+
+[评分复核、离线看板和回归报警](docs/scoring.md) · [断点续跑](docs/checkpoint.md)
 
 ## 评测内容
 
@@ -42,7 +49,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**源码 v0.5.0 共 6 个题包、50 道题、167 项确定性检查。** 新增历史缺陷、数据评测与工具工程 35 题，支持自动归类失败、统计波动和同题对比。[运行与复核指南](docs/benchmark-v0.5.md) · [历史缺陷来源](docs/bugs.md)
+**源码 v0.6.0 共 6 个题包、50 道题、167 项公开检查。** 支持变异测试、私有复核、断点续跑、离线看板和逐题回归报警。[运行与复核指南](docs/benchmark-v0.5.md) · [历史缺陷来源](docs/bugs.md)
 
 用源码试算三个模型各跑三次的执行量。此命令不调用在线模型。
 

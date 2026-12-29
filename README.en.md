@@ -4,7 +4,7 @@
 
 > **Automated testing and evaluation for DeepSeek Harness agents.** Compare model configurations, detect intermittent failures and check for regressions after changing a prompt or tool.
 
-[![status](https://img.shields.io/badge/status-v0.5.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.6.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#status)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -22,12 +22,19 @@ npm ci
 node run.mjs --suite all --models models.matrix.example.json --dry-run
 node run.mjs regress --version
 npm run verify:controls
+npm run verify:mutations
 ```
 
 - **Compare configurations** with `node run.mjs --suite all --models models.json` after configuring DSH and checking the budget.
 - **Test your own workflow** with `node run.mjs regress init demo`. Configure DSH, then run `node run.mjs regress run demo/eval.yml --junit junit.xml`. After installing this version, replace `node run.mjs` with `dsh-benchmark`.
 
-[Two-task pilot](https://github.com/bit0620/dsh-benchmark/blob/main/results/20261229050306060/pilot.md) · Three configurations passed 11 of 12 attempts. One patch dropped required fields on the first attempt and passed on the second. This pilot covers only two tasks.
+[Full run review (Chinese)](docs/full-suite-review.md) · SenseNova 6.8 Flash Lite passed 48 of 50 tasks in one run and 46 after a post-hoc review. Both missed defects now have public tests. The earlier [two-task pilot](https://github.com/bit0620/dsh-benchmark/blob/main/results/20261229050306060/pilot.md) covered 12 attempts across three configurations.
+
+## Check the grader
+
+An earlier test accepted a fractional subscription count. The revised checks cover each integer field, and 52 targeted mutations across 35 tasks test whether the public checks detect specific defects. Run private probes after submission in fresh directories. Probe files stay outside Git and the npm package.
+
+[Scoring, offline dashboard and regression gate](docs/scoring.md) · [Resume interrupted runs](docs/checkpoint.md)
 
 ## What the benchmark measures
 
@@ -43,7 +50,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**Source v0.5.0 · 50 tasks, 167 deterministic checks across six packs.** This checkout adds 35 tasks, paired comparisons, failure categories and Wilson intervals. [Guide](docs/benchmark-v0.5.md) · [Task sources](docs/bugs.md)
+**Source v0.6.0 · 50 tasks, 167 public checks across six packs.** This checkout adds mutation testing, private review, resumable runs, an offline dashboard and a per-task regression gate. [Guide](docs/benchmark-v0.5.md) · [Task sources](docs/bugs.md)
 
 ~~~sh
 node run.mjs --suite all --models models.matrix.example.json --repeat 3 --dry-run

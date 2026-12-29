@@ -9,9 +9,10 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { planSuite, prepareModel } from './suites.mjs'
+import { packs, planSuite, prepareModel } from './suites.mjs'
+import { submissionDigests } from './holdout.mjs'
 import { analysisMarkdown, caseRows, enrich } from './analysis.mjs'
-import { inspectTargets } from './profiles.mjs'
+import { assertVerifiableRoute, inspectTargets } from './profiles.mjs'
 
 export const PACKAGE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
 
@@ -70,6 +71,7 @@ export function resolveModels(input, cwd = process.cwd()) {
  * @param {string} [input.cwd]         Working directory; `results/` lands here.
  * @param {string} [input.suite]       Suite file name or path.
  * @param {string} [input.models]      Model matrix path.
+ * @param {string} [input.modelName]   Run just this named row without copying local credentials.
  * @param {number} [input.repeat]      Repeat every case N times.
  * @param {string} [input.caseIds]     Comma-separated case ids.
  * @param {number} [input.timeout]     Per-model outer timeout, minutes.
@@ -102,7 +104,11 @@ export async function runBenchmark(input = {}) {
   const example = ['models.example.json', 'models.matrix.example.json'].some(name => modelsFile === path.join(PACKAGE_ROOT, name))
   if (!dryRun && example) throw new Error('no models.json found or example selected; copy the example to models.json and configure profiles')
   const plan = await planSuite(suite, PACKAGE_ROOT, caseIds)
-  const models = await loadModels(modelsFile)
+  const matrix = await loadModels(modelsFile)
+  const models = input.modelName === undefined ? matrix : matrix.filter(row => row.name === input.modelName)
+  if (input.modelName !== undefined && models.length !== 1) throw new Error('unknown model name')
+  const toVerify = models.filter(m => m.expectedModel || m.expectedProvider)
+  if (toVerify.length) assertVerifiableRoute(plan)
   const repeats = repeat ?? plan.suite.repeat ?? 1
 
   if (dryRun) {
@@ -130,7 +136,7 @@ export async function runBenchmark(input = {}) {
 
   const executable = engine(env)
   const environment = await captureEnvironment(env, executable)
-  const verified = await inspectTargets(models.filter(m => m.expectedModel || m.expectedProvider), env, runProcess)
+  const verified = await inspectTargets(toVerify, env, runProcess)
   if (verified.length) environment.configuredTargets = verified
   const suiteHash = plan.hash
   const startedAt = new Date()
@@ -149,8 +155,10 @@ export async function runBenchmark(input = {}) {
     const slug = slugify(model.name)
     const modelOutDir = path.join(rawDir, slug)
     await fs.mkdir(modelOutDir)
-    const effective = await prepareModel(plan, suite, model, modelOutDir, { ...env, ...model.env })
-    const dshRegress = await captureVersion(executable, env)
+    const modelEnv = { ...env, ...model.env }
+    const effective = await prepareModel(plan, suite, model, modelOutDir, modelEnv)
+    const dsh = toVerify.includes(model) ? await captureVersion(modelEnv.DSH_BIN ?? 'dsh', modelEnv) : undefined
+    const dshRegress = await captureVersion(executable, modelEnv)
     log(`\n▶ ${model.name} (${model.profile ?? 'headless'})`)
 
     const cliArgs = [
@@ -170,7 +178,7 @@ export async function runBenchmark(input = {}) {
     const result = await runProcess(
       executable,
       cliArgs,
-      { ...env, ...(model.env ?? {}) },
+      modelEnv,
       timeout * 60 * 1000,
       signal,
     )
@@ -192,17 +200,21 @@ export async function runBenchmark(input = {}) {
       continue
     }
 
-    const cases = await readCaseRows(path.join(modelOutDir, 'results.json'))
+    const raw = await readDetail(path.join(modelOutDir, 'results.json'))
+    const cases = raw ? caseRows(raw) : []
     if (cases.length !== plan.selected.length || cases.some((c, i) => c.id !== plan.selected[i].id) ||
         cases.length !== summary.summary.total || cases.filter(c => c.ok).length !== summary.summary.passed) {
       rows.push({ model: model.name, profile: model.profile ?? 'headless', ok: false, error: 'invalid-results' })
       log('  ✖ missing or inconsistent case results')
       continue
     }
+    const builtin = plan.all || packs.some(name => path.join(PACKAGE_ROOT, name) === suite)
+    const submissionSha256 = builtin ? await submissionDigests(modelOutDir, raw) : undefined
     rows.push({
       model: model.name,
       profile: model.profile ?? 'headless',
       ok: summary.gate.ok,
+      submissionSha256,
       passRate: summary.summary.passRate,
       passed: summary.summary.passed,
       total: summary.summary.total,
@@ -216,6 +228,7 @@ export async function runBenchmark(input = {}) {
       runId: summary.runId,
       report: path.relative(cwd, path.join(modelOutDir, 'report.html')),
       cases,
+      dsh,
       dshRegress,
       envKeys: Object.keys(model.env ?? {}),
     })
@@ -422,12 +435,12 @@ export function renderLeaderboard(report) {
   return lines.join('\n')
 }
 
-async function readCaseRows(resultsPath) {
+async function readDetail(resultsPath) {
   try {
     const detail = JSON.parse(await fs.readFile(resultsPath, 'utf8'))
-    return caseRows(detail)
+    return Array.isArray(detail.cases) ? detail : null
   } catch {
-    return []
+    return null
   }
 }
 

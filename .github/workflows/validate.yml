@@ -17,6 +17,7 @@ jobs:
       - run: node --check index.js
       - run: npm test
       - run: npm run validate
+      - run: npm run verify:mutations
       - run: npm run verify:controls
       - run: node scripts/check-links.mjs
       - run: node run.mjs --dry-run
@@ -28,7 +29,12 @@ jobs:
           npm pack --pack-destination "$tmp"
           cd "$tmp"
           tgz="$(ls dsh-benchmark-*.tgz)"
+          if tar -tf "$tgz" | grep -E '^package/(test/|holdout/|results/|models\.json$)'; then
+            echo "Private checks, solutions, runs or local settings found in the package"
+            exit 1
+          fi
           npx --yes --package "./$tgz" dsh-benchmark --version
           npx --yes --package "./$tgz" dsh-benchmark regress --version
+          npx --yes --package "./$tgz" dsh-benchmark checkpoint --models models.matrix.example.json --dir trial --dry-run
           npx --yes --package "./$tgz" dsh-benchmark --dry-run
           npx --yes --package "./$tgz" dsh-benchmark --suite all --dry-run

@@ -23,6 +23,14 @@ test('count attempts, not additional retries', () => {
   assert.deepEqual([1, 2, 3, 4, 5].map(attempt => delay({ attempt })), [100, 200, 400, null, null])
 })
 
+test('the fourth call exhausts the attempt limit even with spare time', () => {
+  // An 800 ms backoff fits in this budget, so only the call cap can stop it.
+  const room = { remainingMs: 2000 }
+  assert.equal(delay({ ...room, attempt: 3 }), 400)
+  assert.equal(delay({ ...room, attempt: 4 }), null)
+  assert.equal(delay({ ...room, operation: 'write', key: 'job:3', attempt: 4 }), null)
+})
+
 test('honor the larger delay and retain a minimum time slice', () => {
   assert.equal(delay({ attempt: 2, retryAfterMs: 50 }), 200)
   assert.equal(delay({ retryAfterMs: 250.3, remainingMs: 301 }), 251)

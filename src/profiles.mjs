@@ -1,5 +1,14 @@
 import { parseDocument } from 'yaml'
 
+// --dump-config sees the matrix environment and patch, but not suite or case overrides.
+export function assertVerifiableRoute({ suite, selected }) {
+  const dsh = suite.dsh
+  const hasEnv = item => Object.keys(item?.env ?? {}).length > 0
+  if ((dsh?.command && dsh.command !== 'dsh') || dsh?.args?.length || hasEnv(dsh) || selected.some(hasEnv)) {
+    throw new Error('model verification requires standard dsh without suite args or suite/case env overrides. Use the model matrix for patches and env.')
+  }
+}
+
 // DSH config can contain secrets. Only return two literal identifiers. Never persist the dump.
 export function targetFromConfig(text) {
   const doc = parseDocument(text, { logLevel: 'silent' })

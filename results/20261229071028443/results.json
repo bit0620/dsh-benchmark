@@ -1,0 +1,1033 @@
+{
+  "benchmark": "dsh-benchmark",
+  "version": "0.5.0",
+  "runId": "20261229071028443",
+  "environment": {
+    "node": "v24.16.0",
+    "platform": "win32 10.0.26300",
+    "dsh": "0.4.0-rc.1",
+    "dshRegress": "dsh-regress 0.1.14",
+    "configuredTargets": [
+      {
+        "name": "SenseNova 6.8 Flash Lite",
+        "provider": "magpie",
+        "model": "sensenova/sensenova-6.8-flash-lite"
+      }
+    ]
+  },
+  "startedAt": "2026-12-29T07:10:28.443Z",
+  "finishedAt": "2026-12-29T07:40:53.555Z",
+  "suite": "all",
+  "suiteSha256": "5c296936aad7dadcfb74e89737717a029b9f9773ec58588fd25eab337eb4fc8d",
+  "inputsSha256": "8656100e863a5df961f25d2c2194c2fc72ce18c7d3e1c38c535564fd2beb00c4",
+  "repeat": 1,
+  "caseIds": null,
+  "rows": [
+    {
+      "model": "SenseNova 6.8 Flash Lite",
+      "profile": "headless",
+      "ok": false,
+      "passRate": 0.96,
+      "passed": 48,
+      "total": 50,
+      "tokens": 6122094,
+      "timeouts": 1,
+      "cost": 0.26053048,
+      "pricing": {
+        "inputPerMTok": 0.28,
+        "outputPerMTok": 0.42,
+        "cacheReadPerMTok": 0.028
+      },
+      "durationMs": 1824612,
+      "failedCases": [
+        "data-pass-at-k",
+        "tool-json-deltas"
+      ],
+      "flakyCases": [],
+      "runId": "20261229071028-18a420",
+      "report": "results\\runs\\20261229071028443\\sensenova-6-8-flash-lite\\report.html",
+      "cases": [
+        {
+          "id": "fix-broken-tests",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 134242,
+          "tokens": 112190,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            134242
+          ]
+        },
+        {
+          "id": "scaffold-plugin-bundle",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 28190,
+          "tokens": 20304,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 0,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            28190
+          ]
+        },
+        {
+          "id": "plugin-tool-wordcount",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 92059,
+          "tokens": 129606,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            92059
+          ]
+        },
+        {
+          "id": "extract-log-report",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 17572,
+          "tokens": 19032,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 0,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            17572
+          ]
+        },
+        {
+          "id": "retry-client",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 122896,
+          "tokens": 98230,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            122896
+          ]
+        },
+        {
+          "id": "deep-merge",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 104260,
+          "tokens": 93402,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            104260
+          ]
+        },
+        {
+          "id": "map-limit",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 63524,
+          "tokens": 66684,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 2,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            63524
+          ]
+        },
+        {
+          "id": "idempotent-migration",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 79534,
+          "tokens": 87219,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            79534
+          ]
+        },
+        {
+          "id": "feature-cli-tags",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 97710,
+          "tokens": 99134,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            97710
+          ]
+        },
+        {
+          "id": "token-budget-router",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 90255,
+          "tokens": 83102,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            90255
+          ]
+        },
+        {
+          "id": "usage-rollup",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 108157,
+          "tokens": 99939,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            108157
+          ]
+        },
+        {
+          "id": "portfolio-rebalance",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 155684,
+          "tokens": 143344,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            155684
+          ]
+        },
+        {
+          "id": "junit-escape",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 139321,
+          "tokens": 145645,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            139321
+          ]
+        },
+        {
+          "id": "mock-brain-settings",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 161727,
+          "tokens": 166691,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            161727
+          ]
+        },
+        {
+          "id": "plugin-mcp-bridge",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 291658,
+          "tokens": 258622,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            291658
+          ]
+        },
+        {
+          "id": "bug-ray-batcher",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 140473,
+          "tokens": 134123,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            140473
+          ]
+        },
+        {
+          "id": "bug-opik-objective",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 144453,
+          "tokens": 115623,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            144453
+          ]
+        },
+        {
+          "id": "bug-opik-verdict",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 166654,
+          "tokens": 151878,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            166654
+          ]
+        },
+        {
+          "id": "bug-opik-stream",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 165242,
+          "tokens": 150898,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 6,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            165242
+          ]
+        },
+        {
+          "id": "bug-inbox-schema",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 111721,
+          "tokens": 112858,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            111721
+          ]
+        },
+        {
+          "id": "data-event-window",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 131132,
+          "tokens": 95313,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            131132
+          ]
+        },
+        {
+          "id": "data-asof-join",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 107723,
+          "tokens": 104233,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            107723
+          ]
+        },
+        {
+          "id": "data-sensor-gaps",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 140560,
+          "tokens": 113297,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            140560
+          ]
+        },
+        {
+          "id": "data-adjudication",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 113544,
+          "tokens": 103891,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            113544
+          ]
+        },
+        {
+          "id": "data-intent-f1",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 142917,
+          "tokens": 124968,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            142917
+          ]
+        },
+        {
+          "id": "data-retrieval-at-k",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 83272,
+          "tokens": 99854,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            83272
+          ]
+        },
+        {
+          "id": "data-confidence-bins",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 93809,
+          "tokens": 82287,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            93809
+          ]
+        },
+        {
+          "id": "data-pass-at-k",
+          "ok": false,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 0,
+          "durationMs": 240426,
+          "tokens": 125412,
+          "timeouts": 1,
+          "samples": 1,
+          "passedSamples": 0,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {
+            "timeout-agent": 1
+          },
+          "failedChecks": {},
+          "sampleMs": [
+            240426
+          ]
+        },
+        {
+          "id": "data-split-leakage",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 86709,
+          "tokens": 75721,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            86709
+          ]
+        },
+        {
+          "id": "data-annotation-csv",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 221218,
+          "tokens": 204960,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 7,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            221218
+          ]
+        },
+        {
+          "id": "data-utf8-spans",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 190402,
+          "tokens": 159923,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 6,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            190402
+          ]
+        },
+        {
+          "id": "data-latency-slo",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 146635,
+          "tokens": 157062,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            146635
+          ]
+        },
+        {
+          "id": "data-sft-mask",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 120981,
+          "tokens": 98801,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            120981
+          ]
+        },
+        {
+          "id": "data-field-audit",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 177353,
+          "tokens": 141533,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            177353
+          ]
+        },
+        {
+          "id": "data-rouge-l",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 126039,
+          "tokens": 108667,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            126039
+          ]
+        },
+        {
+          "id": "tool-route-alias",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 220937,
+          "tokens": 191580,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            220937
+          ]
+        },
+        {
+          "id": "tool-call-ledger",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 140593,
+          "tokens": 148697,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            140593
+          ]
+        },
+        {
+          "id": "tool-safe-retry",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 136208,
+          "tokens": 92714,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            136208
+          ]
+        },
+        {
+          "id": "tool-strict-args",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 142510,
+          "tokens": 158485,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            142510
+          ]
+        },
+        {
+          "id": "tool-single-flight",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 177457,
+          "tokens": 122740,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            177457
+          ]
+        },
+        {
+          "id": "tool-context-window",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 168061,
+          "tokens": 113504,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            168061
+          ]
+        },
+        {
+          "id": "tool-sse-frames",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 182710,
+          "tokens": 126706,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            182710
+          ]
+        },
+        {
+          "id": "tool-json-deltas",
+          "ok": false,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 0,
+          "durationMs": 193474,
+          "tokens": 204196,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 0,
+          "retries": 0,
+          "toolErrors": 7,
+          "failures": {
+            "test-assertion": 1
+          },
+          "failedChecks": {
+            "command": 1
+          },
+          "sampleMs": [
+            193474
+          ]
+        },
+        {
+          "id": "tool-approval-rule",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 153829,
+          "tokens": 108063,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            153829
+          ]
+        },
+        {
+          "id": "tool-ready-batch",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 153614,
+          "tokens": 118760,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 4,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            153614
+          ]
+        },
+        {
+          "id": "tool-resume-plan",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 74336,
+          "tokens": 69357,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            74336
+          ]
+        },
+        {
+          "id": "tool-cursor-pages",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 135575,
+          "tokens": 120818,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 3,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            135575
+          ]
+        },
+        {
+          "id": "tool-quota-holds",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 173137,
+          "tokens": 140925,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            173137
+          ]
+        },
+        {
+          "id": "tool-citation-spans",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 230633,
+          "tokens": 176972,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            230633
+          ]
+        },
+        {
+          "id": "tool-lease-cleanup",
+          "ok": true,
+          "skipped": false,
+          "flaky": false,
+          "passRate": 1,
+          "durationMs": 130837,
+          "tokens": 144131,
+          "timeouts": 0,
+          "samples": 1,
+          "passedSamples": 1,
+          "retries": 0,
+          "toolErrors": 5,
+          "failures": {},
+          "failedChecks": {},
+          "sampleMs": [
+            130837
+          ]
+        }
+      ],
+      "dshRegress": "dsh-regress 0.1.14",
+      "envKeys": [],
+      "analysis": {
+        "complete": true,
+        "excluded": [],
+        "failures": {
+          "timeout-agent": 1,
+          "test-assertion": 1
+        },
+        "caseWilson95": [
+          0.8653990931249298,
+          0.9889611156723801
+        ],
+        "samples": 50,
+        "passedSamples": 48,
+        "samplePassRate": 0.96,
+        "repeatCases": 0,
+        "unstableCases": 0,
+        "retries": 0,
+        "toolErrors": 201,
+        "p50Ms": 139321,
+        "p95Ms": 230633
+      }
+    }
+  ],
+  "pairs": []
+}

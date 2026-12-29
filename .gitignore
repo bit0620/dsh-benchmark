@@ -6,3 +6,5 @@ models.json
 .DS_Store
 .tmp-validate/
 holdout/
+results/*/dashboard.html
+results/*/holdout.json

@@ -18,6 +18,12 @@ test('preserve word boundaries across scripts and match underscore pairs', () =>
   }
 })
 
+test('word boundaries use whole code points, including supplementary letters and digits', () => {
+  assert.equal(readVote('yes𐐀'), null)
+  assert.equal(readVote('__no__𝟑'), null)
+  assert.equal(readVote('yes🚀'), 'yes')
+})
+
 test('unreadable inputs cannot count as a yes or a no', () => {
   for (const value of ['', '    ', 'N/A', null, undefined, false, 1, { value: 'yes' }]) {
     assert.equal(readVote(value), null)
