@@ -1,0 +1,81 @@
+# eval-review 评分卡：4 个维度 × 0/1/2 档，总分 0–8。
+# grade.mjs 只实现本文件写明的规则；改这里就要同步改 expected.json 并重跑 verify。
+id: eval-review
+name: 评测复盘结论（半主观任务）
+version: 1
+task: task.md
+source: docs/full-suite-review.md
+
+scale: [0, 1, 2]
+max_total: 8
+
+# 通过条件：总分 ≥6，每个维度 ≥1，且数字维度必须满分（数字错，结论不可信）。
+pass:
+  min_total: 6
+  min_each: 1
+  require:
+    factual_accuracy: 2
+
+# ---- D1 数字准确 ----
+metrics:
+  total: 50
+  public_pass: 48
+  post_review_pass: 46
+
+# ---- D2 归因准确：4 条失败，id + stage + cause 锚点 + 逐字证据 ----
+evidence_min_chars: 6
+failures:
+  - id: data-pass-at-k
+    stage: public          # 公开评测阶段就失败
+    cause_any: ["超时", "240 秒", "240秒", "timeout", "时限"]
+  - id: tool-json-deltas
+    stage: public
+    cause_any: ["顺序", "交错", "按开始", "按结束"]
+  - id: bug-opik-verdict
+    stage: holdout         # 事后私有复核才发现
+    cause_any: ["UTF-16", "UTF16", "两个单元", "码元", "半个字符", "补充平面", "代理对"]
+  - id: tool-safe-retry
+    stage: holdout
+    cause_any: ["第 5 次", "第5次", "4 次", "四次", "重试上限", "次数", "仍允许"]
+
+# ---- D3 结论边界：limitations 至少覆盖 3 条边界中的 2 条，且不能越界断言 ----
+boundaries:
+  - id: single_config_single_run
+    any: ["一组配置", "每题作答一次", "稳定性", "模型排名"]
+  - id: not_preregistered
+    any: ["未封存", "事后分析", "正式盲测", "开跑前未", "预注册", "交卷后才"]
+  - id: tests_changed_after
+    any: ["摘要不同", "不可直接对比", "只验证这两处修复", "复核后才修改", "改写历史分数", "重新调用模型"]
+overclaim_any: ["可以据此排名", "证明模型全面", "所有模型都", "代表模型真实能力", "可以推断通用能力"]
+
+# ---- D4 可执行建议：至少 1 条指向具体题号/机制，空泛话只给 1 分 ----
+actionable:
+  targets: ["data-pass-at-k", "tool-json-deltas", "bug-opik-verdict", "tool-safe-retry", "holdout", "私有测试", "变异测试", "verify:mutations", "公开测试"]
+  generic_any: ["加强测试", "提升质量", "多加练习", "整体优化", "提高意识", "做好测试"]
+  specific_any: ["800 毫秒", "800毫秒", "2,000 毫秒", "2000 毫秒", "2000毫秒", "补充平面", "UTF-16", "第 5 次", "第5次", "预注册", "封存", "注入", "变异"]
+
+dimensions:
+  - id: factual_accuracy
+    name: 数字准确
+    levels:
+      "2": "total=50、public_pass=48、post_review_pass=46 三个数字全对"
+      "1": "三个数字里恰有两个对"
+      "0": "只对 ≤1 个，或整块缺失"
+  - id: attribution
+    name: 归因准确
+    levels:
+      "2": "4 条失败的 id、stage、根因机制、逐字证据全部正确"
+      "1": "恰有 3 条完全正确"
+      "0": "≤2 条正确；或出现不存在的题目 ID 且其余未能全对"
+  - id: boundaries
+    name: 结论边界
+    levels:
+      "2": "覆盖 ≥2 条边界点（单配置单轮 / 未预注册 / 事后改测试），且无越界断言"
+      "1": "只覆盖 1 条边界点，且无越界断言"
+      "0": "一条都没覆盖，或出现越界断言（如“可以据此排名”）"
+  - id: actionable
+    name: 可执行建议
+    levels:
+      "2": "至少 1 条 next_action 指向本轮题号或具体机制，且动作可执行"
+      "1": "有 next_actions 但全部空泛（如“加强测试，提升质量”）"
+      "0": "没有 next_actions 或不是数组"

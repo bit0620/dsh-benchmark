@@ -1,0 +1,10 @@
+{
+  "answers/a1-perfect.json": { "factual_accuracy": 2, "attribution": 2, "boundaries": 2, "actionable": 2, "total": 8, "passed": true },
+  "answers/a2-one-boundary.json": { "factual_accuracy": 2, "attribution": 2, "boundaries": 1, "actionable": 2, "total": 7, "passed": true },
+  "answers/a3-wrong-stage.json": { "factual_accuracy": 2, "attribution": 1, "boundaries": 2, "actionable": 2, "total": 7, "passed": true },
+  "answers/a4-ignored-holdout.json": { "factual_accuracy": 1, "attribution": 0, "boundaries": 1, "actionable": 2, "total": 4, "passed": false },
+  "answers/a5-counterexample.json": { "factual_accuracy": 2, "attribution": 0, "boundaries": 0, "actionable": 1, "total": 3, "passed": false },
+  "mutations/m1-wrong-post-review-pass.json": { "factual_accuracy": 1, "attribution": 2, "boundaries": 2, "actionable": 2, "total": 7, "passed": false },
+  "mutations/m2-fabricated-evidence.json": { "factual_accuracy": 2, "attribution": 1, "boundaries": 2, "actionable": 2, "total": 7, "passed": true },
+  "mutations/m3-overclaim.json": { "factual_accuracy": 2, "attribution": 2, "boundaries": 0, "actionable": 2, "total": 6, "passed": false }
+}

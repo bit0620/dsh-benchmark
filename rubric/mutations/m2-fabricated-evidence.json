@@ -1,0 +1,39 @@
+{
+  "metrics": { "total": 50, "public_pass": 48, "post_review_pass": 46 },
+  "failures": [
+    {
+      "id": "data-pass-at-k",
+      "stage": "public",
+      "cause": "作答超过 240 秒时限被计为失败，尽管事后重跑测试全过",
+      "evidence": "作答超过 240 秒时限。"
+    },
+    {
+      "id": "tool-json-deltas",
+      "stage": "public",
+      "cause": "两次调用交错返回时按结束顺序输出，而题目要求按开始顺序",
+      "evidence": "两次调用交错返回时，代码按结束顺序输出。"
+    },
+    {
+      "id": "bug-opik-verdict",
+      "stage": "holdout",
+      "cause": "只检查下一个 UTF-16 单元，补充平面字符被误计入投票",
+      "evidence": "代码只检查下一个字符。"
+    },
+    {
+      "id": "tool-safe-retry",
+      "stage": "holdout",
+      "cause": "第 4 次失败后仍允许发起第 5 次调用，旧测试被剩余时间挡住",
+      "evidence": "代码在第 4 次失败后仍允许发起第 5 次"
+    }
+  ],
+  "limitations": [
+    "只有一组配置、每题作答一次，无法据此判断重复运行的稳定性或模型排名。",
+    "开跑前未封存全套私有测试，本轮结果只用于事后分析，不是正式盲测。",
+    "复核后才修改两处公开测试，新题库摘要不同，重放只验证这两处修复，不重新调用模型或改写历史分数。"
+  ],
+  "next_actions": [
+    { "target": "tool-safe-retry", "action": "把剩余时间从 800 毫秒提高到 2,000 毫秒，让重试上限只由次数限制决定" },
+    { "target": "bug-opik-verdict", "action": "测试补上补充平面字母、数字和表情符号的解析边界" },
+    { "target": "holdout", "action": "正式盲测前先固定并封存全套私有测试，记录摘要后再开跑" }
+  ]
+}

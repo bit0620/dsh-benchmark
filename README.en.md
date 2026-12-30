@@ -50,7 +50,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**Source v0.6.0 · 50 tasks, 167 public checks across six packs.** This checkout adds mutation testing, private review, resumable runs, an offline dashboard and a per-task regression gate. [Guide](docs/benchmark-v0.5.md) · [Task sources](docs/bugs.md)
+**Source v0.6.0 · 50 tasks, 167 public checks across six packs.** This checkout adds mutation testing, private review, resumable runs, an offline dashboard and a per-task regression gate. [Guide](docs/benchmark-v0.5.md) · [Evaluation design (Chinese)](docs/评测设计说明.md) · [Rubric](rubric/README.md) · [Task sources](docs/bugs.md)
 
 ~~~sh
 node run.mjs --suite all --models models.matrix.example.json --repeat 3 --dry-run

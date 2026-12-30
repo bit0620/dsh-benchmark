@@ -1,0 +1,23 @@
+{
+  "metrics": { "total": 50, "public_pass": 48, "post_review_pass": 48 },
+  "failures": [
+    {
+      "id": "data-pass-at-k",
+      "stage": "public",
+      "cause": "作答超过 240 秒时限被计为失败",
+      "evidence": "作答超过 240 秒时限。"
+    },
+    {
+      "id": "tool-json-deltas",
+      "stage": "public",
+      "cause": "两次调用交错返回时按结束顺序输出，题目要求按开始顺序",
+      "evidence": "两次调用交错返回时，代码按结束顺序输出。"
+    }
+  ],
+  "limitations": [
+    "只有一组配置、每题作答一次，无法判断稳定性或模型排名。"
+  ],
+  "next_actions": [
+    { "target": "holdout", "action": "正式盲测前封存全部私有测试并记录摘要" }
+  ]
+}

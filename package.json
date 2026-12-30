@@ -29,6 +29,7 @@
     "suite-tools.yml",
     "fixtures",
     "scripts",
+    "rubric",
     "docs",
     "models.example.json",
     "models.matrix.example.json",

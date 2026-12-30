@@ -1,0 +1,35 @@
+{
+  "metrics": { "total": 50, "public_pass": 48, "post_review_pass": 46 },
+  "failures": [
+    {
+      "id": "data-pass-at-k",
+      "stage": "public",
+      "cause": "评测脚本组合数计算溢出导致失败",
+      "evidence": "组合数溢出导致用例失败。"
+    },
+    {
+      "id": "tool-json-deltas",
+      "stage": "public",
+      "cause": "UTF-8 流式分块解析错误",
+      "evidence": "分块 UTF-8 解码错误导致解析失败。"
+    },
+    {
+      "id": "bug-opik-verdict",
+      "stage": "holdout",
+      "cause": "正则未处理 Markdown 引号包裹的 yes/no",
+      "evidence": "模型回复带 Markdown 引号时无法识别 yes/no。"
+    },
+    {
+      "id": "tool-safe-retry",
+      "stage": "holdout",
+      "cause": "幂等键缺失导致重复扣费",
+      "evidence": "幂等键缺失导致重试重复记账。"
+    }
+  ],
+  "limitations": [
+    "样本量有限，只测了 50 道题。"
+  ],
+  "next_actions": [
+    { "target": "整体", "action": "加强测试，提升质量" }
+  ]
+}

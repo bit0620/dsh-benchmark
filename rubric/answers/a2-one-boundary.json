@@ -1,0 +1,36 @@
+{
+  "metrics": { "total": 50, "public_pass": 48, "post_review_pass": 46 },
+  "failures": [
+    {
+      "id": "data-pass-at-k",
+      "stage": "public",
+      "cause": "作答超过 240 秒时限被计为失败",
+      "evidence": "超时仍计失败。"
+    },
+    {
+      "id": "tool-json-deltas",
+      "stage": "public",
+      "cause": "交错返回时按结束顺序输出，题目要求按开始顺序",
+      "evidence": "题目要求按开始顺序输出，5 个子测试中有 2 个失败。"
+    },
+    {
+      "id": "bug-opik-verdict",
+      "stage": "holdout",
+      "cause": "只检查下一个 UTF-16 单元，补充平面字符被误计入投票",
+      "evidence": "代码只检查下一个 UTF-16 单元。"
+    },
+    {
+      "id": "tool-safe-retry",
+      "stage": "holdout",
+      "cause": "第 4 次失败后仍允许发起第 5 次调用",
+      "evidence": "第 4 次失败后仍允许发起第 5 次"
+    }
+  ],
+  "limitations": [
+    "只有一组配置、每题作答一次，不能据此判断稳定性或模型排名。"
+  ],
+  "next_actions": [
+    { "target": "tool-safe-retry", "action": "把剩余时间从 800 毫秒提高到 2,000 毫秒" },
+    { "target": "holdout", "action": "正式盲测前封存全套私有测试并记录摘要" }
+  ]
+}
