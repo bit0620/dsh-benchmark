@@ -9,14 +9,33 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import process from 'node:process'
-import { summarizeRow } from '../src/analysis.mjs'
+import { budgetViolations, segmentDropViolations, summarizeRow } from '../src/analysis.mjs'
 
 const args = process.argv.slice(2)
-const gate = args[0] === '--gate'
-if (gate) args.shift()
+let gate = false
+let maxTokenIncrease = null
+let maxLatencyIncrease = null
+let maxSegmentDrop = null
+while (args.length && args[0].startsWith('--')) {
+  const flag = args.shift()
+  if (flag === '--gate') gate = true
+  else if (flag === '--max-token-increase') maxTokenIncrease = Number(args.shift())
+  else if (flag === '--max-latency-increase') maxLatencyIncrease = Number(args.shift())
+  else if (flag === '--max-segment-drop') maxSegmentDrop = Number(args.shift())
+  else {
+    console.error('unknown option: ' + flag)
+    process.exit(2)
+  }
+}
+for (const [flag, value] of [['--max-token-increase', maxTokenIncrease], ['--max-latency-increase', maxLatencyIncrease], ['--max-segment-drop', maxSegmentDrop]]) {
+  if (value != null && (!Number.isFinite(value) || value < 0)) {
+    console.error(flag + ' must be a non-negative number')
+    process.exit(2)
+  }
+}
 const [baselinePath, candidatePath] = args
 if (!baselinePath || !candidatePath || args.length !== 2) {
-  console.error('usage: node scripts/compare-runs.mjs [--gate] <baseline.json> <candidate.json>')
+  console.error('usage: node scripts/compare-runs.mjs [--gate] [--max-token-increase <frac>] [--max-latency-increase <frac>] [--max-segment-drop <frac>] <baseline.json> <candidate.json>')
   process.exit(2)
 }
 
@@ -107,6 +126,26 @@ async function compare() {
       `cases ${base.passed}/${base.total} -> ${next.passed}/${next.total} · ` +
       `tokens ${base.tokens} -> ${next.tokens} · time ${formatDuration(base.durationMs)} -> ${formatDuration(next.durationMs)}`,
     )
+    if (gate && (maxTokenIncrease != null || maxLatencyIncrease != null)) {
+      let violations
+      try {
+        violations = budgetViolations(base, next, { maxTokenIncrease, maxLatencyIncrease, baseRepeat: baseline.repeat, nextRepeat: candidate.repeat })
+      } catch (error) {
+        throw new Error('gate budget for ' + name + ': ' + error.message)
+      }
+      for (const v of violations) {
+        regressions.push({ model: name, id: 'budget:' + v.metric })
+        const fmt = side => v.metric === 'p95' ? Math.round(side) + 'ms' : String(Math.round(side))
+        console.log(`  budget ${v.metric}: ${fmt(v.base)} -> ${fmt(v.next)} (${(v.relative * 100).toFixed(1)}% over ${(v.limit * 100).toFixed(1)}%) FAIL`)
+      }
+    }
+    if (gate && maxSegmentDrop != null) {
+      const violations = segmentDropViolations(base, next, { maxSegmentDrop })
+      for (const v of violations) {
+        regressions.push({ model: name, id: 'segment:' + v.tag })
+        console.log(`  segment ${v.tag}: ${(v.base * 100).toFixed(1)}% -> ${(v.next * 100).toFixed(1)}% (drop ${(v.drop * 100).toFixed(1)}% over ${(v.limit * 100).toFixed(1)}%) FAIL`)
+      }
+    }
 
     const flakySet = row => new Set(
       Array.isArray(row.flakyCases) && row.flakyCases.length > 0

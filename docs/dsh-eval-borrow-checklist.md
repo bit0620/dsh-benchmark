@@ -13,6 +13,8 @@
 
 ## P0-1 配对显著性与置信区间（最高优先）
 
+**状态**：✅ 已实现（2026-12-30）。`src/analysis.mjs` 新增 `signTest` / `pairedBootstrapDelta` / `evidenceOf`；`comparisons()` 为每对输出 `n`、`pValue`、`ci95`、`evidence`，多模型时加 Bonferroni（`comparisons` / `pValueAdjusted` / `evidenceAdjusted`）；`analysisMarkdown()` 对比表新增 p、95% CI、Evidence 列与功效说明。`test/analysis.test.js` 9/9 通过；未改动 `gate` 语义。
+
 **现状**：`src/analysis.mjs` 的 `comparisons()` 只算 `aOnly / bOnly / tied / delta`；单个模型有 case 级 Wilson 95%，但模型间的差值没有置信区间、p 值，也没有多重比较控制。50 题里 48 比 46 这种 2 题差很容易只是噪声。
 
 **借鉴 dsh-eval**：配对 sign test、power floors、bootstrap 区间、Bonferroni 校正；结果分「已验证差异」和「证据不足」。
@@ -33,6 +35,8 @@
 
 ## P0-2 成本/延迟预算门禁
 
+**状态**：✅ 已实现（2026-12-30）。`src/analysis.mjs` 新增 `budgetViolations()`；`scripts/compare-runs.mjs --gate` 支持 `--max-token-increase` / `--max-latency-increase`，缺指标抛错（exit 2），未传参行为不变；`test/gate.test.js` 补纯函数用例（通过数相同但 tokens 翻倍 → fail、容差内 pass、缺字段 exit 2）。
+
 **现状**：`scripts/compare-runs.mjs --gate` 只拦「原本通过、现在失败」的题和无效对比；tokens/耗时只是打印，涨 2 倍也能过门禁。
 
 **借鉴 dsh-eval**：`--require-significance`、`--max-cost-increase`、`--max-latency-increase`，缺指标时 fail closed。
@@ -51,6 +55,8 @@
 
 ## P1-1 独立的 provenance 校验命令
 
+**状态**：✅ 已实现（2026-12-30）。新增 `scripts/provenance.mjs` + npm script `provenance`，导出 `verifyProvenance()`；重算 suite/inputs 哈希、校验 recorded overrides，可选 `--models` 交叉核对 profile/model/patch；`--json` 供 CI 消费；不匹配 exit 1。`test/provenance.test.js` 2/2 通过（改 fixture 一字节、改 suite、改 profile → mismatch；原样 → match）。
+
 **现状**：运行和 `compare` 时会校验 `suiteSha256`、`inputsSha256`、版本漂移，但别人提交的 `results.json` 只能靠维护者手动跑；也没有一条命令把「题面、提示词、fixture、profile/模型配置」重新哈希后给出 match/mismatch。
 
 **借鉴 dsh-eval**：`dsh eval provenance` 重算 YAML、prompt、workspace、replay 日志与覆盖参数的总摘要，打印 `match / missing / mismatch`，不匹配退出 1，支持 `--json`。
@@ -64,6 +70,8 @@
 
 ## P1-2 分段回归报告（tags / 题包维度）
 
+**状态**：✅ 已实现（2026-12-30）。`src/analysis.mjs` 新增 `bySegment()` / `segmentDropViolations()`；`enrich` 附 `analysis.segments`；`analysisMarkdown` 加分维度表；`runner.mjs` 把 suite 的 `tags` 挂到报告 case（无则 `default`）；`compare-runs.mjs --gate` 支持 `--max-segment-drop`（只比较两侧共有的 tag，单边独有跳过）。`test/analysis.test.js` 11/11 通过。
+
 **现状**：只有整体通过率与失败信号汇总，看不出「总通过率没变，但插件开发类全挂了」。
 
 **借鉴 dsh-eval**：case 可声明 `tags`，报告按维度拆分；`--max-segment-drop` 防止单维度回退被整体平均掩盖。
@@ -76,6 +84,8 @@
 **验收**：总通过率不变但某 tag 掉 2 题 → 报告标红、可选门禁 fail；某 tag 只在一侧存在 → 跳过。
 
 ## P2-1 看板与排行榜的证据化呈现
+
+**状态**：✅ 已实现（2026-12-30）。`src/dashboard.mjs` 的 `dashboardData` 为每行附加与最优基准的 `comparison`（delta、95% CI、p、evidence）与 `dominated` 标记；内嵌看板汇总表新增「相对基准（95% CI）」（不显著灰标）与「状态」（被支配）两列，旧格式 `pairs` 无 `pValue` 时显示「—」不报错。`test/dashboard.test.js` 非 spawn 用例 8/8 通过（含内嵌 JS 语法与脱敏校验）。
 
 **借鉴 dsh-eval**：对比图带配对置信区间（forest plot 思路）、排行榜标记「成本–质量前沿上被支配的配置」。
 
@@ -101,9 +111,17 @@
 1. PR 1：P0-1（配对检验 + bootstrap + 功效提示 + 测试，不动 gate 语义）。
 2. PR 2：P0-2 + P1-1（预算门禁、provenance 命令）。
 3. PR 3：P1-2 + P2-1（tags 分段、看板证据化）。
-4. 之后视需要做 P2-2。
+4. 之后视需要做 P2-2（并发隔离与异常 trial 提示，仍为 opt-in；默认保持串行真实 profile 语义）。
 
-每步都保持现有离线命令可跑：`npm run validate`、`npm run verify:controls`、`npm run verify:mutations`、`npm test`。
+上述 1–3 均已完成。每步都保持现有离线命令可跑：`npm run validate`、`npm run verify:controls`、`npm run verify:mutations`、`npm test`（注：本沙箱下依赖 spawn 的用例受受限模式影响，正常运行环境可执行）。
+
+## 追加优化（2026-12-30 第二轮）
+
+- **#1 Pareto 前沿 + 成本效率**（完成）：`src/analysis.mjs` 新增 `isDominated()`；排行榜 `renderLeaderboard` 增加 `Cost/passed`、`Pareto`（前沿/被支配）、`主要失败` 列；看板汇总表新增「费用/通过题」列。`test/leaderboard.test.js` 1/1。
+- **#2 趋势漂移报告**（完成）：新增 `scripts/trend.mjs` + `npm run trend`，导出 `analyzeTrend()`；跨 run 标记「新回归（曾过未恢复）/连续失败/恢复」。`test/trend.test.js` 1/1。
+- **#3 失败信号归因聚类**（完成）：`src/analysis.mjs` 新增 `failureClusters()`（检查/工具/超时/配置/基础设施/其他）；看板与排行榜显示聚类摘要。
+- **#5 小项**（完成）：看板筛选/排序状态按 runId 存 `localStorage`；排行榜已内联 `analysisMarkdown`（含 P0-1 配对 CI 与 P1-2 分段表），榜单与分析统一。
+- **#4 P2-2 可测部分**（部分完成）：`iqrOutliers()`（1.5×IQR 异常 trial）、`classify()` 把「命令无法启动」（ENOENT/not recognized/spawn）归为 `config` 而非模型失败。**并发执行循环 + `DSH_HOME` 隔离 + 子代理 token 计入仍未做**：需要真实 dsh 环境验证，且需先确认 dsh-regress 是否计入子代理 token；本沙箱无法 spawn，故不作为已提交改动，避免不可验证的运行时重构。
 
 ## 参考
 

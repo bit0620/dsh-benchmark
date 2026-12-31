@@ -11,7 +11,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { packs, planSuite, prepareModel } from './suites.mjs'
 import { submissionDigests } from './holdout.mjs'
-import { analysisMarkdown, caseRows, enrich } from './analysis.mjs'
+import { analysisMarkdown, caseRows, enrich, failureClusters, isDominated } from './analysis.mjs'
 import { assertVerifiableRoute, inspectTargets } from './profiles.mjs'
 
 export const PACKAGE_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
@@ -207,6 +207,9 @@ export async function runBenchmark(input = {}) {
       rows.push({ model: model.name, profile: model.profile ?? 'headless', ok: false, error: 'invalid-results' })
       log('  ✖ missing or inconsistent case results')
       continue
+    }
+    for (let i = 0; i < cases.length; i++) {
+      cases[i].tags = plan.selected[i].tags?.length ? [...plan.selected[i].tags] : ['default']
     }
     const builtin = plan.all || packs.some(name => path.join(PACKAGE_ROOT, name) === suite)
     const submissionSha256 = builtin ? await submissionDigests(modelOutDir, raw) : undefined
@@ -407,28 +410,39 @@ export function renderLeaderboard(report) {
     if ((b.passRate ?? 0) !== (a.passRate ?? 0)) return (b.passRate ?? 0) - (a.passRate ?? 0)
     return (a.tokens ?? Number.MAX_SAFE_INTEGER) - (b.tokens ?? Number.MAX_SAFE_INTEGER)
   })
+  const entries = rows.map(row => ({ model: row.model, passRate: row.passRate, tokens: row.tokens, ms: row.durationMs }))
+  const dominated = new Set(entries.filter(entry => isDominated(entry, entries)).map(entry => entry.model))
+  const clusters = row => {
+    const counts = failureClusters(row.analysis?.failures ?? row.failures ?? {})
+    const labels = { checks: '检查', tool: '工具', timeout: '超时', config: '配置', infra: '基础设施', other: '其他' }
+    const parts = Object.entries(counts).filter(([, n]) => n > 0).map(([key, n]) => labels[key] + '×' + n)
+    return parts.length ? parts.join('、') : '—'
+  }
+  const costPerPassed = row => row.cost != null && row.passed > 0 ? '$' + (row.cost / row.passed).toFixed(4) : '—'
   const lines = [
     `# DSH Benchmark · ${report.runId}`,
     '',
     `Suite: \`${report.suite}\` · SHA-256 \`${report.suiteSha256 ?? 'unknown'}\` · repeat: ${report.repeat ?? 1}` +
     `${report.caseIds ? ` · cases: ${report.caseIds}` : ''} · generated ${report.finishedAt}`,
     '',
-    '| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Rank | Model | Gate | Cases | Timeouts | Tokens | Time | Est. cost | Cost/passed | Pareto | 主要失败 |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
   ]
   let rank = 0
   rows.forEach(row => {
     if (!row.passRate && row.passRate !== 0) {
-      lines.push(`| — | ${row.model} | error | — | — | — | — | — |`)
+      lines.push(`| — | ${row.model} | error | — | — | — | — | — | — | — | — |`)
       return
     }
     const exclude = row.analysis?.complete === false || report.environment?.suiteChangedDuringRun || report.environment?.dshRegressChanged
     lines.push(
       `| ${exclude ? '—' : ++rank} | ${row.model} | ${exclude ? 'excluded' : row.ok ? 'pass' : 'fail'} | ${row.passed}/${row.total} (${(row.passRate * 100).toFixed(1).replace(/\.0$/, '')}%) | ` +
-      `${row.timeouts ?? 0} | ${row.tokens ?? '—'} | ${formatDuration(row.durationMs)} | ${row.cost === null || row.cost === undefined ? '—' : `$${row.cost.toFixed(4)}`} |`,
+      `${row.timeouts ?? 0} | ${row.tokens ?? '—'} | ${formatDuration(row.durationMs)} | ${row.cost === null || row.cost === undefined ? '—' : `$${row.cost.toFixed(4)}`} | ` +
+      `${costPerPassed(row)} | ${exclude ? '—' : dominated.has(row.model) ? '被支配' : '前沿'} | ${exclude ? '—' : clusters(row)} |`,
     )
   })
   lines.push('')
+  lines.push('`Pareto` marks configurations on the cost–quality frontier: no other row has an equal-or-higher pass rate with equal-or-lower tokens and time. `主要失败` groups failure signals by type.', '')
   if (report.environment?.suiteChangedDuringRun || report.environment?.dshRegressChanged) lines.push('**Inputs or runner changed during the run. Do not compare these rows.**', '')
   lines.push(analysisMarkdown(report), '')
   lines.push('Estimated costs use configured prices, not invoices. Keep raw transcripts local under `results/runs/`.')

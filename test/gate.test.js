@@ -5,6 +5,33 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import os from 'node:os'
 import { fileURLToPath } from 'node:url'
+import { budgetViolations } from '../src/analysis.mjs'
+
+test('budget gate fails closed on missing metrics and exceeds relative limits', () => {
+  const row = (tokens, sampleMs) => ({
+    total: 1, passed: 1, tokens,
+    cases: [{ id: 'a', ok: true, samples: 1, passedSamples: 1, sampleMs }],
+  })
+  const base = row(1000, [100])
+  const doubled = row(2000, [100])
+  const slight = row(1050, [110])
+  // No budgets configured -> always passes, even on a large jump.
+  assert.deepEqual(budgetViolations(base, doubled, {}), [])
+  // Tokens doubled while p95 is unchanged -> only the token budget is exceeded.
+  const violations = budgetViolations(base, doubled, { maxTokenIncrease: 0.1, maxLatencyIncrease: 0.5 })
+  assert.equal(violations.length, 1)
+  assert.equal(violations[0].metric, 'tokens')
+  assert.ok(Math.abs(violations[0].relative - 1) < 1e-9)
+  // Both metrics within tolerance -> no violations.
+  assert.deepEqual(budgetViolations(base, slight, { maxTokenIncrease: 0.1, maxLatencyIncrease: 0.5 }), [])
+  // Missing token usage -> fail closed.
+  assert.throws(() => budgetViolations(base, { cases: base.cases }, { maxTokenIncrease: 0.1 }), /token usage unavailable/)
+  // Missing p95 latency -> fail closed.
+  assert.throws(
+    () => budgetViolations(base, row(1050, []), { maxLatencyIncrease: 0.1 }),
+    /p95 latency unavailable/,
+  )
+})
 
 test('gate detects an individual regression even when aggregate score is unchanged', async t => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'gate-check-'))

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { caseRows, classify, comparisons, enrich, summarizeRow, wilson95 } from '../src/analysis.mjs'
+import { bySegment, caseRows, classify, comparisons, enrich, evidenceOf, failureClusters, iqrOutliers, isDominated, pairedBootstrapDelta, segmentDropViolations, signTest, summarizeRow, wilson95 } from '../src/analysis.mjs'
 
 test('Wilson interval uses case units and handles small samples', () => {
   assert.deepEqual(wilson95(0, 0), null)
@@ -25,6 +25,8 @@ test('separates errors from check failures without exposing arbitrary output', (
   assert.equal(classify({ toolErrorCount: 1, checks: [{ type: 'command', ok: false }] }), 'tool-error')
   assert.equal(classify({ toolErrorCount: 4, checks: [{ type: 'command', ok: false, detail: 'AssertionError [ERR_ASSERTION]' }] }), 'test-assertion')
   assert.equal(classify({ checks: [{ type: 'command', ok: false, detail: 'SyntaxError: unexpected identifier' }] }), 'syntax')
+  assert.equal(classify({ checks: [{ type: 'command', ok: false, detail: 'spawn ENOENT' }] }), 'config')
+  assert.equal(classify({ checks: [{ type: 'command', ok: false, detail: 'not recognized as an internal or external command' }] }), 'config')
   assert.equal(classify({ toolErrorCount: 1, checks: [{ type: 'file_sha256', ok: false }] }), 'integrity')
   assert.equal(classify({ checks: [{ type: 'judge', ok: false }] }), 'unknown')
   const reason = message => ({ terminalReason: { kind: 'error', error: { message } } })
@@ -53,7 +55,13 @@ test('pairs align by ID, reject drift, missing cases and unmatched repeat counts
   const a = { model: 'A', total: 2, passed: 1, cases: [{ id: 'x', ok: true }, { id: 'y', ok: false }] }
   const b = { model: 'B', total: 2, passed: 2, cases: [{ id: 'y', ok: true }, { id: 'x', ok: true }] }
   const report = enrich({ rows: [a, b, { model: 'C', error: 'runner-timeout' }] })
-  assert.deepEqual(report.pairs, [{ a: 'A', b: 'B', aOnly: 0, bOnly: 1, tied: 1, delta: -0.5 }])
+  assert.equal(report.pairs.length, 1)
+  const pair = report.pairs[0]
+  assert.equal(pair.a, 'A')
+  assert.equal(pair.b, 'B')
+  assert.deepEqual([pair.aOnly, pair.bOnly, pair.tied, pair.delta, pair.n], [0, 1, 1, -0.5, 2])
+  assert.equal(pair.pValue, 1)
+  assert.equal(pair.evidence, 'insufficient')
   assert.equal(a.analysis.samples, null)
   assert.deepEqual(comparisons({ ...report, environment: { suiteChangedDuringRun: true } }), [])
   assert.deepEqual(comparisons({ ...report, environment: { dshRegressChanged: true } }), [])
@@ -81,4 +89,113 @@ test('quota, launch errors and missing first attempts are diagnostics only', () 
   }
   base.cases[0].failures = { 'timeout-agent': 1 }
   assert.equal(enrich({ rows: [base, good], repeat: 1 }).pairs.length, 1)
+})
+
+test('sign test is an exact two-sided binomial threshold', () => {
+  assert.equal(signTest(0, 0), 1)
+  assert.equal(signTest(6, 0), 0.03125)
+  assert.equal(signTest(5, 0), 0.0625)
+  assert.equal(signTest(0, 6), 0.03125)
+  assert.equal(signTest(4, 2), signTest(2, 4))
+  assert.equal(signTest(-1, 2), null)
+})
+
+test('evidence labels follow the exact sign-test threshold', () => {
+  assert.equal(evidenceOf(signTest(6, 0), 6, 0), 'confirmed')
+  assert.equal(evidenceOf(signTest(5, 0), 5, 0), 'insufficient')
+  assert.equal(evidenceOf(1, 0, 0), 'tied')
+  assert.equal(evidenceOf(0.01, 3, 1), 'confirmed')
+})
+
+test('paired bootstrap CI straddles the observed delta with the same sign', () => {
+  const aOk = []
+  const bOk = []
+  for (let i = 0; i < 50; i++) {
+    if (i < 30) { aOk.push(true); bOk.push(false) }
+    else { aOk.push(true); bOk.push(true) }
+  }
+  const delta = (aOk.filter((v, i) => v && !bOk[i]).length - aOk.filter((v, i) => !v && bOk[i]).length) / aOk.length
+  const ci = pairedBootstrapDelta(aOk, bOk)
+  assert.equal(ci.length, 2)
+  assert.ok(ci[0] <= delta && delta <= ci[1])
+  assert.ok(ci[0] > 0, 'a clearly positive effect keeps its lower bound above zero')
+  assert.ok(ci[0] < delta && delta < ci[1])
+  assert.deepEqual(pairedBootstrapDelta([], []), null)
+})
+
+test('comparisons attach significance, bootstrap interval and Bonferroni-adjusted evidence', () => {
+  const cases = (winner) => Array.from({ length: 10 }, (_, i) => ({ id: 'c' + i, ok: i < 6 ? winner === 'A' : true }))
+  const a = { model: 'A', total: 10, passed: 10, cases: cases('A') }
+  const b = { model: 'B', total: 10, passed: 4, cases: cases('B') }
+  const c = { model: 'C', total: 10, passed: 10, cases: cases('A') }
+  const report = enrich({ rows: [a, b, c] })
+  const ab = report.pairs.find(pair => pair.a === 'A' && pair.b === 'B')
+  assert.equal(ab.aOnly, 6)
+  assert.equal(ab.bOnly, 0)
+  assert.equal(ab.pValue, 0.03125)
+  assert.equal(ab.evidence, 'confirmed')
+  assert.equal(ab.comparisons, 3)
+  assert.equal(ab.pValueAdjusted, 0.09375)
+  assert.equal(ab.evidenceAdjusted, 'insufficient')
+  const ac = report.pairs.find(pair => pair.a === 'A' && pair.b === 'C')
+  assert.equal(ac.evidence, 'tied')
+  assert.equal(ac.pValue, 1)
+  assert.deepEqual(ac.ci95, [0, 0])
+})
+
+test('bySegment groups by tags and untagged cases fall back to default', () => {
+  const row = { cases: [
+    { id: 'a', ok: true, tags: ['coding', 'repair'] },
+    { id: 'b', ok: false, tags: ['coding'] },
+    { id: 'c', ok: true },
+  ] }
+  const segments = Object.fromEntries(bySegment(row).map(segment => [segment.tag, segment]))
+  assert.deepEqual(segments.coding, { tag: 'coding', passed: 1, total: 2, passRate: 0.5 })
+  assert.deepEqual(segments.repair, { tag: 'repair', passed: 1, total: 1, passRate: 1 })
+  assert.deepEqual(segments.default, { tag: 'default', passed: 1, total: 1, passRate: 1 })
+})
+
+test('segment drop gate compares only shared tags and flags drops over the limit', () => {
+  const tagCases = okById => Object.entries(okById).map(([id, ok]) => ({ id, ok, tags: ['x'] }))
+  const base = { cases: tagCases({ a: true, b: true, c: true, d: true }) }
+  const next = { cases: tagCases({ a: true, b: true, c: false, d: false }) }
+  // 4/4 -> 2/4 is a 0.5 pass-rate drop, above a 0.02 limit.
+  const violations = segmentDropViolations(base, next, { maxSegmentDrop: 0.02 })
+  assert.equal(violations.length, 1)
+  assert.equal(violations[0].tag, 'x')
+  assert.ok(Math.abs(violations[0].drop - 0.5) < 1e-9)
+  // No budget configured -> no violations.
+  assert.deepEqual(segmentDropViolations(base, next, {}), [])
+  // Within tolerance -> no violations.
+  const slight = { cases: tagCases({ a: true, b: true, c: true, d: false }) }
+  assert.deepEqual(segmentDropViolations(base, slight, { maxSegmentDrop: 0.5 }), [])
+  // A tag present on only one side is skipped, not treated as a regression.
+  const baseOnly = { cases: [{ id: 'a', ok: true, tags: ['x'] }, { id: 'b', ok: true, tags: ['x'] }, { id: 'z', ok: true, tags: ['only-base'] }] }
+  const nextOnly = { cases: [{ id: 'a', ok: true, tags: ['x'] }, { id: 'b', ok: true, tags: ['x'] }, { id: 'w', ok: true, tags: ['only-next'] }] }
+  assert.deepEqual(segmentDropViolations(baseOnly, nextOnly, { maxSegmentDrop: 0.02 }), [])
+})
+
+test('failure clusters bucket signals into actionable groups', () => {
+  const clusters = failureClusters({ 'test-assertion': 3, 'tool-error': 2, 'timeout-agent': 1, auth: 1, config: 1, weird: 1 })
+  assert.deepEqual(clusters, { checks: 3, tool: 2, timeout: 1, config: 1, infra: 1, other: 1 })
+  assert.deepEqual(failureClusters({}), { checks: 0, tool: 0, timeout: 0, config: 0, infra: 0, other: 0 })
+})
+
+test('pareto dominance marks only strictly-better alternatives', () => {
+  const entries = [
+    { model: 'A', passRate: 0.8, tokens: 1000, ms: 5000 },
+    { model: 'B', passRate: 0.8, tokens: 800, ms: 4000 },
+    { model: 'C', passRate: 0.6, tokens: 400, ms: 3000 },
+    { model: 'D', passRate: 0.5, tokens: 500, ms: 3000 },
+  ]
+  assert.equal(isDominated(entries[0], entries), true)   // B dominates A
+  assert.equal(isDominated(entries[1], entries), false)  // B on the frontier
+  assert.equal(isDominated(entries[2], entries), false)  // C is the cheapest, never dominated
+  assert.equal(isDominated(entries[3], entries), true)   // C dominates D
+})
+
+test('iqr outliers flag anomalous trials beyond 1.5x IQR', () => {
+  assert.deepEqual(iqrOutliers([10, 11, 12, 13, 100]), [{ index: 4, value: 100 }])
+  assert.deepEqual(iqrOutliers([10, 11, 12, 13]), [])
+  assert.deepEqual(iqrOutliers([]), [])
 })

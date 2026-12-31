@@ -4,7 +4,7 @@
 
 > **大模型 Agent 自动化测试与评测平台**。用同一套检查比较模型配置，找出偶发失败，并在修改提示词或工具后复查原来能通过的任务。
 
-[![status](https://img.shields.io/badge/status-v0.6.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#状态)
+[![status](https://img.shields.io/badge/status-v0.7.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#状态)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -49,7 +49,7 @@ DSH Benchmark 测真实运行环境：
 
 ## 状态
 
-**源码 v0.6.0 共 6 个题包、50 道题、167 项公开检查。** 支持变异测试、私有复核、断点续跑、离线看板和逐题回归报警。[运行与复核指南](docs/benchmark-v0.5.md) · [评测设计说明](docs/评测设计说明.md) · [半主观评分卡](rubric/README.md) · [历史缺陷来源](docs/bugs.md)
+**源码 v0.7.0 共 6 个题包、50 道题、167 项公开检查。** 支持变异测试、私有复核、断点续跑、离线看板、逐题回归报警和配对显著性报告。[运行与复核指南](docs/benchmark-v0.5.md) · [评测设计说明](docs/评测设计说明.md) · [半主观评分卡](rubric/README.md) · [历史缺陷来源](docs/bugs.md)
 
 用源码试算三个模型各跑三次的执行量。此命令不调用在线模型。
 
@@ -73,7 +73,7 @@ node run.mjs --suite all --models models.matrix.example.json --repeat 3 --dry-ru
 - 严格契约包第 5 个任务 `plugin-mcp-bridge`（2026-12-01）：单 case smoke（`20261201174924`）双 1/1，ds 3m55s / 271,969 tokens，nova 9m14s / 35,445 tokens，0 超时。
 - 5-task hard pack 首次全量（`20261201180311`）：ds 5/5（11m43s / 1,332,316 tokens，0 超时）；nova 4/5（31m46s / 777,866 tokens，`plugin-mcp-bridge` 一次 600s 超时，超时后 workspace 的 9 项测试通过），strict gate fail。
 
-各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.4.1.md](docs/release-v0.4.1.md)（[v0.4.0](docs/release-v0.4.0.md)、[v0.3.1](docs/release-v0.3.1.md)、[v0.3.0](docs/release-v0.3.0.md)、[v0.2.0](docs/release-v0.2.0.md)）。
+各轮 task 数不同，不能直接比较。结果在 [LEADERBOARD.md](LEADERBOARD.md)，原始 transcript 保留在本地，不入库；版本说明见 [docs/release-v0.7.0.md](docs/release-v0.7.0.md)（[v0.4.1](docs/release-v0.4.1.md)、[v0.4.0](docs/release-v0.4.0.md)、[v0.3.1](docs/release-v0.3.1.md)、[v0.3.0](docs/release-v0.3.0.md)、[v0.2.0](docs/release-v0.2.0.md)）。
 
 | 模型 | 8-task 通过 | 超时 | Tokens | 耗时 |
 | --- | --- | --- | --- | --- |
@@ -159,6 +159,8 @@ results/
 ```
 
 `results.json` 记录 suite 的 SHA-256、DSH 版本、每个模型运行时的 dsh-regress 版本（中途变化时标记 `dshRegressChanged`）、Node 和平台，以及每个 case 的通过/耗时/token/超时；`--case` 运行记录 `caseIds`，结束时重新哈希 suite 并标记 `suiteChangedDuringRun`；`leaderboard.md` 也带同一个 SHA，便于确认一轮结果对应哪份任务定义。两轮对比用 `npm run compare -- results/a/results.json results/b/results.json`（仅仓库内可用；suite hash 不同会拒绝比较）。使用 `DSH_REGRESS_BIN` 指定其他执行引擎时，保持该版本不变。字段说明见 [docs/results-format.md](docs/results-format.md)，运行守则见 [docs/operations.md](docs/operations.md)。
+
+需要检查别人提交的结果是否对应当前题面和 fixture 时，运行 `npm run provenance -- results/<runId>/results.json`；它会重算 suite 与 fixtures/prompts 摘要，并核对每行的 model、profile 和 envKeys，任何漂移都返回 1。跨多轮查看趋势用 `npm run trend -- results`，会按模型标记新回归、连续失败和恢复。`npm run gate` 还支持可选的 `--max-token-increase`、`--max-latency-increase` 和 `--max-segment-drop` 预算门禁，详见 [docs/scoring.md](docs/scoring.md)。
 
 改任务或 fixture 后先跑：
 

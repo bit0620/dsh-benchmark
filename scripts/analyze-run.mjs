@@ -3,6 +3,7 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { existsSync } from 'node:fs'
+import { isDeepStrictEqual } from 'node:util'
 import { caseRows, enrich } from '../src/analysis.mjs'
 import { renderLeaderboard } from '../src/runner.mjs'
 
@@ -34,11 +35,23 @@ async function main([file, rawPath, ...rest]) {
     const detail = byId.get(row.runId)
     if (!detail) throw new Error('no matching raw results for ' + row.model)
     const cases = caseRows(detail)
-    const prior = new Map((row.cases ?? []).map(c => [c.id, c.ok]))
+    const prior = new Map((row.cases ?? []).map(c => [c.id, c]))
     if (cases.length !== row.total || cases.filter(c => c.ok).length !== row.passed ||
         detail.gate?.ok !== row.ok || detail.summary?.usage?.totalTokens !== row.tokens ||
-        (prior.size && cases.some(c => prior.get(c.id) !== c.ok))) {
+        (prior.size && cases.some(c => prior.get(c.id)?.ok !== c.ok))) {
       throw new Error('raw case results disagree with the saved summary for ' + row.model)
+    }
+    // Older engines may omit tags, so retain the original labels by task ID.
+    for (const [i, item] of cases.entries()) {
+      const raw = detail.cases[i].tags
+      const saved = prior.get(item.id)?.tags
+      if (raw === undefined && saved === undefined) continue
+      const tags = raw ?? saved
+      if (!Array.isArray(tags) || !tags.every(t => typeof t === 'string')) throw new Error('invalid tags for ' + item.id)
+      item.tags = tags.length ? tags : ['default']
+      if (saved !== undefined && !isDeepStrictEqual(saved, item.tags)) {
+        throw new Error('raw case tags disagree with the saved summary for ' + item.id)
+      }
     }
     row.cases = cases
     row.flakyCases = cases.filter(c => c.flaky).map(c => c.id)

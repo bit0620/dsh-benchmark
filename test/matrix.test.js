@@ -140,7 +140,7 @@ test('profile preflight only exposes literal identifiers and refuses mismatches'
 
 test('strict CLI separates measurement failure from invalid configuration and supports reanalysis', async t => {
   const cwd = await workspace(t)
-  await fs.writeFile(path.join(cwd, 'suite.yml'), 'name: smoke\ncases: [{id: hello, task: hi, checks: [{type: file_exists, path: hello}]}]\n')
+  await fs.writeFile(path.join(cwd, 'suite.yml'), 'name: smoke\ncases: [{id: hello, tags: [api, smoke], task: hi, checks: [{type: file_exists, path: hello}]}]\n')
   await fs.writeFile(path.join(cwd, 'models.json'), JSON.stringify([{ name: 'A' }, { name: 'B' }, { name: 'C' }]))
   const env = { ...process.env, DSH_BIN: fake, DSH_REGRESS_BIN: fake, FAKE_REGRESS_FAIL: '1' }
   const options = { cwd, env, encoding: 'utf8', windowsHide: true }
@@ -160,7 +160,27 @@ test('strict CLI separates measurement failure from invalid configuration and su
   execFileSync(process.execPath, [analysis, file], options)
   const copy = JSON.parse(await fs.readFile(path.join(path.dirname(file), 'analysis.json')))
   assert.deepEqual(copy.rows[0].cases, result.rows[0].cases)
+  assert.deepEqual(copy.rows[0].cases[0].tags, ['api', 'smoke'])
+  assert.deepEqual(copy.rows[0].analysis.segments, result.rows[0].analysis.segments)
   assert.deepEqual(JSON.parse(await fs.readFile(file)), result)
+
+  const native = path.join(cwd, 'results/runs', result.runId, 'a', 'results.json')
+  const detail = JSON.parse(await fs.readFile(native))
+  detail.cases[0].tags = ['changed']
+  await fs.writeFile(native, JSON.stringify(detail))
+  const conflict = spawnSync(process.execPath, [analysis, file], options)
+  assert.equal(conflict.status, 1)
+  assert.match(conflict.stderr, /tags disagree/)
+  assert.deepEqual(JSON.parse(await fs.readFile(path.join(path.dirname(file), 'analysis.json'))), copy)
+
+  // Pre-segment summaries omitted tags. Native results can still restore them.
+  const legacy = structuredClone(result)
+  delete legacy.rows[0].cases[0].tags
+  const legacyPath = path.join(path.dirname(file), 'legacy.json')
+  await fs.writeFile(legacyPath, JSON.stringify(legacy))
+  execFileSync(process.execPath, [analysis, legacyPath], options)
+  const restored = JSON.parse(await fs.readFile(path.join(path.dirname(file), 'analysis.json')))
+  assert.deepEqual(restored.rows[0].cases[0].tags, ['changed'])
 })
 
 test('rejects cross-run comparisons with different cases, versions, identities and repeats', async t => {

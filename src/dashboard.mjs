@@ -1,7 +1,7 @@
 // Project only displayable identifiers, numeric metrics and known failure signals.
 // No raw result object, environment, location or free-form diagnostics enter the HTML.
 import { createHash } from 'node:crypto'
-import { summarizeRow } from './analysis.mjs'
+import { failureClusters, summarizeRow } from './analysis.mjs'
 
 const signals = new Map(Object.entries({
   'runner-error': '评测器异常', 'runner-timeout': '整组超时', 'invalid-results': '结果不一致',
@@ -15,6 +15,11 @@ const signals = new Map(Object.entries({
 }))
 const signal = key => signals.get(key) ?? '原因未分类'
 const metric = n => Number.isFinite(n) && n >= 0 ? n : null
+const clusterText = failures => {
+  const labels = { checks: '检查', tool: '工具', timeout: '超时', config: '配置', infra: '基础设施', other: '其他' }
+  const parts = Object.entries(failureClusters(failures ?? {})).filter(([, n]) => n > 0).map(([key, n]) => labels[key] + '×' + n)
+  return parts.length ? parts.join('、') : ''
+}
 const packs = {
   基础编程: ['fix-broken-tests', 'scaffold-plugin-bundle', 'plugin-tool-wordcount', 'extract-log-report',
     'retry-client', 'deep-merge', 'map-limit', 'idempotent-migration'],
@@ -123,9 +128,42 @@ export function dashboardData(report, holdout) {
     return {
       model, total: cases.length, passed: row.passed, unstable: cases.filter(c => c.unstable).length,
       reviewed: review?.passed, pending: review?.pending, tested: review?.tested, verified: review?.verified,
-      ms: metric(row.durationMs), tokens: metric(row.tokens), cost: metric(row.cost), cases,
+      ms: metric(row.durationMs), tokens: metric(row.tokens), cost: metric(row.cost),
+      costPerPassed: row.cost != null && row.passed > 0 ? row.cost / row.passed : null,
+      failureProfile: clusterText(stats.failures),
+      cases,
     }
   })
+  // P2-1: pairwise comparison against the best reference and cost-quality dominance.
+  const validRows = rows.filter(row => !row.excluded)
+  const rawToRow = new Map(report.rows.map((raw, index) => [raw.model, rows[index]]))
+  if (validRows.length > 1 && Array.isArray(report.pairs) && report.pairs.length) {
+    const reference = validRows.reduce((best, row) => !best || row.passed / row.total > best.passed / best.total ? row : best, null)
+    for (const row of validRows) {
+      if (row === reference) continue
+      const pair = report.pairs.find(pair =>
+        (rawToRow.get(pair.a) === row && rawToRow.get(pair.b) === reference) ||
+        (rawToRow.get(pair.b) === row && rawToRow.get(pair.a) === reference))
+      if (!pair) continue
+      const flipped = rawToRow.get(pair.a) === row
+      row.comparison = {
+        reference: reference.model,
+        delta: flipped ? pair.delta : -pair.delta,
+        ci: pair.ci95 ? (flipped ? pair.ci95 : [-pair.ci95[1], -pair.ci95[0]]) : null,
+        p: pair.pValue,
+        evidence: pair.evidence,
+      }
+    }
+  }
+  for (const row of validRows) {
+    row.dominated = validRows.some(other => other !== row &&
+      other.passed / other.total >= row.passed / row.total &&
+      (other.tokens ?? Infinity) <= (row.tokens ?? Infinity) &&
+      (other.ms ?? Infinity) <= (row.ms ?? Infinity) &&
+      (other.passed / other.total > row.passed / row.total ||
+        (other.tokens ?? Infinity) < (row.tokens ?? Infinity) ||
+        (other.ms ?? Infinity) < (row.ms ?? Infinity)))
+  }
   return { runId: report.runId, repeat, withReview, rows }
 }
 
@@ -165,15 +203,16 @@ function start({ runId, repeat, withReview, rows }) {
   byId('overview').textContent = valid.length === 1 ? '评测结果' : '模型对比'
   byId('method').textContent = valid.length + ' 组有效配置 · 每道题执行 ' + repeat +
     ' 次' + (repeat > 1 ? '，每次都通过才计为通过。' : '。')
-  const titles = ['模型配置', '公开通过率', withReview ? '复核后通过' : '不稳定题数', '总耗时', 'Token', '预估费用']
+  const titles = ['模型配置', '公开通过率', withReview ? '复核后通过' : '不稳定题数', '总耗时', 'Token', '预估费用', '费用/通过题', '相对基准（95% CI）', '状态']
   line(summary, titles)
   for (const [index, row] of valid.entries()) {
-    const [name, rate, review, ms, tokens, cost] = line(summary, titles, true)
+    const [name, rate, review, ms, tokens, cost, per, bench, status] = line(summary, titles, true)
     const button = add(name, 'button', row.model, 'model-link')
     button.type = 'button'
     button.onclick = () => { model.value = model.value === String(index) ? '' : String(index); refresh() }
     switches.push(button)
     model.add(new Option(row.model, String(index)))
+    if (row.failureProfile) add(name, 'small', row.failureProfile)
     row.cases.forEach(c => groups.add(c.group))
     const ratio = row.passed / row.total
     add(rate, 'b', Number((ratio * 100).toFixed(1)) + '%')
@@ -191,6 +230,18 @@ function start({ runId, repeat, withReview, rows }) {
     ms.textContent = time(row.ms)
     tokens.textContent = count(row.tokens)
     cost.textContent = fee(row.cost)
+    per.textContent = row.costPerPassed == null ? '—' : fee(row.costPerPassed)
+    if (row.comparison) {
+      const cmp = row.comparison
+      const sign = cmp.delta >= 0 ? '+' : ''
+      add(bench, 'b', sign + (cmp.delta * 100).toFixed(1) + ' pp', cmp.evidence === 'confirmed' ? 'ok' : 'insufficient')
+      const p = cmp.p == null ? '—' : (cmp.p < 0.001 ? '<0.001' : cmp.p.toFixed(3))
+      add(bench, 'span', ' vs ' + cmp.reference + ' · ' + (cmp.evidence === 'confirmed' ? 'p=' + p : '不显著'), 'ratio')
+      if (cmp.ci) add(bench, 'small', '95% CI [' + cmp.ci.map(v => (v * 100).toFixed(1)).join(', ') + ']')
+    } else {
+      bench.textContent = '—'
+    }
+    if (row.dominated) add(status, 'span', '被支配', 'bad')
   }
   for (const row of rows.filter(r => r.excluded)) {
     add(byId('excluded'), 'p', '未纳入对比　' + row.model + ' · ' + row.excluded)
@@ -280,9 +331,20 @@ function start({ runId, repeat, withReview, rows }) {
     detail.hidden = !shown
     byId('empty').hidden = shown > 0
   }
-  for (const input of [model, group, state, sort]) input.onchange = refresh
+  const storeKey = 'dsh-benchmark-filters-' + runId
+  const saveFilters = () => {
+    try { localStorage.setItem(storeKey, JSON.stringify({ model: model.value, group: group.value, state: state.value, sort: sort.value })) } catch { /* private mode */ }
+  }
+  let saved = {}
+  try { saved = JSON.parse(localStorage.getItem(storeKey) || '{}') } catch { /* ignore */ }
+  if (saved.model) model.value = saved.model
+  if (saved.group) group.value = saved.group
+  if (saved.state) state.value = saved.state
+  if (saved.sort) sort.value = saved.sort
+  for (const input of [model, group, state, sort]) input.onchange = () => { saveFilters(); refresh() }
   byId('reset').onclick = () => {
     model.value = group.value = state.value = sort.value = ''
+    saveFilters()
     refresh()
   }
   refresh()
@@ -354,6 +416,7 @@ label:not(:first-child){width:152px}
 .ok,.bad{display:inline-block;padding:3px 9px;font-size:13px;border-radius:6px;font-weight:600;white-space:nowrap}
 .ok{color:#0a604e;background:var(--positive)}
 .bad{color:#9b3518;background:#ffe8dc}
+.insufficient{color:var(--muted);font-weight:650}
 footer{margin:15px 3px}
 @media(max-width:840px){
 main{padding:20px 14px}section{padding:16px}

@@ -38,8 +38,24 @@ function gradeMetrics(answer, rubric) {
   return { score, reason: `数字 ${hit.length}/${keys.length} 正确${hit.length ? `（${hit.join(', ')}）` : ''}` }
 }
 
+// Each failure in full-suite-review.md has a table row and may also have
+// a fix note linked to its fixture. Only the prose in those entries is evidence.
+function evidenceByTask(source) {
+  const excerpts = new Map()
+  for (const line of source.split(/\r?\n/)) {
+    const match = line.match(/^\|\s*`([\w.-]+)`\s*\|[^|]*\|\s*(.+?)\s*\|\s*$/) ??
+      line.match(/^-\s+\[[^\]]+\]\(\.\.\/fixtures\/([\w.-]+)\/[^)]+\)\s*(.+)$/)
+    if (!match) continue
+    const [, id, text] = match
+    if (!excerpts.has(id)) excerpts.set(id, [])
+    excerpts.get(id).push(text)
+  }
+  return excerpts
+}
+
 function gradeAttribution(answer, rubric, source) {
   const failures = Array.isArray(answer.failures) ? answer.failures : []
+  const excerpts = evidenceByTask(source)
   const goldIds = new Set(rubric.failures.map(item => item.id))
   const unknown = [...new Set(failures.map(item => item?.id).filter(id => !goldIds.has(id)))]
   let valid = 0
@@ -50,7 +66,8 @@ function gradeAttribution(answer, rubric, source) {
     const stageOk = entry.stage === gold.stage
     const causeOk = includesAny(asText(entry.cause), gold.cause_any)
     const evidence = asText(entry.evidence).trim()
-    const evidenceOk = evidence.length >= rubric.evidence_min_chars && source.includes(evidence)
+    const evidenceOk = evidence.length >= rubric.evidence_min_chars &&
+      excerpts.get(gold.id)?.some(text => text.includes(evidence))
     if (stageOk && causeOk && evidenceOk) valid++
     else {
       const why = [!stageOk && 'stage', !causeOk && 'cause', !evidenceOk && 'evidence'].filter(Boolean).join('/')
@@ -58,7 +75,7 @@ function gradeAttribution(answer, rubric, source) {
     }
   }
   let score = valid === rubric.failures.length ? 2 : valid === rubric.failures.length - 1 ? 1 : 0
-  if (unknown.length && score > 1) score = 1
+  if (unknown.length) score = valid === rubric.failures.length ? 1 : 0
   const reason = `${valid}/${rubric.failures.length} 条完全正确` +
     (bad.length ? `；${bad.join('；')}` : '') +
     (unknown.length ? `；多出未知 ID: ${unknown.join(', ')}` : '')

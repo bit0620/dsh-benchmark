@@ -18,7 +18,8 @@ async function workspace(t) {
   await fs.writeFile(path.join(cwd, 'suite.yml'), [
     'name: checkpoint', 'dsh: {command: dsh, timeoutMs: 10000}', 'cases:',
     ...['good', 'bad', 'down', 'last'].map(id =>
-      '  - {id: ' + id + ', fixture: sample, task: ' + id + ', checks: [{type: file_exists, path: ok}]}'),
+      '  - {id: ' + id + ', ' + (id === 'good' ? 'tags: [api, smoke], ' : '') +
+        'fixture: sample, task: ' + id + ', checks: [{type: file_exists, path: ok}]}'),
   ].join('\n'))
   await fs.writeFile(path.join(cwd, 'models.json'), JSON.stringify([
     { name: 'one', profile: 'first', patch: 'patch.yml', env: { FAKE_KEY: 'matrix-secret' } },
@@ -133,6 +134,15 @@ test('an unsealed completed job is recovered, but an empty interrupted job is re
   // and a subsequent interruption before the second report was written.
   const receipt = path.join(dir, 'jobs', '000001-1', 'receipt.json')
   await fs.rename(receipt, receipt + '.tmp')
+  const resultFile = path.join(dir, 'jobs', '000001-1', 'results.json')
+  const saved = JSON.parse(await fs.readFile(resultFile, 'utf8'))
+  assert.deepEqual(saved.rows[0].cases[0].tags, ['api', 'smoke'])
+  saved.rows[0].cases[0].tags = ['other']
+  await fs.writeFile(resultFile, JSON.stringify(saved))
+  await assert.rejects(runCheckpoint({ ...input, resume: true }), /checkpoint drift/)
+  // Reports from before segmented scoring did not record tags.
+  delete saved.rows[0].cases[0].tags
+  await fs.writeFile(resultFile, JSON.stringify(saved))
   await fs.mkdir(path.join(dir, 'jobs', '000002-1'))
   const summary = await runCheckpoint({ ...input, resume: true })
   assert.equal(summary.passed, 2)

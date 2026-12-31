@@ -96,7 +96,7 @@ async function runtime(models, env) {
   return { dsh, engine, targets }
 }
 
-async function inspectResult(folder, job, plan, inputHash) {
+async function inspectResult(folder, job, plan, single) {
   const file = path.join(folder, 'results.json')
   const text = await fs.readFile(file, 'utf8').catch(error => {
     if (error.code !== 'ENOENT') throw error
@@ -107,7 +107,7 @@ async function inspectResult(folder, job, plan, inputHash) {
   const { snapshot, runtime: rt } = plan
   const env = report.environment
   match([report.benchmark, report.version, report.suiteSha256, report.inputsSha256, report.repeat, report.caseIds],
-    ['dsh-benchmark', snapshot.version, snapshot.suiteSha256, inputHash, snapshot.repeat, job.id], 'recorded inputs')
+    ['dsh-benchmark', snapshot.version, snapshot.suiteSha256, single.inputsHash, snapshot.repeat, job.id], 'recorded inputs')
   match([env.node, env.dsh, env.dshRegress], [snapshot.node, rt.dsh.version, rt.engine.version], 'engine')
   if (env.suiteChangedDuringRun || env.dshRegressChanged) throw new Error('checkpoint drift during evaluation')
   const [row] = report.rows
@@ -126,7 +126,15 @@ async function inspectResult(folder, job, plan, inputHash) {
   if (entries.length !== 1 || !entries[0].isDirectory()) throw new Error('missing or ambiguous native results')
   const raw = await fs.readFile(path.join(run, entries[0].name, 'results.json'))
   const detail = JSON.parse(raw)
-  match([detail.runId, detail.gate?.ok, caseRows(detail)], [row.runId, row.ok, row.cases], 'native results')
+  const cases = caseRows(detail)
+  // Tags are suite metadata. Older summaries omitted them, but any recorded
+  // tags must agree with the selected task, including on unsealed recovery.
+  const tags = single.selected[0].tags ?? []
+  if (detail.cases[0]?.tags !== undefined) match(detail.cases[0].tags, tags, 'native case tags')
+  if (cases.length === 1 && Object.hasOwn(row.cases[0], 'tags')) {
+    cases[0].tags = tags.length ? tags : ['default']
+  }
+  match([detail.runId, detail.gate?.ok, cases], [row.runId, row.ok, row.cases], 'native results')
   receipt.nativeSha256 = digest(raw)
   const analysis = summarizeRow(row, snapshot.repeat)
   if (!analysis.complete) return { ...receipt, status: 'blocked', reason: analysis.excluded.join(', ') }
@@ -209,7 +217,7 @@ export async function runCheckpoint(input) {
         const receipt = path.join(folder, 'receipt.json')
         await directory(folder)
         if ((await fs.readdir(folder)).includes('drift')) throw new Error('checkpoint drift in ' + name)
-        const result = await inspectResult(folder, job, plan, single.inputsHash)
+        const result = await inspectResult(folder, job, plan, single)
         const priorReceipt = await read(receipt).catch(e => {
           if (e.code !== 'ENOENT') throw e
           return null

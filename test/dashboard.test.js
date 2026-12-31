@@ -8,6 +8,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Script } from 'node:vm'
 import { dashboardData, renderDashboard } from '../src/dashboard.mjs'
+import { enrich } from '../src/analysis.mjs'
 import { inspectSuite } from '../scripts/validate-suite.mjs'
 import { packs } from '../src/suites.mjs'
 
@@ -133,6 +134,28 @@ test('dashboard excludes infrastructure failures, input drift and incomplete row
   report.environment = { suiteChangedDuringRun: true }
   data = dashboardData(report)
   assert.ok(data.rows.every(r => r.excluded.includes('发生变化')))
+})
+
+test('dashboard carries pairwise CI and marks dominated configurations', () => {
+  const cases = ok => Array.from({ length: 10 }, (_, i) => ({ id: 'c' + i, ok: i < 8, samples: 1, passedSamples: i < 8 ? 1 : 0 }))
+  const report = enrich({
+    benchmark: 'dsh-benchmark', runId: '20261129121212001', repeat: 1,
+    rows: [
+      { model: 'A', total: 10, passed: 8, tokens: 1000, durationMs: 5000, cases: cases(true) },
+      { model: 'B', total: 10, passed: 8, tokens: 800, durationMs: 4000, cases: cases(true) },
+    ],
+  })
+  const data = dashboardData(report)
+  const [rowA, rowB] = data.rows
+  // Equal pass rate but B is cheaper and faster -> B dominates A.
+  assert.equal(rowA.dominated, true)
+  assert.equal(rowB.dominated, false)
+  // A pairwise comparison carries a CI and evidence label.
+  const withCmp = data.rows.find(row => row.comparison)
+  assert.ok(withCmp, 'expected a comparison against the reference')
+  assert.equal(withCmp.comparison.reference, 'A')
+  assert.ok(Array.isArray(withCmp.comparison.ci))
+  assert.equal(withCmp.comparison.ci.length, 2)
 })
 
 test('portable report drops secrets, raw fields and injected markup and signs its inline script', () => {

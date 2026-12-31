@@ -53,6 +53,10 @@ npm run gate -- results/baseline/results.json results/current/results.json
 
 `compare` 展示差异。`gate` 可接在 CI 评测之后，检查公开成绩中是否有原先通过、现在失败的题目。即使总通过率不变，也会指出具体题号并返回 1。没有这样的变化返回 0。若任务、输入、重复次数、模型标识、引擎版本不同，或存在无效样本，返回 2。它不把两次运行的私有测试结果混进公开成绩。
 
+需要把成本或分维度回退也纳入门禁时，可以追加 `--max-token-increase 0.1`、`--max-latency-increase 0.2` 或 `--max-segment-drop 0.02`。三者默认关闭；启用后缺指标返回 2（无法验证，不能静默通过），超预算返回 1。报告会给出配对 sign test、95% bootstrap 区间和多重比较校正后的证据标签，2–4 题的差距不会被误报为显著。
+
+提交结果前可用 `npm run provenance -- results/<runId>/results.json` 重算 suite 与 fixtures/prompts 摘要并核对 model、profile、envKeys，任何漂移返回 1。跨多轮回归用 `npm run trend -- results` 查看新回归、连续失败和恢复。
+
 使用门禁前请在模型矩阵中给每行填写 `expectedProvider` 和 `expectedModel`。用 `npm run models:check -- models.json` 检查路由。某个服务入口的配置名称并不能证明其后端权重从未变化。
 
 模型预检和断点续跑要求使用标准 `dsh` 命令。自定义题包的启动参数或环境变量可能让实际运行的模型偏离预检结果。请把补丁和环境变量配置在模型矩阵的 `patch` 和 `env` 中。新版按每行实际使用的 DSH 版本比较。旧记录若覆盖了 `DSH_BIN` 或 `PATH` 却没有记录该行的版本，门禁会拒绝对比。

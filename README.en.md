@@ -4,7 +4,7 @@
 
 > **Automated testing and evaluation for DeepSeek Harness agents.** Compare model configurations, detect intermittent failures and check for regressions after changing a prompt or tool.
 
-[![status](https://img.shields.io/badge/status-v0.6.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#status)
+[![status](https://img.shields.io/badge/status-v0.7.0%20%C2%B7%2050%20tasks%20%C2%B7%20167%20checks-d29922)](#status)
 [![npm](https://img.shields.io/npm/v/dsh-benchmark)](https://www.npmjs.com/package/dsh-benchmark)
 [![validate](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml/badge.svg)](https://github.com/bit0620/dsh-benchmark/actions/workflows/validate.yml)
 [![license](https://img.shields.io/badge/license-MIT-green)](LICENSE)
@@ -50,7 +50,7 @@ DSH Benchmark measures the harness people actually run:
 
 ## Status
 
-**Source v0.6.0 · 50 tasks, 167 public checks across six packs.** This checkout adds mutation testing, private review, resumable runs, an offline dashboard and a per-task regression gate. [Guide](docs/benchmark-v0.5.md) · [Evaluation design (Chinese)](docs/评测设计说明.md) · [Rubric](rubric/README.md) · [Task sources](docs/bugs.md)
+**Source v0.7.0 · 50 tasks, 167 public checks across six packs.** This checkout adds mutation testing, private review, resumable runs, an offline dashboard, a per-task regression gate and paired statistical evidence. [Guide](docs/benchmark-v0.5.md) · [Evaluation design (Chinese)](docs/评测设计说明.md) · [Rubric](rubric/README.md) · [Task sources](docs/bugs.md)
 
 ~~~sh
 node run.mjs --suite all --models models.matrix.example.json --repeat 3 --dry-run
@@ -72,7 +72,7 @@ Reproducibility and stability:
 - hard pack fifth case `plugin-mcp-bridge` (2026-12-01): a single-case smoke (`20261201174924`) passed 1/1 for both models, ds in 3m55s / 271,969 tokens and nova in 9m14s / 35,445 tokens, with no timeouts.
 - first full 5-task hard-pack run (`20261201180311`): ds passed 5/5 in 11m43s / 1,332,316 tokens with zero timeouts; nova passed 4/5 in 31m46s / 777,866 tokens, with `plugin-mcp-bridge` hitting the 600s budget (its workspace passed the 9 tests afterward), so nova fails the strict gate.
 
-Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.4.1.md](docs/release-v0.4.1.md) ([v0.4.0](docs/release-v0.4.0.md), [v0.3.1](docs/release-v0.3.1.md), [v0.3.0](docs/release-v0.3.0.md), [v0.2.0](docs/release-v0.2.0.md)).
+Runs with different task counts are not comparable. Results are in [LEADERBOARD.md](LEADERBOARD.md); raw transcripts stay local. Release notes: [docs/release-v0.7.0.md](docs/release-v0.7.0.md) ([v0.4.1](docs/release-v0.4.1.md), [v0.4.0](docs/release-v0.4.0.md), [v0.3.1](docs/release-v0.3.1.md), [v0.3.0](docs/release-v0.3.0.md), [v0.2.0](docs/release-v0.2.0.md)).
 
 | Model | 8-task cases | Timeouts | Tokens | Time |
 | --- | --- | --- | --- | --- |
@@ -158,6 +158,8 @@ results/
 ```
 
 `results.json` records the suite SHA-256, the DSH version, the dsh-regress version captured for each model run (with `dshRegressChanged` if it changed mid-run), Node, the platform, and per-case pass/time/tokens/timeouts; a `--case` run also records `caseIds`, and the runner re-hashes the suite at the end to flag `suiteChangedDuringRun`; `leaderboard.md` carries the same SHA so a result can be tied to the exact task definition. Compare two runs with `npm run compare -- results/a/results.json results/b/results.json` (repo checkout only; different suite hashes are refused). Keep any engine selected with `DSH_REGRESS_BIN` unchanged during the run. Field reference: [docs/results-format.md](docs/results-format.md); operations: [docs/operations.md](docs/operations.md).
+
+To check that a submitted result matches the current tasks and fixtures, run `npm run provenance -- results/<runId>/results.json`. It recomputes the suite and fixtures/prompts digests and verifies each row's model, profile and envKeys, exiting 1 on any drift. For a multi-run view, `npm run trend -- results` marks new regressions, persistent failures and recoveries per model. `npm run gate` also accepts optional `--max-token-increase`, `--max-latency-increase` and `--max-segment-drop` budgets; see [docs/scoring.md](docs/scoring.md).
 
 After changing a task or a fixture, run:
 
